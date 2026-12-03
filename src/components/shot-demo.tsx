@@ -27,7 +27,7 @@ function at(area: Box, x: number, y: number) {
 
 const FULL: Box = { left: 0, top: 0, width: 1440, height: 900 };
 const REVIEW: Box = { left: 840, top: 0, width: 600, height: 900 }; // crop-review.webp
-const INVOICE: Box = { left: 260, top: 90, width: 1155, height: 560 }; // crop-invoice.webp
+const INVOICE: Box = { left: 260, top: 78, width: 1155, height: 578 }; // crop-invoice.webp
 
 const demos = {
 	// The week: two jobs nobody is going to, then a confirmed one.
@@ -35,19 +35,19 @@ const demos = {
 		<>
 			<span
 				className="demo-ring demo-ring-bad"
-				style={{ ...box(FULL, 766, 275, 200, 66), animationDelay: "0.3s" }}
+				style={{ ...box(FULL, 451, 269, 254, 66), animationDelay: "0.3s" }}
 			/>
 			<span
 				className="demo-ring demo-ring-bad"
-				style={{ ...box(FULL, 971, 275, 202, 66), animationDelay: "0.5s" }}
+				style={{ ...box(FULL, 451, 331, 254, 66), animationDelay: "0.5s" }}
 			/>
 			<span
 				className="demo-ring demo-ring-ok"
-				style={{ ...box(FULL, 766, 417, 200, 65), animationDelay: "1.3s" }}
+				style={{ ...box(FULL, 451, 481, 254, 66), animationDelay: "1.3s" }}
 			/>
 			<span
 				className="demo-pill"
-				style={{ ...at(FULL, 766, 487), animationDelay: "1.6s" }}
+				style={{ ...at(FULL, 451, 551), animationDelay: "1.6s" }}
 			>
 				<Check aria-hidden="true" /> Confirmed
 			</span>
@@ -56,7 +56,7 @@ const demos = {
 	// Review: the checklist ticks through, then Approve.
 	review: (
 		<>
-			{[527, 573, 619, 665, 711, 757, 803].map((y, i) => (
+			{[521, 567, 613, 659, 705, 751, 797].map((y, i) => (
 				<span
 					key={y}
 					className="demo-tick"
@@ -68,7 +68,7 @@ const demos = {
 			))}
 			<span
 				className="demo-ring"
-				style={{ ...box(REVIEW, 1177, 836, 87, 36), animationDelay: "1.7s" }}
+				style={{ ...box(REVIEW, 1186, 832, 90, 44), animationDelay: "1.7s" }}
 			/>
 			<span
 				className="demo-pill demo-pill-ok"
@@ -83,15 +83,15 @@ const demos = {
 		<>
 			<span
 				className="demo-ring"
-				style={{ ...box(INVOICE, 282, 522, 756, 26), animationDelay: "0.4s" }}
+				style={{ ...box(INVOICE, 282, 502, 756, 26), animationDelay: "0.4s" }}
 			/>
 			<span
 				className="demo-ring"
-				style={{ ...box(INVOICE, 282, 547, 756, 26), animationDelay: "0.9s" }}
+				style={{ ...box(INVOICE, 282, 526, 756, 26), animationDelay: "0.9s" }}
 			/>
 			<span
 				className="demo-ring demo-ring-ok"
-				style={{ ...box(INVOICE, 459, 120, 49, 23), animationDelay: "1.5s" }}
+				style={{ ...box(INVOICE, 447, 129, 49, 26), animationDelay: "1.5s" }}
 			/>
 		</>
 	),
