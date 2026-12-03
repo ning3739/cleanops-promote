@@ -210,6 +210,30 @@ function Pricing() {
 					</p>
 					<a href="#compare">Compare every feature ↓</a>
 				</div>
+				{/* Stripe's own badge, unaltered (stripe.com/newsroom/information), shown only here: its mark terms allow it on
+				    the part of a site about payments. Blurple on light, white on dark. */}
+				<div className="payment-note">
+					<p>
+						Card payments for your subscription are handled by Stripe. We never
+						see or store your card number.
+					</p>
+					<a href="https://stripe.com" className="stripe-badge">
+						<img
+							src="/badges/powered-by-stripe-blurple.svg"
+							alt="Powered by Stripe"
+							width={150}
+							height={34}
+							className="stripe-badge-light"
+						/>
+						<img
+							src="/badges/powered-by-stripe-white.svg"
+							alt="Powered by Stripe"
+							width={150}
+							height={34}
+							className="stripe-badge-dark"
+						/>
+					</a>
+				</div>
 			</section>
 			<section id="compare" className="site-section comparison-section">
 				<div className="marketing-container">
