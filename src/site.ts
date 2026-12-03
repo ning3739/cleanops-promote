@@ -6,8 +6,8 @@ export const site = {
 	origin: "https://cleanops.nz",
 	company: {
 		// Trading name for everyday copy; the registered name for the legal pages and structured data.
-		name: "ByteTech",
-		legalName: "ByteTech Limited",
+		name: "NexByte",
+		legalName: "NexByte Software Limited",
 		// PLACEHOLDER: a real NZBN has 13 digits; this is the value supplied so far.
 		nzbn: "123456789",
 		city: "Queenstown",

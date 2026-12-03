@@ -23,8 +23,8 @@ function Help() {
 					<p className="section-label">Support</p>
 					<h1>Help & contact</h1>
 					<p>
-						Questions about CleanOps? Email the team who build it, based in{" "}
-						{site.company.city}, New Zealand.
+						Email the team who build CleanOps, in {site.company.city}, New
+						Zealand.
 					</p>
 				</div>
 				<div className="contact-details">
@@ -44,16 +44,15 @@ function Help() {
 						<div>
 							<dt>Signing in</dt>
 							<dd>
-								Use the web app for office work and the CleanOps app for
-								cleaning jobs. You can reset your password or request an email
-								sign-in link.
+								Office staff use the web app; cleaners use the CleanOps app.
+								Reset your password or get an email sign-in link.
 							</dd>
 						</div>
 						<div>
 							<dt>Adding cleaners</dt>
 							<dd>
-								In the office app, open Employees → Invite. Your cleaner
-								installs the app and opens the invitation email.
+								Employees → Invite. The cleaner installs the app and opens the
+								email.
 							</dd>
 						</div>
 						<div>
@@ -61,16 +60,12 @@ function Help() {
 								<XeroLogo />
 								Connecting Xero
 							</dt>
-							<dd>
-								Open Settings → Xero. Invoices are sent to Xero and payments are
-								synced back.
-							</dd>
+							<dd>Settings → Xero. Invoices go to Xero; payments sync back.</dd>
 						</div>
 						<div>
 							<dt>Plan & data</dt>
 							<dd>
-								Manage your subscription in Settings → Plan and usage. Your
-								records are available from Data export.
+								Settings → Plan and usage. Export your records from Data export.
 							</dd>
 						</div>
 					</dl>
