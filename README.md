@@ -83,10 +83,24 @@ npm run smoke -- https://cleanops.nz
 
 ## The film
 
-`public/media/how-it-works.mp4` (50 s, 1080p) is real CleanOps screens animated: `scripts/film/story.html` is the
-storyboard, scenes driven by the Web Animations API on one timeline, and `scripts/film/render.mjs` screenshots it frame
-by frame and encodes it with ffmpeg. To change a scene, edit the storyboard, open it in a browser and call
-`seek(seconds)` in the console to check a moment, then render.
+`public/media/how-it-works.mp4` (47 s, 1080p) follows one job of the demo company through CleanOps as real screen
+recordings, not mock-ups: an unassigned job dragged onto a cleaner on next week's schedule, a finished job's extra
+confirmed and the job approved, its invoice drafted and issued, then a click through quotes, service issues, recurring
+jobs and assets. The field app and the customer portal appear as phone captures in between. The captions say only what
+the picture shows.
+
+- `scripts/film/takes.spec.ts` records the four takes: copy it into `cleanops-web/e2e/` and run it as its header says,
+  against a freshly seeded demo company (see "Screenshots and the recording"; no Celery worker, so no email leaves —
+  the invoice take drafts the invoice from "Jobs to invoice" itself). It draws the drag image, which headless Chrome does
+  not, hides the same development chrome as the screenshots, and logs the pointer's path (`track.js`) rather than
+  drawing it, so the storyboard can draw it exactly on target and smooth at every frame. Put the company on an active
+  plan first so the sidebar does not say "Business trial".
+- Turn each take into a seekable clip in `scripts/film/a/` (not in git, like the other captures):
+  `ffmpeg -f concat -safe 0 -i list.txt -vf "fps=30,format=yuv420p" -c:v libx264 -crf 16 -g 1 -an rec-<take>.mp4`
+  from inside the take's folder, and copy its `track.js` beside it as `rec-<take>-track.js`.
+- `scripts/film/story.html` lays the takes, the phone captures and the opening and end cards on one timeline (Web
+  Animations API, with each video seeked to the same moment) and `scripts/film/render.mjs` screenshots it frame by frame
+  and encodes it with ffmpeg. Open the storyboard in a browser and call `seek(seconds)` in the console to check a moment.
 
 The music is "Upbeat Happy Corporate" by kornevmusic, from Pixabay under the Pixabay Content License (commercial use,
 no attribution required): pixabay.com/music/corporate-upbeat-happy-corporate-487426. The film starts when the visitor

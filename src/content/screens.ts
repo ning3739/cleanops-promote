@@ -12,7 +12,7 @@ export const screens = {
 	officeSchedule: {
 		src: "/screens/office-schedule.webp",
 		...desktop,
-		alt: "The week’s schedule by person, with unassigned jobs, confirmations and Labour Day marked.",
+		alt: "The week’s schedule by person: two jobs nobody is going to yet, confirmed and waiting jobs, and time away marked.",
 	},
 	officeReview: {
 		src: "/screens/office-review.webp",
@@ -63,7 +63,7 @@ export const screens = {
 	cropSchedule: {
 		src: "/screens/crop-schedule.webp",
 		width: 1400,
-		height: 684,
+		height: 851,
 		alt: "The week by person: who is going where, who confirmed, and the jobs nobody has yet.",
 	},
 	cropReview: {
@@ -75,13 +75,14 @@ export const screens = {
 	cropInvoice: {
 		src: "/screens/crop-invoice.webp",
 		width: 1400,
-		height: 678,
+		height: 701,
 		alt: "A paid invoice: one line per job, GST at 15%, and the payment recorded.",
 	},
 } as const;
 
-// The product film: real screens animated, with music ("Upbeat Happy Corporate" by kornevmusic, Pixabay Content
-// License, free for commercial use; pixabay.com/music/corporate-upbeat-happy-corporate-487426). README, "The film".
+// The product film: screen recordings of one job going through CleanOps, with music ("Upbeat Happy Corporate" by
+// kornevmusic, Pixabay Content License, free for commercial use; pixabay.com/music/corporate-upbeat-happy-corporate-487426).
+// README, "The film".
 // Rendered by scripts/film/render.mjs in four versions; the player lists them in this order and the browser takes the
 // first it can play: 720p on narrow screens, AV1 WebM where supported (about two-thirds the size), H.264 MP4 otherwise.
 const PHONE = "(max-width: 767px)";
