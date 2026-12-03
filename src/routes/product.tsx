@@ -85,7 +85,7 @@ const stages: Stage[] = [
 		visual: shot({
 			src: "/screens/feat-quotes.webp",
 			width: 1400,
-			height: 678,
+			height: 621,
 			alt: "Quotes: draft, sent, accepted, declined and expired, with totals including GST.",
 		}),
 	},
@@ -111,8 +111,8 @@ const stages: Stage[] = [
 				{shot({
 					src: "/screens/feat-recurring.webp",
 					width: 1400,
-					height: 333,
-					alt: "A recurring job: standard clean, weekly on Monday, NZ$253 including GST.",
+					height: 315,
+					alt: "A recurring job: standard clean, weekly on Thursday, NZ$253 including GST.",
 				})}
 				{shot(screens.cropSchedule)}
 			</div>
@@ -226,7 +226,7 @@ const stages: Stage[] = [
 				{shot({
 					src: "/screens/feat-hours-exports.webp",
 					width: 1400,
-					height: 436,
+					height: 411,
 					alt: "Hours exports: pay calendar, period, check export and the CSV download.",
 				})}
 				<PhoneShot
@@ -258,7 +258,7 @@ const stages: Stage[] = [
 		visual: shot({
 			src: "/screens/feat-issues.webp",
 			width: 1400,
-			height: 630,
+			height: 669,
 			alt: "Service issues: open complaints, rework needed, who is handling each, and the rework rate.",
 		}),
 	},

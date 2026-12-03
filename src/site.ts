@@ -8,6 +8,7 @@ export const site = {
 		// Trading name for everyday copy; the registered name for the legal pages and structured data.
 		name: "NexByte",
 		legalName: "NexByte Software Limited",
+		url: "https://nexbyte.nz",
 		// PLACEHOLDER: a real NZBN has 13 digits; this is the value supplied so far.
 		nzbn: "123456789",
 		city: "Queenstown",

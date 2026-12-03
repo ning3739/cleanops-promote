@@ -1,5 +1,7 @@
 {
   "include": ["**/*.ts", "**/*.tsx"],
+  /* The film's take script runs inside cleanops-web's Playwright suite (README, "The film"). */
+  "exclude": ["node_modules", "scripts/film/takes.spec.ts"],
   "compilerOptions": {
     "target": "ES2022",
     "jsx": "react-jsx",

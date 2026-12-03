@@ -1,8 +1,11 @@
 // Renders scripts/film/story.html to public/media/how-it-works.mp4: every frame is a screenshot at a fixed time, so the
 // film is sharp and smooth regardless of machine speed. Needs Playwright (from cleanops-web) and ffmpeg.
 //   node scripts/film/render.mjs path/to/music.mp3
-// story.html reads full-resolution captures from scripts/film/a/ (2880×1800 desktop, 1206×2622 phone); they are not in
-// git. Capture them as the README describes, at device scale 2 / from the simulator.
+//   node scripts/film/render.mjs path/to/soundtrack.wav --mixed   (a soundtrack already cut, faded and levelled, such as
+//                                                                  the audio of the current film, used as it is)
+// PLAYWRIGHT_CHANNEL=chrome uses the installed Chrome when Playwright's own browser is not downloaded.
+// story.html reads the screen recordings (rec-*.mp4, 1440×900) and phone captures (1206×2622) from scripts/film/a/; they
+// are not in git. Record and capture them as the README describes.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -11,6 +14,7 @@ import { join } from "node:path";
 
 const here = new URL(".", import.meta.url).pathname;
 const music = process.argv[2];
+const mixed = process.argv[3] === "--mixed";
 if (!music) throw new Error("Pass the music file: node scripts/film/render.mjs music.mp3");
 const require = createRequire(join(process.env.PLAYWRIGHT_FROM ?? `${here}../../../cleanops-web`, "package.json"));
 const { chromium } = require("playwright");
@@ -19,7 +23,7 @@ const frames = join(tmpdir(), "cleanops-film-frames");
 rmSync(frames, { recursive: true, force: true });
 mkdirSync(frames, { recursive: true });
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL });
 const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
 await page.goto(`file://${here}story.html`);
 await page.evaluate(() => window.ready);
@@ -37,7 +41,7 @@ await browser.close();
 const seconds = total / fps;
 const media = `${here}../../public/media`;
 const audio = join(tmpdir(), "cleanops-film-audio.wav");
-execFileSync("ffmpeg", [
+execFileSync("ffmpeg", mixed ? ["-y", "-loglevel", "error", "-t", String(seconds), "-i", music, "-ar", "48000", audio] : [
 	"-y", "-loglevel", "error", "-ss", "4.8", "-t", String(seconds), "-i", music,
 	"-af", `afade=t=in:st=0:d=0.6,afade=t=out:st=${(seconds - 2.8).toFixed(2)}:d=2.8,loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000`,
 	audio,

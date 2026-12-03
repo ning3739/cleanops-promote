@@ -29,10 +29,13 @@ export function SiteFooter() {
 			</div>
 			<div className="marketing-container footer-bottom">
 				<p>
-					Made by {site.company.name} in {site.company.city}, New Zealand.
+					Made by{" "}
+					<a href={site.company.url}>
+						<strong>{site.company.name}</strong>
+					</a>{" "}
+					in {site.company.city}, New Zealand.
 					{/^\d{13}$/.test(site.company.nzbn) && ` NZBN ${site.company.nzbn}.`}
 				</p>
-				<p>CleanOps</p>
 			</div>
 		</footer>
 	);
