@@ -25,6 +25,13 @@ export const trialPlan = plans.find(
 ) as Plan;
 export const storageOveragePerGb = catalogue.storageOveragePerGb;
 
+// Who each plan is for, in a few words: the pricing cards on the home page and the pricing page.
+export const planAudience: Record<string, string> = {
+	STARTER: "For owner-operators",
+	PRO: "For growing teams",
+	BUSINESS: "For multiple teams",
+};
+
 // Only what differs between plans goes in the comparison; everything else is in every plan.
 export const featureLabels: { key: FeatureKey; label: string }[] = [
 	{

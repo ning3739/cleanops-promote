@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PhoneShot } from "#/components/screens";
+import { StoreBadges } from "#/components/store-badges";
 import { photos } from "#/content/photos";
 import { screens } from "#/content/screens";
 import { pageHead } from "#/content/seo";
@@ -31,38 +32,6 @@ export const Route = createFileRoute("/app")({
 	component: FieldAppPage,
 });
 
-// The stores' own badges, unaltered: Apple's from developer.apple.com, Google's from play.google.com. Google's PNG
-// carries its required clear space (41px of 250 on each side), so it is drawn taller inside a 48px box that hides
-// the top and bottom padding; its visible badge matches Apple’s height and its side padding stays as clear space.
-function StoreBadges() {
-	return (
-		<div className="flex flex-wrap items-center gap-4">
-			<a href={site.stores.appStore} data-cta="app-store" className="block">
-				<img
-					src="/badges/app-store-black.svg"
-					alt="Download on the App Store"
-					width={120}
-					height={40}
-					className="block h-12 w-auto"
-				/>
-			</a>
-			<a
-				href={site.stores.playStore}
-				data-cta="play-store"
-				className="block h-12 overflow-hidden"
-			>
-				<img
-					src="/badges/google-play.png"
-					alt="Get it on Google Play"
-					width={646}
-					height={250}
-					className="-mt-[11.7px] block h-[71.4px] w-auto max-w-none"
-				/>
-			</a>
-		</div>
-	);
-}
-
 function FieldAppPage() {
 	const features = [
 		["Today", "The job you are on and what is next."],
@@ -71,12 +40,9 @@ function FieldAppPage() {
 			"Checklists & photos",
 			"Complete the checklist and record the required photos.",
 		],
-		["Hours", "Record your work and travel time for the office to review."],
-		["Offline access", "Work is saved on your phone and sent when connected."],
-		[
-			"Your own work",
-			"Customer prices and other people’s hours are not shown.",
-		],
+		["Hours", "Record work and travel time."],
+		["Offline access", "Saved on your phone, sent when connected."],
+		["Your own work", "No customer prices or other people’s hours."],
 	];
 	return (
 		<>
@@ -85,8 +51,8 @@ function FieldAppPage() {
 					<p className="section-label">iPhone & Android</p>
 					<h1>The CleanOps app.</h1>
 					<p>
-						Your jobs, checklists, photos and hours on your phone. Free for
-						cleaners invited by their company.
+						Jobs, checklists, photos and hours on your phone. Free for invited
+						cleaners.
 					</p>
 					<div className="download-options">
 						<StoreBadges />
@@ -113,24 +79,21 @@ function FieldAppPage() {
 							<span>1</span>
 							<div>
 								<h3>Get your invitation</h3>
-								<p>
-									Your company adds you in CleanOps and sends an email
-									invitation.
-								</p>
+								<p>Your company sends you an email invitation.</p>
 							</div>
 						</li>
 						<li>
 							<span>2</span>
 							<div>
 								<h3>Install the app</h3>
-								<p>Download CleanOps from your phone’s app store.</p>
+								<p>From the App Store or Google Play.</p>
 							</div>
 						</li>
 						<li>
 							<span>3</span>
 							<div>
 								<h3>Open the invitation link</h3>
-								<p>Set a password, then sign in to see your assigned jobs.</p>
+								<p>Set a password and sign in.</p>
 							</div>
 						</li>
 					</ol>
@@ -150,7 +113,7 @@ function FieldAppPage() {
 						</dl>
 						<p className="location-note">
 							Location is shared only while you work, only if your company turns
-							it on, and never sets your hours.
+							it on. It never sets your hours.
 						</p>
 					</div>
 					<figure className="app-work-photo">
@@ -163,8 +126,7 @@ function FieldAppPage() {
 							decoding="async"
 						/>
 						<figcaption>
-							The app keeps working without a signal. Your records sync when you
-							reconnect.
+							Works without signal. Syncs when you reconnect.
 						</figcaption>
 					</figure>
 				</div>

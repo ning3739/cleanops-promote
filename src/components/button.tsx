@@ -1,6 +1,6 @@
 import type { AnchorHTMLAttributes } from "react";
 
-type Intent = "primary" | "secondary" | "ghost";
+type Intent = "primary" | "secondary" | "ghost" | "inverse";
 type Size = "md" | "lg";
 
 const intents: Record<Intent, string> = {
@@ -9,6 +9,9 @@ const intents: Record<Intent, string> = {
 	secondary:
 		"border border-line-strong bg-surface text-ink shadow-control hover:bg-surface-sunken hover:text-ink",
 	ghost: "text-ink hover:bg-surface-sunken hover:text-ink",
+	// On the dark closing panel: white in both themes.
+	inverse:
+		"bg-white text-[oklch(0.21_0.02_250)] shadow-control hover:bg-white/90 hover:text-[oklch(0.21_0.02_250)]",
 };
 const sizes: Record<Size, string> = {
 	md: "h-10 px-4 text-[15px]",
@@ -25,7 +28,7 @@ export function ButtonLink({
 	return (
 		<a
 			{...props}
-			className={`inline-flex items-center justify-center gap-2 rounded-md font-medium whitespace-nowrap no-underline transition-colors ${intents[intent]} ${sizes[size]} ${className}`}
+			className={`inline-flex items-center justify-center gap-2 rounded-lg font-medium whitespace-nowrap no-underline transition-colors ${intents[intent]} ${sizes[size]} ${className}`}
 		/>
 	);
 }

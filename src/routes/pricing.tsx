@@ -16,6 +16,7 @@ import {
 	featureLabels,
 	hasFeature,
 	money,
+	planAudience,
 	plans,
 	storageOveragePerGb,
 	trialPlan,
@@ -40,12 +41,6 @@ export const Route = createFileRoute("/pricing")({
 	}),
 	component: Pricing,
 });
-
-const audience: Record<string, string> = {
-	STARTER: "For owner-operators",
-	PRO: "For growing teams",
-	BUSINESS: "For several teams and commercial work",
-};
 
 // A price that counts to its new value when the billing period changes. Screen readers get the final figure only.
 function Price({ amount }: { amount: string }) {
@@ -84,18 +79,13 @@ function Pricing() {
 				<div>
 					<p className="section-label">Pricing</p>
 					<h1>Choose a plan for your team.</h1>
-					<p>
-						Pay for cleaners in the field. Office logins are included, with no
-						limit on your office team.
-					</p>
+					<p>Pay per cleaner. Office logins are free and unlimited.</p>
 				</div>
 				<div className="pricing-trial">
 					<p>
 						Try {trialPlan.name} free for {site.trialDays} days.
 					</p>
-					<span>
-						No credit card required. All prices in NZD, excluding GST.
-					</span>
+					<span>No credit card required. NZD, excluding GST.</span>
 				</div>
 			</section>
 			<section className="plans-section marketing-container">
@@ -131,10 +121,18 @@ function Pricing() {
 								(!previous || !hasFeature(previous, f.key)),
 						);
 						return (
-							<article key={plan.code} className="plan-column">
+							<article
+								key={plan.code}
+								className={`plan-column ${plan.code === trialPlan.code ? "is-featured" : ""}`}
+							>
+								{plan.code === trialPlan.code && (
+									<span className="plan-badge">
+										{site.trialDays}-day free trial
+									</span>
+								)}
 								<header>
 									<h2>{plan.name}</h2>
-									<p>{audience[plan.code]}</p>
+									<p>{planAudience[plan.code]}</p>
 								</header>
 								<div className="plan-price" aria-live="polite">
 									<strong>
@@ -155,7 +153,9 @@ function Pricing() {
 								</p>
 								<ButtonLink
 									href={site.app.register}
-									intent={plan.code === "PRO" ? "primary" : "secondary"}
+									intent={
+										plan.code === trialPlan.code ? "primary" : "secondary"
+									}
 									className="plan-button"
 									data-cta={`pricing-${plan.code.toLowerCase()}`}
 								>
@@ -205,7 +205,7 @@ function Pricing() {
 				</div>
 				<div className="seat-note">
 					<p>
-						A seat is one cleaner using the app, including contractors. Extra
+						One seat = one cleaner using the app, contractors included. Extra
 						storage is {money(storageOveragePerGb)} per GB.
 					</p>
 					<a href="#compare">Compare every feature ↓</a>

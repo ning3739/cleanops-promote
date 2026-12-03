@@ -93,16 +93,16 @@ const stages: Stage[] = [
 		id: "plan",
 		step: "Scheduling",
 		icon: CalendarDays,
-		title: "Set visit and billing schedules separately.",
-		lead: "Recurring jobs generate themselves. How often you clean and how often you bill are set separately.",
+		title: "Recurring jobs that book themselves.",
+		lead: "Set how often you clean and how often you bill, separately.",
 		points: [
 			{
 				icon: Repeat,
-				text: "Weekly, fortnightly and monthly visits, booked weeks ahead",
+				text: "Weekly, fortnightly or monthly, booked weeks ahead",
 			},
 			{
 				icon: PauseCircle,
-				text: "Pause a customer or skip one visit, on the record",
+				text: "Pause a customer or skip a visit",
 			},
 			{ icon: Users, text: "Cleaners confirm or decline each job in the app" },
 		],
@@ -123,20 +123,23 @@ const stages: Stage[] = [
 		step: "CleanOps app",
 		icon: Smartphone,
 		title: "Job details and checklists on site.",
-		lead: "iPhone and Android. Everything is saved on the phone and sent when it can be.",
+		lead: "iPhone and Android. Works offline.",
 		points: [
 			{
 				icon: Camera,
-				text: "Require a photo before a checklist item is completed",
+				text: "Required photos on checklist items",
 			},
 			{
 				icon: KeyRound,
-				text: "Door codes shown only around the day, every view logged",
+				text: "Door codes shown only around the job day, every view logged",
 			},
-			{ icon: WifiOff, text: "Work offline in basements, lifts and car parks" },
+			{
+				icon: WifiOff,
+				text: "Works in basements and car parks with no signal",
+			},
 			{
 				icon: Ban,
-				text: "Field staff access their own work, without prices or invoices",
+				text: "Cleaners see only their own jobs, no prices",
 			},
 		],
 		visual: (
@@ -153,17 +156,17 @@ const stages: Stage[] = [
 		id: "check",
 		step: "Job review",
 		icon: BookCheck,
-		title: "Review photos, checklists and hours together.",
-		lead: "Hours, photos and checklist on one screen. Approve, and the hours, extras and billing move on together.",
+		title: "Review the job, then approve.",
+		lead: "Hours, photos and checklist on one screen. Approving sends hours to payroll and the job to billing.",
 		points: [
 			{ icon: CircleCheck, text: "Approve or send back with a reason" },
 			{
 				icon: ShieldCheck,
-				text: "Mark photos internal-only before the customer sees them",
+				text: "Hide photos from the customer",
 			},
 			{
 				icon: Mail,
-				text: "Completion report emailed in your name, replies to your inbox",
+				text: "Completion report emailed in your name",
 			},
 		],
 		visual: (
@@ -176,8 +179,8 @@ const stages: Stage[] = [
 		id: "bill",
 		step: "Invoicing",
 		icon: ReceiptText,
-		title: "Prepare GST invoices from approved jobs.",
-		lead: "Per job, or one invoice per customer per week, fortnight or month.",
+		title: "GST invoices from approved jobs.",
+		lead: "One invoice per job, or one per customer per period.",
 		points: [
 			{
 				icon: Percent,
@@ -185,11 +188,11 @@ const stages: Stage[] = [
 			},
 			{
 				icon: Lock,
-				text: "Void and reissue issued invoices to make a correction",
+				text: "Void and reissue to correct an invoice",
 			},
 			{
 				icon: XeroLogo,
-				text: "Pushed to Xero with a Pay now link; paid comes back",
+				text: "Sent to Xero with a Pay now link; payments sync back",
 			},
 			{
 				icon: CalendarClock,
@@ -203,8 +206,8 @@ const stages: Stage[] = [
 		id: "pay",
 		step: "Hours & payroll",
 		icon: Clock,
-		title: "Prepare approved hours for payroll.",
-		lead: "Sorted into ordinary, weekend, public holiday and travel. CleanOps counts hours; Xero pays people.",
+		title: "Hours ready for payroll.",
+		lead: "Split into ordinary, weekend, public holiday and travel hours.",
 		points: [
 			{
 				icon: CalendarDays,
@@ -237,12 +240,12 @@ const stages: Stage[] = [
 		id: "fix",
 		step: "Complaints & rework",
 		icon: MessageSquareWarning,
-		title: "Track complaints and arrange rework.",
-		lead: "Logged from the portal, the phone or the office. The original job and invoice stay as they were.",
+		title: "Complaints and rework, tracked.",
+		lead: "Log a complaint from the portal, the app or the office. The original job and invoice stay unchanged.",
 		points: [
 			{
 				icon: MessageSquareWarning,
-				text: "Every complaint tracked to an outcome",
+				text: "Track every complaint to an outcome",
 				plan: "service_issues",
 			},
 			{
@@ -263,8 +266,8 @@ const stages: Stage[] = [
 		id: "run",
 		step: "Vehicles & reports",
 		icon: BarChart3,
-		title: "Keep track of vehicles, equipment and reports.",
-		lead: "Know what’s due before it’s overdue, and where the money comes from.",
+		title: "Vehicles, equipment and reports.",
+		lead: "WOF and service reminders, and reports on revenue and labour.",
 		points: [
 			{
 				icon: Car,
@@ -283,7 +286,7 @@ const stages: Stage[] = [
 			},
 			{
 				icon: MapPin,
-				text: "Optional live map while on duty; location never sets hours",
+				text: "Optional live map while working; never used for hours",
 				plan: "gps",
 			},
 		],
@@ -304,8 +307,8 @@ function Product() {
 					<p className="section-label">The product</p>
 					<h1>Schedule, record and invoice your cleaning jobs.</h1>
 					<p>
-						Explore the tools your office and field team use for quotes, visits,
-						job review and billing.
+						Quotes, scheduling, the CleanOps app, job review, invoicing and
+						payroll hours.
 					</p>
 					<ButtonLink href={site.app.register} size="lg" data-cta="product">
 						Start free trial
@@ -322,21 +325,18 @@ function Product() {
 				<div className="marketing-container local-layout">
 					<div>
 						<p className="section-label">Built for New Zealand</p>
-						<h2>The local details are included.</h2>
+						<h2>Local details, included.</h2>
 					</div>
 					<dl className="local-list">
 						<div>
 							<dt>GST tax invoices</dt>
 							<dd>
-								GST invoices for registered companies, with no GST added for
-								unregistered companies.
+								GST added for registered companies, none for unregistered.
 							</dd>
 						</div>
 						<div>
 							<dt>Public holidays</dt>
-							<dd>
-								National and regional holidays, including your anniversary day.
-							</dd>
+							<dd>National and regional, including anniversary days.</dd>
 						</div>
 						<div>
 							<dt className="xero-heading">
@@ -347,7 +347,7 @@ function Product() {
 						</div>
 						<div>
 							<dt>NZD pricing</dt>
-							<dd>Pay for field staff. Office logins are included.</dd>
+							<dd>Pay per cleaner. Office logins are free.</dd>
 						</div>
 					</dl>
 				</div>
@@ -357,10 +357,7 @@ function Product() {
 					<div>
 						<XeroLogo />
 						<h2>Keep your accounting in Xero.</h2>
-						<p>
-							CleanOps manages jobs and work records. Your existing accounting
-							and payroll stay in Xero.
-						</p>
+						<p>CleanOps runs the jobs. Accounting and payroll stay in Xero.</p>
 					</div>
 					<ul className="plain-list">
 						<li>General ledger and bank reconciliation</li>

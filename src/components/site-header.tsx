@@ -18,8 +18,8 @@ export function SiteHeader() {
 		select: (state) => state.location.pathname.replace(/\/$/, ""),
 	});
 	return (
-		<header className="site-header sticky top-0 z-40 border-b border-line bg-surface text-ink">
-			<div className="marketing-container flex h-[76px] items-center gap-3 sm:gap-6">
+		<header className="site-header sticky top-0 z-40 border-b border-line text-ink">
+			<div className="marketing-container flex h-16 items-center gap-3 sm:gap-6">
 				<a
 					href="/"
 					aria-label="CleanOps home"
@@ -36,7 +36,7 @@ export function SiteHeader() {
 							key={item.label}
 							href={item.href}
 							aria-current={item.path === pathname ? "page" : undefined}
-							className="rounded-md px-3 py-2 text-[15px] text-ink-muted no-underline hover:bg-surface-sunken hover:text-ink aria-[current=page]:text-ink"
+							className="rounded-md px-3 py-2 text-[14px] font-medium text-ink-muted no-underline hover:text-ink aria-[current=page]:text-ink"
 						>
 							{item.label}
 						</a>
