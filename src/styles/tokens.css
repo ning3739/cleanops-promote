@@ -20,6 +20,9 @@
 	--brand-hover: oklch(0.41 0.11 215);
 	--brand-ink: oklch(0.99 0 0);
 	--brand-surface: oklch(0.95 0.025 215);
+	--accent: oklch(0.87 0.17 125);
+	--accent-ink: oklch(0.21 0.02 230);
+	--accent-surface: oklch(0.965 0.045 125);
 	--ok: oklch(0.44 0.12 155);
 	--ok-surface: oklch(0.955 0.04 155);
 	--ok-line: oklch(0.87 0.07 155);
@@ -97,6 +100,9 @@
 		--brand-hover: oklch(0.8 0.09 215);
 		--brand-ink: oklch(0.18 0.02 250);
 		--brand-surface: oklch(0.3 0.05 215);
+		--accent: oklch(0.84 0.16 125);
+		--accent-ink: oklch(0.18 0.02 230);
+		--accent-surface: oklch(0.32 0.06 125);
 		--ok: oklch(0.74 0.13 155);
 		--ok-surface: oklch(0.28 0.05 155);
 		--ok-line: oklch(0.38 0.07 155);
@@ -147,6 +153,9 @@
 	--brand-hover: oklch(0.8 0.09 215);
 	--brand-ink: oklch(0.18 0.02 250);
 	--brand-surface: oklch(0.3 0.05 215);
+	--accent: oklch(0.84 0.16 125);
+	--accent-ink: oklch(0.18 0.02 230);
+	--accent-surface: oklch(0.32 0.06 125);
 	--ok: oklch(0.74 0.13 155);
 	--ok-surface: oklch(0.28 0.05 155);
 	--ok-line: oklch(0.38 0.07 155);

@@ -19,6 +19,10 @@
 	--color-brand-hover: var(--brand-hover);
 	--color-brand-ink: var(--brand-ink);
 	--color-brand-surface: var(--brand-surface);
+	/* The spark: a filled shape only (the ticks on the trial callout). Never text, a status or a button. */
+	--color-accent: var(--accent);
+	--color-accent-surface: var(--accent-surface);
+	--color-accent-ink: var(--accent-ink);
 	--color-ok: var(--ok);
 	--color-ok-surface: var(--ok-surface);
 	--color-warn: var(--warn);
@@ -610,6 +614,10 @@ img.xero-logo { display: block; width: 32px; height: 32px; flex-shrink: 0; objec
 .trial-callout-photo { display: block; width: 100%; height: 100%; min-height: 300px; object-fit: cover; }
 .trial-callout h2 { max-width: 540px; color: #fff; font-size: 36px; font-weight: 600; line-height: 1.15; letter-spacing: -.03em; }
 .trial-callout-panel p { margin-top: 12px; color: rgba(255, 255, 255, .85); font-size: 17px; }
+.trial-callout-ticks { display: grid; gap: 12px; margin: 28px 0 0; padding: 0; list-style: none; color: rgba(255, 255, 255, .9); font-size: 15px; }
+.trial-callout-ticks li { display: flex; align-items: flex-start; gap: 12px; line-height: 24px; }
+.trial-callout-ticks span { display: flex; flex-shrink: 0; align-items: center; justify-content: center; width: 20px; height: 20px; margin-top: 2px; border-radius: 50%; }
+.trial-callout-ticks svg { width: 13px; height: 13px; }
 .trial-callout-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; margin-top: 32px; }
 .trial-callout-actions > a:last-child { display: inline-flex; align-items: center; min-height: 44px; color: rgba(255, 255, 255, .85); font-size: 14px; font-weight: 500; }
 .trial-callout-actions > a:last-child:hover { color: #fff; }
