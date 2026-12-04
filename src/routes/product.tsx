@@ -7,6 +7,7 @@ import {
 	CalendarDays,
 	Camera,
 	Car,
+	Check,
 	CircleCheck,
 	Clock,
 	FileSignature,
@@ -29,9 +30,10 @@ import {
 } from "lucide-react";
 import { ButtonLink } from "#/components/button";
 import { DemoVideo } from "#/components/demo-video";
-import { FeatureExplorer } from "#/components/feature-explorer";
+import { GradientCanvas } from "#/components/gradient-canvas";
+import { Closing, MoreLink } from "#/components/marketing";
+import { PlanTag } from "#/components/plan-tag";
 import { DesktopShot, PhoneShot } from "#/components/screens";
-import { TrialCallout } from "#/components/trial-callout";
 import { XeroLogo } from "#/components/xero-logo";
 import type { FeatureKey } from "#/content/plans";
 import { screens } from "#/content/screens";
@@ -299,75 +301,159 @@ const stages: Stage[] = [
 	},
 ];
 
+// Every step from the stages above. The New Zealand details and what stays in Xero are as the help and pricing
+// pages say them.
+const local = [
+	{
+		icon: Percent,
+		lead: "GST tax invoices.",
+		text: "GST added for registered companies, none for unregistered.",
+	},
+	{
+		icon: CalendarDays,
+		lead: "Public holidays.",
+		text: "National and regional, including anniversary days.",
+	},
+	{
+		icon: XeroLogo,
+		lead: "Xero.",
+		text: "Invoices, payments and pay calendars.",
+	},
+	{
+		icon: Users,
+		lead: "NZD pricing.",
+		text: "Pay per cleaner. Office logins are free.",
+	},
+];
+
+const inXero = [
+	"General ledger and bank reconciliation",
+	"Card payments",
+	"Pay rates, Holidays Act and pay runs",
+	"GST returns",
+];
+
 function Product() {
 	return (
-		<>
-			<section className="page-intro product-intro marketing-container">
-				<div>
-					<p className="section-label">The product</p>
-					<h1>Schedule, record and invoice your cleaning jobs.</h1>
-					<p>
+		<div className="home">
+			<section className="home-hero page-hero">
+				<div className="home-frame">
+					<h1>
+						<strong>Schedule, record and invoice your cleaning jobs.</strong>{" "}
 						Quotes, scheduling, the CleanOps app, job review, invoicing and
 						payroll hours.
-					</p>
-					<ButtonLink href={site.app.register} size="lg" data-cta="product">
-						Start free trial
-					</ButtonLink>
-				</div>
-				<DemoVideo />
-			</section>
-			<section className="site-section product-directory-section">
-				<div className="marketing-container">
-					<FeatureExplorer items={stages} hashNavigation />
-				</div>
-			</section>
-			<section className="site-section local-section">
-				<div className="marketing-container local-layout">
-					<div>
-						<p className="section-label">Built for New Zealand</p>
-						<h2>Local details, included.</h2>
+					</h1>
+					<div className="home-actions">
+						<ButtonLink href={site.app.register} size="lg" data-cta="product">
+							Start a {site.trialDays}-day free trial
+						</ButtonLink>
+						<MoreLink href="#quote">See each step</MoreLink>
 					</div>
-					<dl className="local-list">
-						<div>
-							<dt>GST tax invoices</dt>
-							<dd>
-								GST added for registered companies, none for unregistered.
-							</dd>
+					<nav className="page-steps" aria-label="Steps on this page">
+						{stages.map((stage, index) => (
+							<a key={stage.id} href={`#${stage.id}`}>
+								<span aria-hidden="true">
+									{String(index + 1).padStart(2, "0")}
+								</span>
+								{stage.step}
+							</a>
+						))}
+					</nav>
+					<div className="home-stage page-stage">
+						<GradientCanvas />
+						<div className="page-stage-film">
+							<DemoVideo />
 						</div>
-						<div>
-							<dt>Public holidays</dt>
-							<dd>National and regional, including anniversary days.</dd>
-						</div>
-						<div>
-							<dt className="xero-heading">
-								<XeroLogo />
-								Xero
-							</dt>
-							<dd>Invoices, payments and pay calendars.</dd>
-						</div>
-						<div>
-							<dt>NZD pricing</dt>
-							<dd>Pay per cleaner. Office logins are free.</dd>
-						</div>
-					</dl>
+					</div>
 				</div>
 			</section>
-			<section className="site-section accounting-section">
-				<div className="marketing-container accounting-layout">
-					<div>
-						<XeroLogo />
-						<h2>Keep your accounting in Xero.</h2>
-						<p>CleanOps runs the jobs. Accounting and payroll stay in Xero.</p>
-					</div>
-					<ul className="plain-list">
-						<li>General ledger and bank reconciliation</li>
-						<li>Card payments</li>
-						<li>Pay rates, Holidays Act and pay runs</li>
-						<li>GST returns</li>
+
+			{stages.map((stage, index) => {
+				const Icon = stage.icon;
+				return (
+					<section
+						key={stage.id}
+						id={stage.id}
+						className="home-section page-row"
+						aria-labelledby={`${stage.id}-title`}
+					>
+						<div className="home-frame page-row-grid">
+							<div className="page-row-copy">
+								<p className="page-row-step">
+									<span className="page-row-icon" aria-hidden="true">
+										<Icon className="size-4" />
+									</span>
+									{String(index + 1).padStart(2, "0")} · {stage.step}
+								</p>
+								<h2 id={`${stage.id}-title`} className="page-row-title">
+									<strong>{stage.title}</strong> {stage.lead}
+								</h2>
+								<ul className="page-facts">
+									{stage.points.map((point) => {
+										const PointIcon = point.icon;
+										return (
+											<li key={point.text}>
+												{PointIcon === XeroLogo ? (
+													<XeroLogo />
+												) : (
+													<PointIcon className="size-4" aria-hidden="true" />
+												)}
+												<span>
+													{point.text}
+													{point.plan && <PlanTag feature={point.plan} />}
+												</span>
+											</li>
+										);
+									})}
+								</ul>
+							</div>
+							<div className="page-row-art">{stage.visual}</div>
+						</div>
+					</section>
+				);
+			})}
+
+			<section className="home-section">
+				<div className="home-frame">
+					<h2 className="home-title">
+						<strong>Built for New Zealand.</strong> The local details are
+						already in.
+					</h2>
+					<ul className="home-trust page-trust-4">
+						{local.map(({ icon: Icon, lead, text }) => (
+							<li key={lead}>
+								{Icon === XeroLogo ? (
+									<XeroLogo />
+								) : (
+									<Icon className="home-trust-icon" aria-hidden="true" />
+								)}
+								<p>
+									<strong>{lead}</strong> {text}
+								</p>
+							</li>
+						))}
 					</ul>
 				</div>
 			</section>
-			<TrialCallout />
-		</>
+
+			<section className="home-section home-tint">
+				<div className="home-frame page-split">
+					<h2 className="home-title">
+						<strong>Keep your accounting in Xero.</strong> CleanOps runs the
+						jobs. Accounting and payroll stay in Xero.
+					</h2>
+					<ul className="page-list">
+						{inXero.map((item) => (
+							<li key={item}>
+								<Check className="size-4" aria-hidden="true" />
+								{item}
+							</li>
+						))}
+					</ul>
+				</div>
+			</section>
+
+			<Closing />
+		</div>
 	);
 }

@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import {
 	ArrowLeft,
 	ArrowRight,
-	ChevronRight,
 	DatabaseBackup,
 	Download,
 	KeyRound,
@@ -15,6 +14,7 @@ import { ButtonLink } from "#/components/button";
 import { DemoVideo } from "#/components/demo-video";
 import { GradientCanvas } from "#/components/gradient-canvas";
 import { type FlowStep, HomeFlow } from "#/components/home-flow";
+import { Closing, MoreLink, Phone, Scene } from "#/components/marketing";
 import { PlanTag } from "#/components/plan-tag";
 import { PhoneShot } from "#/components/screens";
 import { Faq } from "#/components/section";
@@ -142,45 +142,6 @@ const trust = [
 		text: "Export any time. If you stop paying, the account goes read-only first.",
 	},
 ];
-
-type Shot = { src: string; alt: string; width: number; height: number };
-
-// A window onto the part of a screen that matters: the screen is drawn at `zoom` of the window's width and moved by
-// `x` and `y` (percentages of the window's width), and the window is cut off by the bottom of the stage.
-function Scene({
-	shot,
-	zoom,
-	x = "0%",
-	y = "0%",
-}: {
-	shot: Shot;
-	zoom: string;
-	x?: string;
-	y?: string;
-}) {
-	return (
-		<div className="home-screen">
-			<img
-				className="home-screen-img"
-				src={shot.src}
-				alt={shot.alt}
-				width={shot.width}
-				height={shot.height}
-				loading="lazy"
-				decoding="async"
-				style={{ width: zoom, marginLeft: x, marginTop: y }}
-			/>
-		</div>
-	);
-}
-
-function Phone({ shot }: { shot: Shot }) {
-	return (
-		<div className="home-flow-phone">
-			<PhoneShot {...shot} />
-		</div>
-	);
-}
 
 // One job from the quote to the payment, then what Pro and Business add. The facts are the product page's
 // (routes/product.tsx), and every screen is the real one.
@@ -319,21 +280,6 @@ function MapNode({
 			</ul>
 			{children}
 		</div>
-	);
-}
-
-function MoreLink({
-	href,
-	children,
-}: {
-	href: string;
-	children: React.ReactNode;
-}) {
-	return (
-		<a href={href} className="home-link">
-			{children}
-			<ChevronRight className="size-4" aria-hidden="true" />
-		</a>
 	);
 }
 
@@ -616,41 +562,7 @@ function Home() {
 				</div>
 			</section>
 
-			<section className="home-section home-closing">
-				<GradientCanvas className="home-closing-canvas" />
-				<div className="home-frame home-closing-grid">
-					<div>
-						<h2>Try it with next week’s jobs.</h2>
-						<p>
-							{site.trialDays} days on {trialPlan.name}, no credit card.
-						</p>
-						<div className="home-actions">
-							<ButtonLink href={site.app.register} size="lg" data-cta="closing">
-								Start a {site.trialDays}-day free trial
-							</ButtonLink>
-							<ButtonLink
-								href={`mailto:${site.contact.email}`}
-								size="lg"
-								intent="secondary"
-							>
-								Ask us a question
-							</ButtonLink>
-						</div>
-					</div>
-					<div className="home-closing-side">
-						<p>
-							<strong>See what you’ll pay.</strong> Three plans by team size.
-						</p>
-						<MoreLink href="/pricing">Pricing</MoreLink>
-					</div>
-					<div className="home-closing-side">
-						<p>
-							<strong>Get set up.</strong> Invite cleaners, connect Xero.
-						</p>
-						<MoreLink href="/help">Getting started</MoreLink>
-					</div>
-				</div>
-			</section>
+			<Closing />
 		</div>
 	);
 }

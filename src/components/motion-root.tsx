@@ -4,7 +4,6 @@ import { useEffect } from "react";
 // and never the hero, which must paint at once. Inside a revealed block, CSS may play its parts in turn (the screens
 // in the home cards, the wires of the home map), once.
 export const REVEAL_SELECTOR = [
-	".feature-explorer",
 	".price-cards",
 	".home-title",
 	".home-stats dl",
@@ -14,6 +13,7 @@ export const REVEAL_SELECTOR = [
 	".home-film",
 	".home-trust",
 	".home-faq",
+	".page-row-grid",
 ].join(",");
 
 // Content is visible by default. Only when this runs, and the visitor has not asked for reduced motion, does <html> get
