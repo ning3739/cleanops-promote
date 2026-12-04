@@ -1,4 +1,5 @@
 import type { AnchorHTMLAttributes } from "react";
+import { SiteLink } from "./site-link";
 
 type Intent = "primary" | "secondary" | "ghost" | "inverse";
 type Size = "md" | "lg";
@@ -24,9 +25,13 @@ export function ButtonLink({
 	size = "md",
 	className = "",
 	...props
-}: AnchorHTMLAttributes<HTMLAnchorElement> & { intent?: Intent; size?: Size }) {
+}: AnchorHTMLAttributes<HTMLAnchorElement> & {
+	href: string;
+	intent?: Intent;
+	size?: Size;
+}) {
 	return (
-		<a
+		<SiteLink
 			{...props}
 			className={`inline-flex items-center justify-center gap-2 rounded-lg font-medium whitespace-nowrap no-underline transition-colors ${intents[intent]} ${sizes[size]} ${className}`}
 		/>

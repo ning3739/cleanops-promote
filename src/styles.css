@@ -42,6 +42,8 @@
 	html {
 		background: var(--bg);
 		scroll-behavior: smooth;
+		/* Pages change in place, so a scrollbar that comes and goes must not move the page sideways. */
+		scrollbar-gutter: stable;
 	}
 	body {
 		margin: 0;

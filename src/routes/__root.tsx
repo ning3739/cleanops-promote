@@ -1,5 +1,6 @@
 import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 import { MotionRoot } from "#/components/motion-root";
+import { RouteFocus } from "#/components/route-focus";
 import { SiteFooter } from "#/components/site-footer";
 import { SiteHeader } from "#/components/site-header";
 import { THEME_SCRIPT } from "#/components/theme-toggle";
@@ -66,9 +67,12 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 					Skip to content
 				</a>
 				<SiteHeader />
-				<main id="main">{children}</main>
+				<main id="main" tabIndex={-1} className="outline-none">
+					{children}
+				</main>
 				<SiteFooter />
 				<MotionRoot />
+				<RouteFocus />
 				<Scripts />
 			</body>
 		</html>

@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { LegalPage } from "#/components/legal";
+import { SiteLink } from "#/components/site-link";
 import { money, plans, storageOveragePerGb, trialPlan } from "#/content/plans";
 import { pageHead } from "#/content/seo";
 import { site } from "#/site";
@@ -126,7 +127,7 @@ function Terms() {
 				<li>
 					Plans start at {money(plans[0].monthly)} a month. Prices are in New
 					Zealand dollars and exclude GST, which is added. Current prices are on
-					our <a href="/pricing">pricing page</a>.
+					our <SiteLink href="/pricing">pricing page</SiteLink>.
 				</li>
 				<li>
 					Fees are billed in advance, monthly or yearly, to the card you
@@ -218,9 +219,9 @@ function Terms() {
 				</li>
 				<li>
 					You authorise us to use the service providers listed in our{" "}
-					<a href="/privacy">privacy policy</a>, including those outside New
-					Zealand, to store and process your data. We may change those providers
-					and will update the privacy policy when we do.
+					<SiteLink href="/privacy">privacy policy</SiteLink>, including those
+					outside New Zealand, to store and process your data. We may change
+					those providers and will update the privacy policy when we do.
 				</li>
 				<li>
 					We will keep your data secure using reasonable safeguards, use it only

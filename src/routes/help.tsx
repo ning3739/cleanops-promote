@@ -3,6 +3,7 @@ import { Database, KeyRound, UserPlus } from "lucide-react";
 import { GradientCanvas } from "#/components/gradient-canvas";
 import { MoreLink } from "#/components/marketing";
 import { Faq } from "#/components/section";
+import { SiteLink } from "#/components/site-link";
 import { XeroLogo } from "#/components/xero-logo";
 import { homeFaq } from "#/content/faq";
 import { pageHead } from "#/content/seo";
@@ -100,8 +101,8 @@ function Help() {
 
 			<section className="page-legal">
 				<div className="home-frame">
-					<a href="/privacy">Privacy policy</a>
-					<a href="/terms">Terms of service</a>
+					<SiteLink href="/privacy">Privacy policy</SiteLink>
+					<SiteLink href="/terms">Terms of service</SiteLink>
 				</div>
 			</section>
 		</div>

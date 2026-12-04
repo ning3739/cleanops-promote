@@ -1,7 +1,10 @@
 # CleanOps marketing site
 
 The public site at `cleanops.nz`: home, pricing, the field app page, help, privacy and terms. It is a static site built
-with TanStack Start, prerendered at build time and served from Cloudflare Workers. It shares the product's design tokens
+with TanStack Start, prerendered at build time and served from Cloudflare Workers. The first page a visitor opens is
+its prerendered HTML; after that, links between pages go through the router (`SiteLink` in `src/components/site-link.tsx`)
+and change the page in place, with every page's code fetched as soon as its link is on screen. A tab left open across
+a deploy that asks for code the new build no longer has loads that page in full instead (`src/router.tsx`). It shares the product's design tokens
 and font, not its components (design guide §0.4 in `cleanops/docs/CleanOps-界面设计指南.md`).
 
 ```bash
