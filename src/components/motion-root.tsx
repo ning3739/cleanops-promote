@@ -12,6 +12,8 @@ export const REVEAL_SELECTOR = [
 	".home-columns",
 	".home-map",
 	".home-film",
+	".home-trust",
+	".home-faq",
 ].join(",");
 
 // Content is visible by default. Only when this runs, and the visitor has not asked for reduced motion, does <html> get

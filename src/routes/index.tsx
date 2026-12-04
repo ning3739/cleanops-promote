@@ -1,10 +1,22 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowRight, ChevronRight } from "lucide-react";
+import {
+	ArrowRight,
+	ChevronRight,
+	DatabaseBackup,
+	Download,
+	KeyRound,
+	LockKeyhole,
+	MapPin,
+	Server,
+	SquareStack,
+} from "lucide-react";
 import { ButtonLink } from "#/components/button";
 import { DemoVideo } from "#/components/demo-video";
 import { PhoneShot } from "#/components/screens";
+import { Faq } from "#/components/section";
 import { StoreBadges } from "#/components/store-badges";
 import { XeroLogo } from "#/components/xero-logo";
+import { homeFaq } from "#/content/faq";
 import { money, planAudience, plans, trialPlan } from "#/content/plans";
 import { recording, screens } from "#/content/screens";
 import { pageHead, softwareJsonLd } from "#/content/seo";
@@ -86,18 +98,37 @@ const more = [
 	},
 ];
 
-const promises = [
+// How your data is looked after, word for word from the privacy policy (routes/privacy.tsx, sections 7 to 9).
+const trust = [
 	{
-		lead: "Public prices.",
-		text: "In NZD. Change plan any time.",
+		icon: Server,
+		lead: "Hosted in Sydney.",
+		text: "On Amazon Web Services in Australia, delivered through Cloudflare.",
 	},
 	{
-		lead: "Your data stays yours.",
-		text: "Export it any time, even after you stop paying.",
+		icon: LockKeyhole,
+		lead: "Encrypted.",
+		text: "In transit and at rest. Door codes and the Xero connection are encrypted again.",
 	},
 	{
-		lead: "Support from the builders.",
-		text: "The people who make CleanOps answer your email.",
+		icon: KeyRound,
+		lead: "Two-step sign-in.",
+		text: "For every office login. Sign-in links are single-use and short-lived.",
+	},
+	{
+		icon: SquareStack,
+		lead: "Kept apart.",
+		text: "Each company’s information is separate from every other company’s.",
+	},
+	{
+		icon: DatabaseBackup,
+		lead: "Backed up daily.",
+		text: "Backups are kept 14 days, and restores are tested.",
+	},
+	{
+		icon: Download,
+		lead: "Yours to take.",
+		text: "Export any time. If you stop paying, the account goes read-only first.",
 	},
 ];
 
@@ -179,6 +210,20 @@ function Home() {
 					<p className="home-note">
 						No credit card. Plans from {money(cheapest.monthly)} a month + GST.
 					</p>
+					<ul className="home-proof">
+						<li>
+							<XeroLogo />
+							Connects to Xero
+						</li>
+						<li>
+							<LockKeyhole className="size-4" aria-hidden="true" />
+							Encrypted, hosted in Australia
+						</li>
+						<li>
+							<MapPin className="size-4" aria-hidden="true" />
+							Made in {site.company.city}, New Zealand
+						</li>
+					</ul>
 
 					<div className="home-stage">
 						<img
@@ -301,7 +346,7 @@ function Home() {
 					</h2>
 
 					<div className="home-map">
-						<div className="home-map-side">
+						<div className="home-map-side home-map-in">
 							<div className="home-node">
 								<strong>Office</strong>
 								<span>Quotes, schedule, review, invoices</span>
@@ -318,7 +363,10 @@ function Home() {
 								<span>Portal from a link</span>
 							</div>
 						</div>
-						<div className="home-map-wire" aria-hidden="true" />
+						<div
+							className="home-map-wire home-map-wire-in"
+							aria-hidden="true"
+						/>
 						<div className="home-node home-node-core">
 							<strong>CleanOps</strong>
 							<span>One record per job</span>
@@ -327,7 +375,7 @@ function Home() {
 							className="home-map-wire home-map-wire-out"
 							aria-hidden="true"
 						/>
-						<div className="home-map-side">
+						<div className="home-map-side home-map-out">
 							<div className="home-node home-node-xero">
 								<XeroLogo />
 								<span>
@@ -359,21 +407,32 @@ function Home() {
 
 			<section className="home-section">
 				<div className="home-frame">
-					<h2 className="home-title">
-						<strong>
-							Made in {site.company.city} by {site.company.name}.
-						</strong>{" "}
-						A small New Zealand team.
-					</h2>
-					<ul className="home-columns">
-						{promises.map((item) => (
-							<li key={item.lead}>
+					<div className="home-trust-head">
+						<h2 className="home-title">
+							<strong>
+								Made in {site.company.city} by {site.company.name}.
+							</strong>{" "}
+							Here is how your customers’ information is looked after.
+						</h2>
+						<div className="home-contact">
+							<p>Talk to the people who build it</p>
+							<a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
+							<span>{site.contact.hours}</span>
+						</div>
+					</div>
+					<ul className="home-trust">
+						{trust.map(({ icon: Icon, lead, text }) => (
+							<li key={lead}>
+								<Icon className="home-trust-icon" aria-hidden="true" />
 								<p>
-									<strong>{item.lead}</strong> {item.text}
+									<strong>{lead}</strong> {text}
 								</p>
 							</li>
 						))}
 					</ul>
+					<p className="home-more-link">
+						<MoreLink href="/privacy">Read the privacy policy</MoreLink>
+					</p>
 				</div>
 			</section>
 
@@ -419,6 +478,18 @@ function Home() {
 					<p className="home-more-link">
 						<MoreLink href="/pricing">Compare every feature</MoreLink>
 					</p>
+				</div>
+			</section>
+
+			<section className="home-section">
+				<div className="home-frame home-faq">
+					<div>
+						<h2 className="home-title">
+							<strong>Questions owners ask.</strong> Anything else, email us.
+						</h2>
+						<MoreLink href="/help">Help and setup</MoreLink>
+					</div>
+					<Faq items={homeFaq} />
 				</div>
 			</section>
 

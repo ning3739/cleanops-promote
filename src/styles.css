@@ -671,7 +671,7 @@ img.xero-logo { display: block; width: 32px; height: 32px; flex-shrink: 0; objec
 /* The dark band: how the parts connect, and the film. Tokens flip with data-theme. */
 .home-dark { background: var(--bg); color: var(--ink); }
 .home-dark > .home-frame { padding-block: 112px; }
-.home-map { display: grid; grid-template-columns: minmax(0, 1fr) 64px auto 64px minmax(0, 1fr); align-items: center; }
+.home-map { display: grid; grid-template-columns: minmax(0, 1fr) 112px auto 112px minmax(0, 1fr); align-items: center; }
 .home-map-side { display: flex; flex-direction: column; gap: 12px; }
 .home-node { display: flex; flex-direction: column; gap: 2px; padding: 16px 18px; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: var(--surface); font-size: 13px; }
 .home-node strong { color: var(--ink); font-size: 15px; font-weight: 600; }
@@ -682,8 +682,29 @@ img.xero-logo { display: block; width: 32px; height: 32px; flex-shrink: 0; objec
 .home-node-xero { flex-direction: row; align-items: center; gap: 12px; }
 .home-node-xero > span { display: flex; flex-direction: column; gap: 2px; }
 .home-node-xero img.xero-logo { width: 32px; height: 32px; flex-shrink: 0; }
-.home-map-wire { height: 1px; background: var(--brand); position: relative; }
-.home-map-wire::before, .home-map-wire::after { content: ""; position: absolute; top: -3px; width: 7px; height: 7px; border-radius: 50%; background: var(--brand); }
+.home-map-wire { position: relative; height: 2px; }
+.home-map-wire-in { margin-left: 56px; }
+.home-map-wire-out { margin-right: 56px; }
+/* Every node has its own stub to a bus line in the gap, and the bus meets the wire to CleanOps. A light runs along
+   the stubs and wires, left to right: from the office, cleaners and customers into CleanOps, and on out to Xero. */
+.home-map-side .home-node { position: relative; }
+.home-map-side .home-node::before, .home-map-side .home-node::after { content: ""; position: absolute; pointer-events: none; }
+.home-map-side .home-node::after { top: calc(50% - 1px); width: 56px; height: 2px; }
+.home-map-side .home-node::before { top: -7px; bottom: -7px; width: 2px; background: color-mix(in oklab, var(--brand) 30%, transparent); }
+.home-map-side .home-node:first-child::before { top: 50%; }
+.home-map-side .home-node:last-child::before { bottom: 50%; }
+.home-map-in .home-node::after, .home-map-in .home-node::before { right: -57px; }
+.home-map-out .home-node::after, .home-map-out .home-node::before { left: -57px; }
+.home-map-wire, .home-map-side .home-node::after { background: linear-gradient(90deg, transparent, var(--brand) 40%, color-mix(in oklab, var(--brand) 40%, var(--ink)) 50%, var(--brand) 60%, transparent) no-repeat, color-mix(in oklab, var(--brand) 30%, transparent); background-size: 50% 100%, 100% 100%; background-position: -80% 0, 0 0; animation: home-flow-x 2.8s linear infinite; }
+.home-map-in .home-node:nth-child(2)::after { animation-delay: .25s; }
+.home-map-in .home-node:nth-child(3)::after { animation-delay: .5s; }
+.home-map-wire-in { animation-delay: .7s; }
+.home-map-wire-out { animation-delay: 1.4s; }
+.home-map-out .home-node::after { animation-delay: 2.1s; }
+.home-map-out .home-node:nth-child(2)::after { animation-delay: 2.35s; }
+@keyframes home-flow-x { from { background-position: -80% 0, 0 0; } to { background-position: 180% 0, 0 0; } }
+@keyframes home-flow-y { from { background-position: 0 -80%, 0 0; } to { background-position: 0 180%, 0 0; } }
+.home-map-wire::before, .home-map-wire::after { content: ""; position: absolute; top: -2.5px; width: 7px; height: 7px; border-radius: 50%; background: var(--brand); }
 .home-map-wire::before { left: -3px; }
 .home-map-wire::after { right: -3px; }
 .home-film { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: center; gap: 48px; margin-top: 96px; padding-top: 64px; border-top: 1px solid var(--line); }
@@ -715,7 +736,12 @@ img.xero-logo { display: block; width: 32px; height: 32px; flex-shrink: 0; objec
  .home-stats dl > div:nth-child(3) { border-left: 0; }
  .home-stats dl > div:nth-child(n + 3) { border-top: 1px solid var(--line); }
  .home-map { grid-template-columns: 1fr; gap: 0; }
- .home-map-wire { width: 1px; height: 40px; justify-self: center; }
+ .home-map-wire, .home-map-wire-in, .home-map-wire-out { width: 2px; height: 40px; margin: 0; justify-self: center; background-image: linear-gradient(180deg, transparent, var(--brand) 40%, color-mix(in oklab, var(--brand) 40%, var(--ink)) 50%, var(--brand) 60%, transparent), linear-gradient(color-mix(in oklab, var(--brand) 30%, transparent), color-mix(in oklab, var(--brand) 30%, transparent)); background-size: 100% 50%, 100% 100%; animation-name: home-flow-y; }
+ /* Stacked: the nodes of a group are joined one under the next, and the group's wire runs on to CleanOps. */
+ .home-map-side .home-node::after { display: none; }
+ .home-map-side .home-node::before, .home-map-in .home-node::before, .home-map-out .home-node::before { top: -13px; bottom: auto; left: calc(50% - 1px); right: auto; height: 12px; }
+ .home-map-side .home-node:first-child::before { display: none; }
+ .home-map-side .home-node:last-child::before { bottom: auto; }
  .home-map-wire::before { left: -3px; top: -3px; }
  .home-map-wire::after { left: -3px; right: auto; top: auto; bottom: -3px; }
  .home-film { grid-template-columns: 1fr; }
@@ -749,6 +775,43 @@ img.xero-logo { display: block; width: 32px; height: 32px; flex-shrink: 0; objec
  .home-closing-grid { grid-template-columns: 1fr; gap: 28px; }
 }
 
+/* Home trust: proof under the hero CTA, how data is looked after (from the privacy policy) in a hairline grid, and the
+   FAQ beside its title. The closing band picks up the hero stage's tint so the page ends where it began. */
+.home-proof { display: flex; flex-wrap: wrap; gap: 10px 28px; max-width: 680px; margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--line); }
+.home-proof li { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-muted); font-size: 14px; font-weight: 500; }
+.home-proof svg { color: var(--ink-subtle); }
+.home-proof img.xero-logo { width: 20px; height: 20px; }
+
+.home-trust-head { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); align-items: end; gap: 48px; margin-bottom: 56px; }
+.home-trust-head .home-title { margin-bottom: 0; }
+.home-contact { display: flex; flex-direction: column; gap: 4px; padding-left: 24px; border-left: 1px solid var(--line); font-size: 14px; }
+.home-contact p { color: var(--ink-subtle); }
+.home-contact a { color: var(--ink); font-size: 16px; font-weight: 600; text-decoration: none; }
+.home-contact a:hover { color: var(--brand); }
+.home-contact span { color: var(--ink-muted); }
+.home-trust { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+.home-trust li { padding: 28px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.home-trust-icon { width: 20px; height: 20px; margin-bottom: 18px; color: var(--brand); }
+.home-trust p { color: var(--ink-muted); font-size: 15px; line-height: 1.6; }
+.home-trust strong { font-weight: 600; }
+
+.home-faq { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 64px; }
+.home-faq .home-title { margin-bottom: 12px; }
+
+.home-closing { background: linear-gradient(180deg, var(--surface), var(--brand-surface)); }
+
+@media (max-width: 900px) {
+ .home-trust-head, .home-faq { grid-template-columns: 1fr; gap: 28px; }
+ .home-trust { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+ .home-contact { padding-left: 0; padding-top: 20px; border-left: 0; border-top: 1px solid var(--line); }
+}
+@media (max-width: 767px) {
+ .home-proof { flex-direction: column; gap: 10px; }
+ .home-trust { grid-template-columns: 1fr; }
+ .home-trust li { padding: 22px 20px; }
+ .home-trust-head { margin-bottom: 36px; }
+}
+
 /* Home motion. Each part plays once as it comes into view (motion-root.tsx adds .reveal, then .is-in), and only
    opacity, translate and clip move. The phone rises onto the hero stage after the dashboard has painted. On hover a
    card's screen lifts a little inside the card; the card itself stays put. All of it is off with reduced motion. */
@@ -776,5 +839,5 @@ img.xero-logo { display: block; width: 32px; height: 32px; flex-shrink: 0; objec
  .motion-ready .home-map.reveal .home-map-wire { clip-path: inset(0 0 100% 0); }
 }
 @media (prefers-reduced-motion: reduce) {
- .home-stage-phone { animation: none; }
+ .home-stage-phone, .home-map-wire, .home-map-side .home-node::after { animation: none; }
 }
