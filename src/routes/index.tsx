@@ -57,47 +57,47 @@ const feat = {
 
 // True of every plan or of the product itself, so they can be said as figures.
 const stats = [
-	{ value: "15%", label: "GST worked out on every quote and invoice" },
+	{ value: "15%", label: "GST on every invoice" },
 	{
 		value: money(cheapest.monthly),
-		label: "a month + GST for the smallest plan",
+		label: "a month, smallest plan",
 	},
 	{
 		value: `${site.trialDays} days`,
-		label: "free on Pro, with no credit card",
+		label: "free trial, no card",
 	},
-	{ value: "Unlimited", label: "office logins on every plan" },
+	{ value: "Unlimited", label: "office logins" },
 ];
 
 // The parts of CleanOps that have no card above, each a bold lead and a plain sentence.
 const more = [
 	{
 		lead: "Recurring jobs.",
-		text: "Weekly, fortnightly or monthly visits book themselves weeks ahead. Skip or pause one without touching the rest.",
+		text: "They book themselves weeks ahead.",
 	},
 	{
 		lead: "Hours for payroll.",
-		text: "Split into ordinary, weekend, public holiday and travel hours, checked before export and sent to Xero Payroll.",
+		text: "Checked, then sent to Xero Payroll.",
 		plan: "Pro",
 	},
 	{
 		lead: "Vans and equipment.",
-		text: "Who holds what, and the next WOF, service or registration date, so nothing lapses.",
+		text: "Who holds what, and when the WOF is due.",
 	},
 ];
 
 const promises = [
 	{
-		lead: "Prices on the website.",
-		text: "In NZD, excluding GST. Change plan whenever you like.",
+		lead: "Public prices.",
+		text: "In NZD. Change plan any time.",
 	},
 	{
 		lead: "Your data stays yours.",
-		text: "Export it any time. If you stop paying, the account goes read-only and we email before anything is deleted.",
+		text: "Export it any time, even after you stop paying.",
 	},
 	{
 		lead: "Support from the builders.",
-		text: `Email ${site.contact.email} and the people who make CleanOps reply, ${site.contact.hours}.`,
+		text: "The people who make CleanOps answer your email.",
 	},
 ];
 
@@ -162,11 +162,10 @@ function Home() {
 		<div className="home">
 			<section className="home-hero">
 				<div className="home-frame">
-					<p className="home-kicker">For New Zealand cleaning companies</p>
 					<h1>
 						<strong>See every clean done before you send the invoice.</strong>{" "}
-						CleanOps runs the jobs: the schedule, the cleaner’s checklist and
-						photos, the review, and the GST invoice in Xero.
+						Job management for New Zealand cleaning companies, connected to
+						Xero.
 					</h1>
 					<div className="home-actions">
 						<ButtonLink href={site.app.register} size="lg" data-cta="hero">
@@ -213,22 +212,21 @@ function Home() {
 				<div className="home-frame">
 					<h2 className="home-title">
 						<strong>Everything from the quote to the payment.</strong> One
-						system for the office, the cleaners and your customers, with Xero
-						keeping the books.
+						system for the office, the cleaners and your customers.
 					</h2>
 
 					<div className="home-cards">
 						<Card
 							className="home-span-5"
 							lead="Quotes customers accept online."
-							text="Fixed price or hourly. Once accepted, the quote becomes a job."
+							text="Accepted quotes become jobs."
 						>
 							<Screen shot={feat.quotes} />
 						</Card>
 						<Card
 							className="home-span-7"
 							lead="Plan the week on one screen."
-							text="Each cleaner is a row. See who has confirmed and which jobs nobody is going to yet."
+							text="One row per cleaner."
 						>
 							<Screen shot={screens.cropSchedule} />
 						</Card>
@@ -236,7 +234,7 @@ function Home() {
 						<Card
 							className="home-span-4"
 							lead="The job goes with the cleaner."
-							text="Address, access notes, checklist and the photos it needs. Works without signal."
+							text="Checklist and photos, even offline."
 						>
 							<div className="home-card-phone">
 								<PhoneShot {...screens.fieldJob} />
@@ -245,14 +243,14 @@ function Home() {
 						<Card
 							className="home-span-4"
 							lead="Check every clean."
-							text="Time on site, the photos and the checklist on one screen, then approve."
+							text="Photos and checklist, then approve."
 						>
 							<Screen shot={screens.cropReview} className="home-screen-tall" />
 						</Card>
 						<Card
 							className="home-span-4 home-card-portal"
 							lead="A page for your customers."
-							text="Visits, reports, photos and invoices from a link. No account needed."
+							text="No account needed."
 							plan="Business"
 						>
 							<div className="home-card-phone">
@@ -262,15 +260,15 @@ function Home() {
 
 						<Card
 							className="home-span-7"
-							lead="GST invoices, paid through Xero."
-							text="An approved job goes to billing. The invoice goes to Xero with a Pay now link, and the payment syncs back."
+							lead="GST invoices through Xero."
+							text="Payments sync back."
 						>
 							<Screen shot={screens.cropInvoice} />
 						</Card>
 						<Card
 							className="home-span-5"
 							lead="Complaints and rework."
-							text="Log what the customer raised, send someone back, and watch the rework rate."
+							text="Send someone back, track the rate."
 							plan="Pro"
 						>
 							<Screen shot={feat.issues} />
@@ -298,9 +296,8 @@ function Home() {
 			<section className="home-dark" data-theme="dark">
 				<div className="home-frame">
 					<h2 className="home-title">
-						<strong>Built around how a cleaning company works.</strong> The
-						office plans and bills on the web, cleaners work from the app,
-						customers get a link, and Xero keeps the accounts.
+						<strong>How it fits together.</strong> Office on the web, cleaners
+						on the app, customers on a link.
 					</h2>
 
 					<div
@@ -327,7 +324,10 @@ function Home() {
 							<strong>CleanOps</strong>
 							<span>One record per job</span>
 						</div>
-						<div className="home-map-wire" aria-hidden="true" />
+						<div
+							className="home-map-wire home-map-wire-out"
+							aria-hidden="true"
+						/>
 						<div className="home-map-side">
 							<div className="home-node home-node-xero">
 								<XeroLogo />
@@ -350,13 +350,10 @@ function Home() {
 						<div className="home-film-copy">
 							<h3>
 								<strong>Watch one job go through.</strong> {recording.seconds}{" "}
-								seconds, recorded in CleanOps: the schedule, the cleaner’s
-								phone, the review and the paid invoice.
+								seconds, recorded in CleanOps.
 							</h3>
 							<StoreBadges size="sm" className="home-badges" />
-							<p className="home-dark-note">
-								The CleanOps app is free for cleaners invited by their company.
-							</p>
+							<p className="home-dark-note">Free for cleaners you invite.</p>
 						</div>
 						<DemoVideo />
 					</div>
@@ -369,8 +366,7 @@ function Home() {
 						<strong>
 							Made in {site.company.city} by {site.company.name}.
 						</strong>{" "}
-						A small New Zealand company, building CleanOps for the way work is
-						done here.
+						A small New Zealand team.
 					</h2>
 					<ul className="home-columns">
 						{promises.map((item) => (
@@ -387,8 +383,8 @@ function Home() {
 			<section className="home-section home-tint">
 				<div className="home-frame">
 					<h2 className="home-title">
-						<strong>Pay for the cleaners who use the app.</strong> Office logins
-						are unlimited. Prices in NZD, excluding GST.
+						<strong>Pay per cleaner.</strong> Office logins are free. NZD,
+						excluding GST.
 					</h2>
 					<div className="price-cards">
 						{plans.map((plan) => (
@@ -432,11 +428,9 @@ function Home() {
 			<section className="home-section home-closing">
 				<div className="home-frame home-closing-grid">
 					<div>
-						<h2>Ready to try it with next week’s jobs?</h2>
+						<h2>Try it with next week’s jobs.</h2>
 						<p>
-							{site.trialDays} days on {trialPlan.name}, no credit card. Add a
-							customer, book a job and send it to a cleaner’s phone on the first
-							day.
+							{site.trialDays} days on {trialPlan.name}, no credit card.
 						</p>
 						<div className="home-actions">
 							<ButtonLink href={site.app.register} size="lg" data-cta="closing">
@@ -453,15 +447,13 @@ function Home() {
 					</div>
 					<div className="home-closing-side">
 						<p>
-							<strong>See what you’ll pay.</strong> Three plans, priced by the
-							number of cleaners who use the app.
+							<strong>See what you’ll pay.</strong> Three plans by team size.
 						</p>
 						<MoreLink href="/pricing">Pricing</MoreLink>
 					</div>
 					<div className="home-closing-side">
 						<p>
-							<strong>Get set up.</strong> Invite your cleaners from Employees
-							and connect Xero from Settings. The help page walks through both.
+							<strong>Get set up.</strong> Invite cleaners, connect Xero.
 						</p>
 						<MoreLink href="/help">Getting started</MoreLink>
 					</div>
