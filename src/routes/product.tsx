@@ -84,12 +84,20 @@ const stages: Stage[] = [
 			{ icon: CircleCheck, text: "Accept or decline from a link, no login" },
 			{ icon: Repeat, text: "Becomes a one-off or a recurring job" },
 		],
-		visual: shot({
-			src: "/screens/feat-quotes.webp",
-			width: 1400,
-			height: 621,
-			alt: "Quotes: draft, sent, accepted, declined and expired, with totals including GST.",
-		}),
+		visual: (
+			<div className="relative pr-[22%] pb-10">
+				{shot({
+					src: "/screens/feat-quotes.webp",
+					width: 1400,
+					height: 623,
+					alt: "Quotes: sent, accepted, declined and expired, with totals including GST and how each was answered.",
+				})}
+				<PhoneShot
+					{...screens.quotePhone}
+					className="absolute right-0 -bottom-4 w-[34%] max-w-[230px]"
+				/>
+			</div>
+		),
 	},
 	{
 		id: "plan",
@@ -113,8 +121,8 @@ const stages: Stage[] = [
 				{shot({
 					src: "/screens/feat-recurring.webp",
 					width: 1400,
-					height: 315,
-					alt: "A recurring job: standard clean, weekly on Friday, NZ$253 including GST.",
+					height: 727,
+					alt: "A recurring job from an accepted quote: a deep clean weekly on Friday, NZ$437 including GST, with its next jobs booked.",
 				})}
 				{shot(screens.cropSchedule)}
 			</div>
@@ -202,7 +210,15 @@ const stages: Stage[] = [
 				plan: "periodic_billing",
 			},
 		],
-		visual: shot(screens.cropInvoice),
+		visual: (
+			<div className="relative pr-[22%] pb-10">
+				{shot(screens.cropInvoice)}
+				<PhoneShot
+					{...screens.invoiceEmail}
+					className="absolute right-0 -bottom-4 w-[34%] max-w-[230px]"
+				/>
+			</div>
+		),
 	},
 	{
 		id: "pay",
@@ -228,8 +244,8 @@ const stages: Stage[] = [
 				{shot({
 					src: "/screens/feat-hours-exports.webp",
 					width: 1400,
-					height: 411,
-					alt: "Hours exports: pay calendar, period, check export and the CSV download.",
+					height: 556,
+					alt: "Hours exports: pay calendar, period and target, with a weekly period sent to Xero and a CSV ready to download.",
 				})}
 				<PhoneShot
 					{...screens.fieldHours}
@@ -260,8 +276,8 @@ const stages: Stage[] = [
 		visual: shot({
 			src: "/screens/feat-issues.webp",
 			width: 1400,
-			height: 669,
-			alt: "Service issues: open complaints, rework needed, who is handling each, and the rework rate.",
+			height: 830,
+			alt: "Service issues: complaints from the portal and the office, who is handling each, rework needed, and the rework rate.",
 		}),
 	},
 	{
@@ -292,12 +308,22 @@ const stages: Stage[] = [
 				plan: "gps",
 			},
 		],
-		visual: shot({
-			src: "/screens/feat-assets.webp",
-			width: 1400,
-			height: 1006,
-			alt: "Assets: vans and equipment, who holds them, and the next WOF, service or registration date.",
-		}),
+		visual: (
+			<div className="grid gap-5">
+				{shot({
+					src: "/screens/feat-assets.webp",
+					width: 1400,
+					height: 1006,
+					alt: "Assets: vans and equipment, who holds them, and the next WOF, service or registration date.",
+				})}
+				{shot({
+					src: "/screens/feat-map.webp",
+					width: 1400,
+					height: 873,
+					alt: "The live map: who is on duty and where they were last seen, in Auckland.",
+				})}
+			</div>
+		),
 	},
 ];
 

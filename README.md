@@ -79,16 +79,21 @@ npm run smoke -- https://cleanops.nz
 - Privacy and terms are plain-language drafts written from the product's rules. Have them reviewed, then set
   `legalReviewed` and `legalUpdated` in `src/site.ts`; until then both pages show a draft notice.
 - Confirm the Cloudflare deployment token has Worker and zone permissions before the first publish.
-- The portal captures show `localhost` in Safari's address bar; recapture them against staging or production.
 
 ## The film
 
-`public/media/how-it-works.mp4` (71 s, 1080p) follows one job of the demo company from quote to paid, as real screen
+`public/media/how-it-works.mp4` (111 s, 1080p) follows one job of the demo company from quote to paid, as real screen
 recordings of CleanOps and a Xero demo organisation, not mock-ups: the office sends a quote for a weekly clean, the
-customer accepts it on their phone, it becomes a recurring job, the cleaner works through it in the field app, the
-office approves it, issues the GST invoice to Xero, the customer opens Xero's online invoice to pay by card, the payment
-comes back as paid, the hours go to Xero Payroll as timesheets, and a complaint becomes an unbilled rework job. The
-field app appears as phone captures. The captions say only what the picture shows.
+customer accepts it on their phone, it becomes a recurring job, a Friday is dragged onto Ana's schedule, Ana works
+through it in the field app, the office approves it and issues the GST invoice to Xero, the customer gets the invoice
+email, opens Xero's online invoice from Pay now to pay by card, the payment comes back as paid, the hours go to Xero
+Payroll as timesheets, the customer reports a problem from their portal and the office books unbilled rework. A closing
+run of three-second shots, each tagged with its plan, shows billing periods, the profit report, assets, the live map and
+public holidays on the schedule. The field app appears as phone captures. The captions say only what the picture shows.
+
+The phones are drawn in `story.html` to iPhone 17 proportions (buttons, Dynamic Island, status bar). Apple's own bezel
+files are not used: their licence covers mock-ups of apps that run only on Apple systems, and CleanOps runs on Android
+and the web too.
 
 **Setting up.** Copy the seeded demo database (`createdb -T`) so the takes can be recorded again from the same start,
 and run the API, a Celery worker and beat (all queues) and `cleanops-web` against it, as "Screenshots and the
@@ -104,6 +109,9 @@ recording" describes, plus:
   Demo Company: rename it Sparkle Cleaning, remove the "Demo Co." logo from the Standard branding theme, set a GST
   number, and connect a card payment service (Stripe) to the Standard theme under Online payments, so the online
   invoice offers card payment.
+- NZ public holidays loaded (`uv run python scripts/load_public_holidays.py --from 2026 --to 2027`), so the schedule
+  marks them.
+- `VITE_MAP_KEY` in `cleanops-web`'s environment, so the live map draws its tiles.
 
 **Recording.** `scripts/film/takes.spec.ts` records the takes: copy it into `cleanops-web/e2e/` and run each take on
 its own (`TAKE=…`) as its header says, in this order, because each one changes what the next finds. Between takes:
@@ -117,8 +125,14 @@ its own (`TAKE=…`) as its header says, in this order, because each one changes
    `xero_online_invoice_url` (on the `invoice` row) as `ONLINE_INVOICE` to `online`.
 4. Record the payment against the invoice in Xero, run `cleanops.xero.poll_paid_status` the same way, then record
    `paid` with the same `INVOICE`.
-5. `payroll` exports the last ended weekly period to Xero Payroll, and `rework` turns the seeded complaint into a
-   rework job.
+5. `schedule` drags the next unassigned Harbour View Friday (`JOB`) onto Ana. `email` shows the invoice email: render it
+   with the backend's `invoice` email template and the invoice's own values (as `send_invoice_email` in
+   `app/services/invoices/issue.py` builds them) into a file, and pass it as `EMAIL`, with its subject as `SUBJECT`.
+6. `payroll` exports the last ended weekly period to Xero Payroll.
+7. Mint a portal link for Harbour View's contact (POST `/api/v1/portal-links` as the admin) and pass it as `PORTAL` to
+   `portal`, which reports a problem; then `rework` (with `ISSUE`, the new issue's number) books the rework.
+8. The closing run: `billing`, `profit`, `assets` and `holidays`, then `map` within ten minutes of putting Ana on duty
+   with fresh positions (`gps.start_session` and `gps.record_pings` as her, as the demo seed does).
 
 The takes hide the same development chrome as the screenshots and log the pointer's path (`track.js`) rather than
 drawing it, so the storyboard can draw it exactly on target and smooth at every frame.
@@ -139,10 +153,13 @@ there is no spoken dialogue.
 ## Screenshots and the recording
 
 Every screen on the site is the real product, captured from the development seed (Sparkle Cleaning,
-`cleanops/scripts/seed_development.py`): the office web app with Playwright, the field app and the customer portal (in
-Safari) from the iOS Simulator. Captures remove only development chrome — the trial banner, the "Development" badge,
-the Expo tools button and, on the invoice, the "Xero is disconnected" banner, because the demo company has no Xero
-connection. Photos in the demo are grey placeholders; use real job photos when a customer agrees to it.
+`cleanops/scripts/seed_development.py`): the office web app with Playwright, and the field app from the iOS Simulator.
+The invoice, quote, schedule, recurring job, hours exports, issues and live map screens, and the customer's phone
+screens (the quote page, the invoice email, Xero's page for paying by card and the customer portal), come from the same
+Xero-connected demo as the film (see "The film"). The customer's phone screens are the page at 402 points wide under a
+drawn status bar and Dynamic Island, so they sit in the site's phone frame like the simulator captures. Captures remove
+only development chrome — the trial banner, the "Development" badge and the Expo tools button. Photos in the demo are
+grey placeholders; use real job photos when a customer agrees to it.
 
 To capture again: seed a separate database, run the API (with `CLEANOPS_DATABASE__URL` pointing at it), a Celery
 worker for `cleanops.default,cleanops.billing` (approval drafts the invoice through it), and `cleanops-web` with

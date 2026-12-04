@@ -6,10 +6,12 @@ import { signInAsAdmin } from "./helpers";
 // Copy this file into cleanops-web/e2e/ and run it there against a freshly seeded demo company connected to a Xero demo
 // organisation. Each take is its own run (TAKE=…), in this order, because each one changes what the next one finds; the
 // steps between them that are not filmed (signing the customer's link, booking the recurring jobs, reading the online
-// invoice's address) are in README, "The film".
+// invoice's address, the invoice email, the portal link, putting Ana on duty) are in README, "The film".
 //   E2E_BASE_URL=http://localhost:5173 OUT=/tmp/takes PHOTO=photo.png TAKE=quote npx playwright test e2e/takes.spec.ts
-// Office takes are 1440×900: quote, booked, review, invoice, inxero and paid (INVOICE, its number), payroll, rework. Phone takes are 402×874 at 3×:
-// accept (QUOTE_LINK, the customer's quote page) and online (ONLINE_INVOICE, Xero's page for the invoice).
+// Office takes are 1440×900: quote, booked, schedule (JOB), review, invoice, inxero and paid (INVOICE, its number), payroll,
+// rework (ISSUE), and the closing run: billing, profit, assets, map, holidays. Phone takes are 402×874 at 3×: accept
+// (QUOTE_LINK, the customer's quote page), email (EMAIL, SUBJECT, INVOICE), online (ONLINE_INVOICE, Xero's page for the
+// invoice) and portal (PORTAL, the customer's portal link).
 // PROBE=1 also saves a screenshot and the buttons at each step.
 const out = process.env.OUT as string;
 const PHOTO = readFileSync(process.env.PHOTO as string);
@@ -196,8 +198,11 @@ async function begin(page: Page, rec: Recorder, path: string) {
 	await pause(page, 600);
 }
 
+// The closing run of shorter shots, one feature each.
+const montage = ["billing", "profit", "assets", "map", "holidays"];
+
 test.describe("office", () => {
-	test.skip(!["quote", "booked", "review", "invoice", "inxero", "paid", "payroll", "rework"].includes(TAKE));
+	test.skip(!["quote", "booked", "schedule", "review", "invoice", "inxero", "paid", "payroll", "rework", ...montage].includes(TAKE));
 	test.use({ viewport: { width: 1440, height: 900 } });
 
 	test("take", async ({ page }) => {
@@ -259,6 +264,31 @@ test.describe("office", () => {
 			await probe(page, "recurring");
 			await pause(page, 2600);
 			await rec.stop("booked");
+		}
+
+		// Two weeks on, the Friday clean nobody is on yet goes to Ana, dragged onto her row.
+		if (TAKE === "schedule") {
+			await begin(page, rec, "/schedule");
+			for (const n of [0, 1]) {
+				await clickOn(page, page.getByRole("button", { name: "Next week" }), n ? 400 : 800);
+				await settle(page);
+				await pause(page, 350);
+			}
+			await probe(page, "week");
+			const card = page.getByRole("button", { name: new RegExp(process.env.JOB ?? "JOB-0077") }).filter({ visible: true }).first();
+			const from = await centre(card);
+			const ana = await centre(page.getByText("Ana Field", { exact: true }).filter({ visible: true }).first());
+			await glide(page, from.x, from.y, 800);
+			await pause(page, 250);
+			await press(page);
+			await glide(page, from.x + 6, from.y + 6, 120);
+			await glide(page, from.x, ana.y, 1000);
+			await pause(page, 200);
+			await release(page);
+			await settle(page);
+			await probe(page, "dropped");
+			await pause(page, 2000);
+			await rec.stop("schedule");
 		}
 
 		// Ana's finished job at Harbour View: the extra she added confirmed, the job checked and approved.
@@ -369,11 +399,81 @@ test.describe("office", () => {
 			await rec.stop("payroll");
 		}
 
+		// Customers billed per period: one invoice for each week, fortnight or month.
+		if (TAKE === "billing") {
+			await begin(page, rec, "/billing-periods");
+			await clickOn(page, page.getByText("All", { exact: true }).filter({ visible: true }).first(), 700);
+			await settle(page);
+			await pause(page, 500);
+			await glide(page, ...(Object.values(await centre(page.getByText("Invoiced", { exact: true }).filter({ visible: true }).last())) as [number, number]), 900);
+			await probe(page, "billing");
+			await pause(page, 1600);
+			await rec.stop("billing");
+		}
+
+		// What each job made, from its approved labour.
+		if (TAKE === "profit") {
+			await begin(page, rec, "/reports");
+			await clickOn(page, page.getByText("Labour and profit", { exact: true }).filter({ visible: true }).first(), 800);
+			await settle(page);
+			await pause(page, 800);
+			await glide(page, 760, 600, 900);
+			await probe(page, "profit");
+			await pause(page, 1400);
+			await rec.stop("profit");
+		}
+
+		// Vans and gear, and what is due on them.
+		if (TAKE === "assets") {
+			await begin(page, rec, "/assets");
+			await glide(page, ...(Object.values(await centre(page.getByText("Overdue", { exact: true }).filter({ visible: true }).first())) as [number, number]), 800);
+			await pause(page, 600);
+			await glide(page, ...(Object.values(await centre(page.getByText("Van 1", { exact: true }).filter({ visible: true }).last())) as [number, number]), 900);
+			await probe(page, "assets");
+			await pause(page, 1400);
+			await rec.stop("assets");
+		}
+
+		// Who is on duty and where they were last seen. Before filming: someone on duty with a fresh position.
+		if (TAKE === "map") {
+			await page.goto("/map");
+			await settle(page);
+			await page.waitForTimeout(5000);
+			await page.mouse.move(pointer.x, pointer.y);
+			await rec.start();
+			await pause(page, 700);
+			await glide(page, ...(Object.values(await centre(page.getByText("Ana Field", { exact: true }).filter({ visible: true }).first())) as [number, number]), 800);
+			await pause(page, 600);
+			await glide(page, ...(Object.values(await centre(page.locator(".maplibregl-marker").first())) as [number, number]), 1000);
+			await pause(page, 600);
+			await probe(page, "map");
+			await pause(page, 1400);
+			await rec.stop("map");
+		}
+
+		// Public holidays on the schedule: Christmas week.
+		if (TAKE === "holidays") {
+			await page.goto("/schedule");
+			await settle(page);
+			for (let n = 0; n < Number(process.env.WEEKS ?? 3); n++) {
+				await page.getByRole("button", { name: "Next week" }).click();
+				await settle(page);
+			}
+			await page.mouse.move(pointer.x, pointer.y);
+			await rec.start();
+			await pause(page, 700);
+			await glide(page, ...(Object.values(await centre(page.getByText(/^Fri 25/).filter({ visible: true }).first())) as [number, number]), 900);
+			await pause(page, 700);
+			await probe(page, "holidays");
+			await pause(page, 1400);
+			await rec.stop("holidays");
+		}
+
 		// The complaint from the customer's portal, taken on and fixed with rework.
 		if (TAKE === "rework") {
 			await page.goto("/issues");
 			await settle(page);
-			await page.getByText("SI-0001", { exact: true }).filter({ visible: true }).first().click();
+			await page.getByText(process.env.ISSUE ?? "SI-0001", { exact: true }).filter({ visible: true }).first().click();
 			await settle(page);
 			await page.mouse.move(pointer.x, pointer.y);
 			await rec.start();
@@ -398,7 +498,7 @@ test.describe("office", () => {
 });
 
 test.describe("phone", () => {
-	test.skip(!["accept", "online"].includes(TAKE));
+	test.skip(!["accept", "email", "online", "portal"].includes(TAKE));
 	test.use({ viewport: { width: 402, height: 874 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
 
 	test("take", async ({ page }) => {
@@ -421,6 +521,64 @@ test.describe("phone", () => {
 			await probe(page, "accepted");
 			await pause(page, 1800);
 			await rec.stop("accept");
+		}
+
+		// The invoice email as the customer opens it: the email itself (EMAIL, rendered by the backend's own template) under a
+		// plain message header, then Pay now.
+		if (TAKE === "email") {
+			const body = readFileSync(process.env.EMAIL as string, "utf8");
+			writeFileSync(`${out}/mail.html`, `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+				body{margin:0;font:15px/1.35 -apple-system,system-ui,sans-serif;color:#111;background:#fff}
+				.bar{display:flex;justify-content:space-between;padding:12px 16px;color:#0a7a8f;font-size:16px}
+				.head{padding:4px 16px 12px;border-bottom:1px solid #e5e7eb}.subj{font-size:19px;font-weight:600;margin:0 0 12px}
+				.from{display:flex;gap:10px;align-items:center}.av{width:38px;height:38px;border-radius:50%;background:#0e7490;color:#fff;display:grid;place-items:center;font-weight:600;font-size:14px}
+				.who b{display:block}.who span,.time{color:#6b7280;font-size:13px}.time{margin-left:auto}
+				.att{display:inline-flex;gap:8px;align-items:center;margin-top:12px;padding:8px 12px;border:1px solid #e5e7eb;border-radius:10px;font-size:13px}
+				.att i{font-style:normal;background:#dc2626;color:#fff;border-radius:4px;padding:2px 5px;font-size:10px;font-weight:700}
+				iframe{border:0;width:100%;display:block}</style>
+				<div class="bar"><span>‹ Inbox</span><span></span></div>
+				<div class="head"><p class="subj">${process.env.SUBJECT}</p>
+				<div class="from"><div class="av">SC</div><div class="who"><b>Sparkle Cleaning</b><span>to Aroha, Sam</span></div><span class="time">10:12</span></div>
+				<div class="att"><i>PDF</i>${process.env.INVOICE}.pdf</div></div>
+				<iframe id="mail"></iframe>`);
+			// Opened as a page of its own (not setContent), so the phone's viewport applies as on any site.
+			await page.goto(`file://${out}/mail.html`);
+			await page.locator("#mail").evaluate((f: HTMLIFrameElement, html) => new Promise<void>((done) => { f.onload = () => { f.style.height = `${f.contentDocument?.documentElement.scrollHeight}px`; done(); }; f.srcdoc = html; }), body);
+			await page.waitForTimeout(800);
+			await rec.start();
+			await pause(page, 1600);
+			await probe(page, "email");
+			await scrollTo(page, 120, 900);
+			await pause(page, 600);
+			await clickOn(page, page.frameLocator("#mail").getByText("Pay now", { exact: true }), 600);
+			await pause(page, 500);
+			await rec.stop("email");
+		}
+
+		// The customer's portal, from their link: they report a problem with a visit.
+		if (TAKE === "portal") {
+			await page.goto(process.env.PORTAL as string);
+			await settle(page);
+			await rec.start();
+			await pause(page, 1400);
+			await probe(page, "portal");
+			await clickOn(page, page.getByText("Issues", { exact: false }).filter({ visible: true }).first(), 600);
+			await settle(page);
+			await pause(page, 500);
+			await clickOn(page, page.getByRole("button", { name: "Report a problem" }), 600);
+			await settle(page);
+			await pause(page, 400);
+			await page.locator("select:visible").first().selectOption({ index: 1 });
+			await pause(page, 500);
+			await clickOn(page, page.locator("textarea:visible").first(), 500);
+			await page.keyboard.type("The bins in the lobby weren’t emptied on Thursday.", { delay: 45 });
+			await pause(page, 500);
+			await probe(page, "report");
+			await clickOn(page, page.getByRole("button", { name: "Send" }), 600);
+			await settle(page);
+			await probe(page, "sent");
+			await pause(page, 1800);
+			await rec.stop("portal");
 		}
 
 		// The Pay now link: Xero's own page for the invoice, as the customer sees it.

@@ -62,17 +62,11 @@ const shot = (src: string, alt: string, width: number, height: number) => ({
 });
 
 const feat = {
-	quotes: shot(
-		"/screens/feat-quotes.webp",
-		"Quotes: draft, sent, accepted, declined and expired, with totals including GST.",
-		1400,
-		621,
-	),
 	issues: shot(
 		"/screens/feat-issues.webp",
-		"Service issues: open complaints, rework needed, who is handling each, and the rework rate.",
+		"Service issues: complaints from the portal and the office, who is handling each, rework needed, and the rework rate.",
 		1400,
-		669,
+		830,
 	),
 };
 
@@ -155,7 +149,7 @@ const flow: FlowStep[] = [
 			"Accept or decline from a link, no login",
 			"Becomes a one-off or a recurring job",
 		],
-		art: <Scene shot={feat.quotes} zoom="132%" y="-10%" />,
+		art: <Phone shot={screens.quotePhone} />,
 	},
 	{
 		id: "schedule",
@@ -203,7 +197,7 @@ const flow: FlowStep[] = [
 			"Sent to Xero with a Pay now link",
 			"Void and reissue to correct an invoice",
 		],
-		art: <Scene shot={screens.cropInvoice} zoom="135%" x="-2%" y="-2%" />,
+		art: <Phone shot={screens.xeroPay} />,
 	},
 	{
 		id: "rework",
@@ -216,7 +210,7 @@ const flow: FlowStep[] = [
 			"Rework rate and most-reported places",
 		],
 		plan: "service_issues",
-		art: <Scene shot={feat.issues} zoom="115%" />,
+		art: <Scene shot={feat.issues} zoom="140%" />,
 	},
 	{
 		id: "portal",
