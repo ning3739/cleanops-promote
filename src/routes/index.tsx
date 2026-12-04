@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import {
-	ArrowLeft,
 	ArrowRight,
 	DatabaseBackup,
 	Download,
@@ -18,7 +17,7 @@ import { Closing, MoreLink, Phone, Scene } from "#/components/marketing";
 import { PlanTag } from "#/components/plan-tag";
 import { PhoneShot } from "#/components/screens";
 import { Faq } from "#/components/section";
-import { StoreBadges } from "#/components/store-badges";
+import { SystemMap } from "#/components/system-map";
 import { XeroLogo } from "#/components/xero-logo";
 import { homeFaq } from "#/content/faq";
 import {
@@ -235,53 +234,6 @@ const flow: FlowStep[] = [
 ];
 
 // One party in the map, with what it sends to the right and what comes back to it from the right.
-function MapNode({
-	name,
-	note,
-	right,
-	left,
-	xero = false,
-	children,
-}: {
-	name: string;
-	note: string;
-	right: string;
-	left?: string;
-	xero?: boolean;
-	children?: React.ReactNode;
-}) {
-	return (
-		<div className="home-node">
-			<span className="home-port" aria-hidden="true" />
-			<div className="home-node-name">
-				{xero && <XeroLogo />}
-				<span>
-					<strong>{name}</strong>
-					<span>{note}</span>
-				</span>
-			</div>
-			<ul className="home-node-flows">
-				<li>
-					<ArrowRight className="home-flow-icon" aria-hidden="true" />
-					<span className="sr-only">
-						{xero ? "From CleanOps:" : "To CleanOps:"}
-					</span>
-					{right}
-				</li>
-				{left && (
-					<li className="home-flow-back">
-						<ArrowLeft className="home-flow-icon" aria-hidden="true" />
-						<span className="sr-only">
-							{xero ? "To CleanOps:" : "From CleanOps:"}
-						</span>
-						{left}
-					</li>
-				)}
-			</ul>
-			{children}
-		</div>
-	);
-}
 
 function Home() {
 	return (
@@ -382,80 +334,7 @@ function Home() {
 						on the app, customers on a link.
 					</h2>
 
-					<div className="home-map">
-						<div className="home-map-side home-map-in">
-							<MapNode
-								name="Office"
-								note="The web app"
-								right="Quotes, schedule, approvals"
-								left="Photos, hours, issues"
-							/>
-							<MapNode
-								name="Cleaners"
-								note="iPhone and Android app, free for cleaners you invite"
-								right="Checklists, photos, hours"
-								left="Two weeks of jobs"
-							>
-								<StoreBadges size="sm" className="home-node-badges" />
-							</MapNode>
-							<MapNode
-								name="Customers"
-								note="From a link, no login"
-								right="Quote replies, complaints"
-								left="Visits, photos, invoices"
-							/>
-						</div>
-						<div
-							className="home-map-wire home-map-wire-in"
-							aria-hidden="true"
-						/>
-						<div className="home-node home-node-core">
-							<strong>CleanOps</strong>
-							<span>One record per job</span>
-							<ul className="home-core-records">
-								{[
-									"Quotes",
-									"Jobs",
-									"Checklists",
-									"Photos",
-									"Hours",
-									"Invoices",
-								].map((record) => (
-									<li key={record}>{record}</li>
-								))}
-							</ul>
-						</div>
-						<div
-							className="home-map-wire home-map-wire-out"
-							aria-hidden="true"
-						/>
-						<div className="home-map-side home-map-out">
-							<MapNode
-								name="Xero"
-								note="Accounting"
-								right="Invoices"
-								left="Payments"
-								xero
-							/>
-							<MapNode
-								name="Xero Payroll"
-								note="On Pro and Business"
-								right="Timesheets"
-								xero
-							/>
-						</div>
-					</div>
-
-					<ul className="home-map-legend">
-						<li>
-							<span className="home-legend-work" aria-hidden="true" />
-							Work, invoices and timesheets
-						</li>
-						<li>
-							<span className="home-legend-pay" aria-hidden="true" />
-							Payments coming back from Xero
-						</li>
-					</ul>
+					<SystemMap />
 
 					<div id="film" className="home-film">
 						<div className="home-film-copy">
