@@ -711,8 +711,14 @@ img.xero-logo { display: block; width: 32px; height: 32px; flex-shrink: 0; objec
 .page-stage-phones > figure { position: relative; width: 250px; filter: drop-shadow(0 20px 30px color-mix(in oklab, var(--ink) 18%, transparent)); }
 .page-stage-phones > figure:last-child { margin-top: 48px; }
 .page-number { display: block; margin-bottom: 18px; color: var(--brand); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.page-lead-after { margin: 20px 0 0; }
-.page-split-center { align-items: center; }
+/* Copy beside a photo: the photo takes the copy's height and is cropped to it, so neither side hangs below the other. */
+.page-split-photo { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: stretch; }
+.page-split-photo .home-title { margin-bottom: 0; }
+.page-split-photo .page-photo { position: relative; min-height: 300px; }
+.page-split-photo .page-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; }
+.page-facts-lg { margin-top: 36px; }
+.page-facts-lg li { padding-block: 16px; font-size: 16px; }
+.page-facts-lg li:last-child { border-bottom: 1px solid var(--line); }
 .page-photo { overflow: hidden; border-radius: 16px; border: 1px solid var(--line); }
 .page-photo img { display: block; width: 100%; height: auto; }
 
@@ -754,6 +760,7 @@ img.xero-logo { display: block; width: 32px; height: 32px; flex-shrink: 0; objec
 @media (max-width: 900px) {
  .page-row-grid, .page-row:nth-child(odd) .page-row-grid, .page-split { grid-template-columns: 1fr; gap: 32px; }
  .page-row:nth-child(odd) .page-row-copy { order: 0; }
+ .page-split-photo .page-photo { min-height: 0; aspect-ratio: 4 / 3; }
 }
 @media (max-width: 767px) {
  .page-hero > .home-frame { padding-bottom: 56px; }

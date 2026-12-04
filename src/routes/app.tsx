@@ -4,6 +4,8 @@ import {
 	Camera,
 	Clock,
 	EyeOff,
+	MapPin,
+	Smartphone,
 	Sun,
 	WifiOff,
 } from "lucide-react";
@@ -64,6 +66,22 @@ const features = [
 		icon: EyeOff,
 		lead: "Your own work.",
 		text: "No customer prices or other people’s hours.",
+	},
+];
+
+// What happens with no signal, and the location rule, as /product and the page above say them.
+const offline = [
+	{
+		icon: WifiOff,
+		text: "Works in basements and car parks with no signal.",
+	},
+	{
+		icon: Smartphone,
+		text: "Checklists, photos and hours are saved on your phone, and sent when it is connected again.",
+	},
+	{
+		icon: MapPin,
+		text: "Location is shared only while you work, only if your company turns it on. It never sets your hours.",
 	},
 ];
 
@@ -143,15 +161,19 @@ function FieldAppPage() {
 			</section>
 
 			<section className="home-section home-tint">
-				<div className="home-frame page-split page-split-center">
+				<div className="home-frame page-split page-split-photo">
 					<div>
 						<h2 className="home-title">
 							<strong>Works without signal.</strong> Syncs when you reconnect.
 						</h2>
-						<p className="page-lead page-lead-after">
-							Location is shared only while you work, only if your company turns
-							it on. It never sets your hours.
-						</p>
+						<ul className="page-facts page-facts-lg">
+							{offline.map(({ icon: Icon, text }) => (
+								<li key={text}>
+									<Icon className="size-4" aria-hidden="true" />
+									<span>{text}</span>
+								</li>
+							))}
+						</ul>
 					</div>
 					<figure className="page-photo">
 						<img
