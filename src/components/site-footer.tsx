@@ -1,5 +1,6 @@
 import { site } from "#/site";
 import { Logo } from "./logo";
+import { SiteLink } from "./site-link";
 import { StoreBadges } from "./store-badges";
 
 export function SiteFooter() {
@@ -7,9 +8,9 @@ export function SiteFooter() {
 		<footer className="site-footer">
 			<div className="marketing-container footer-main">
 				<div className="footer-about">
-					<a href="/" aria-label="CleanOps home">
+					<SiteLink href="/" aria-label="CleanOps home">
 						<Logo />
-					</a>
+					</SiteLink>
 					<p>Job management for New Zealand cleaning companies.</p>
 					<a className="footer-email" href={`mailto:${site.contact.email}`}>
 						{site.contact.email}
@@ -18,17 +19,17 @@ export function SiteFooter() {
 				</div>
 				<nav aria-label="Footer product links">
 					<h2>CleanOps</h2>
-					<a href="/product">Product</a>
-					<a href="/pricing">Pricing</a>
-					<a href="/app">CleanOps app</a>
-					<a href="/help">Help & contact</a>
+					<SiteLink href="/product">Product</SiteLink>
+					<SiteLink href="/pricing">Pricing</SiteLink>
+					<SiteLink href="/app">CleanOps app</SiteLink>
+					<SiteLink href="/help">Help & contact</SiteLink>
 				</nav>
 				<nav aria-label="Footer account and legal links">
 					<h2>Account & information</h2>
 					<a href={site.app.signIn}>Sign in</a>
 					<a href={site.app.register}>Start free trial</a>
-					<a href="/privacy">Privacy policy</a>
-					<a href="/terms">Terms of service</a>
+					<SiteLink href="/privacy">Privacy policy</SiteLink>
+					<SiteLink href="/terms">Terms of service</SiteLink>
 				</nav>
 			</div>
 			<div className="marketing-container footer-bottom">

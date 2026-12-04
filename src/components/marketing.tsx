@@ -4,6 +4,7 @@ import { site } from "#/site";
 import { ButtonLink } from "./button";
 import { GradientCanvas } from "./gradient-canvas";
 import { PhoneShot } from "./screens";
+import { SiteLink } from "./site-link";
 
 // The pieces every marketing page is built from, after the home page: a link with a chevron, a window onto a screen,
 // a phone on a tinted stage, and the closing band. The layout classes are the home page's (`home-*` in styles.css).
@@ -18,10 +19,10 @@ export function MoreLink({
 	children: React.ReactNode;
 }) {
 	return (
-		<a href={href} className="home-link">
+		<SiteLink href={href} className="home-link">
 			{children}
 			<ChevronRight className="size-4" aria-hidden="true" />
-		</a>
+		</SiteLink>
 	);
 }
 

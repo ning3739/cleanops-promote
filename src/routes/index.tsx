@@ -28,7 +28,12 @@ import {
 	trialPlan,
 } from "#/content/plans";
 import { recording, screens } from "#/content/screens";
-import { pageHead, softwareJsonLd } from "#/content/seo";
+import {
+	filmJsonLd,
+	pageHead,
+	softwareJsonLd,
+	websiteJsonLd,
+} from "#/content/seo";
 import { site } from "#/site";
 
 export const Route = createFileRoute("/")({
@@ -37,10 +42,8 @@ export const Route = createFileRoute("/")({
 			"/",
 			"CleanOps — job management for New Zealand cleaning companies",
 			"Schedule cleaning jobs, collect photos and hours, and prepare GST invoices. Job management for New Zealand cleaning companies, connected to Xero.",
+			{ jsonLd: [websiteJsonLd, softwareJsonLd, filmJsonLd] },
 		),
-		scripts: [
-			{ type: "application/ld+json", children: JSON.stringify(softwareJsonLd) },
-		],
 	}),
 	component: Home,
 });
@@ -62,17 +65,17 @@ const shot = (src: string, alt: string, width: number, height: number) => ({
 });
 
 const feat = {
-	quotes: shot(
-		"/screens/feat-quotes.webp",
-		"Quotes: draft, sent, accepted, declined and expired, with totals including GST.",
+	profit: shot(
+		"/screens/feat-profit.webp",
+		"Labour and profit for the last 30 days: billable revenue, labour, materials, profit and cost per job, then profit by job, with the jobs that lost money in red.",
 		1400,
-		621,
+		970,
 	),
 	issues: shot(
 		"/screens/feat-issues.webp",
-		"Service issues: open complaints, rework needed, who is handling each, and the rework rate.",
+		"Service issues: complaints from the portal and the office, who is handling each, rework needed, and the rework rate.",
 		1400,
-		669,
+		830,
 	),
 };
 
@@ -93,8 +96,9 @@ const stats = [
 // The parts of CleanOps that are not a step above, each a bold lead and a plain sentence.
 const more: { lead: string; text: string; plan?: FeatureKey }[] = [
 	{
-		lead: "Recurring jobs.",
-		text: "They book themselves weeks ahead.",
+		lead: "Billing periods.",
+		text: "One invoice per customer per week, fortnight or month.",
+		plan: "periodic_billing",
 	},
 	{
 		lead: "Hours for payroll.",
@@ -155,7 +159,7 @@ const flow: FlowStep[] = [
 			"Accept or decline from a link, no login",
 			"Becomes a one-off or a recurring job",
 		],
-		art: <Scene shot={feat.quotes} zoom="132%" y="-10%" />,
+		art: <Phone shot={screens.quotePhone} />,
 	},
 	{
 		id: "schedule",
@@ -203,7 +207,20 @@ const flow: FlowStep[] = [
 			"Sent to Xero with a Pay now link",
 			"Void and reissue to correct an invoice",
 		],
-		art: <Scene shot={screens.cropInvoice} zoom="135%" x="-2%" y="-2%" />,
+		art: <Phone shot={screens.xeroPay} />,
+	},
+	{
+		id: "profit",
+		label: "Profit",
+		lead: "See which jobs make money.",
+		text: "Revenue, labour and materials for every job.",
+		facts: [
+			"Profit and cost per job, excluding GST",
+			"Rework counted as cost, never as revenue",
+			"Invoicing, labour, profit and quality reports",
+		],
+		plan: "reports",
+		art: <Scene shot={feat.profit} zoom="118%" />,
 	},
 	{
 		id: "rework",
@@ -216,7 +233,7 @@ const flow: FlowStep[] = [
 			"Rework rate and most-reported places",
 		],
 		plan: "service_issues",
-		art: <Scene shot={feat.issues} zoom="115%" />,
+		art: <Scene shot={feat.issues} zoom="140%" />,
 	},
 	{
 		id: "portal",
@@ -339,8 +356,8 @@ function Home() {
 					<div id="film" className="home-film">
 						<div className="home-film-copy">
 							<h3>
-								<strong>Watch one job go through.</strong> {recording.seconds}{" "}
-								seconds, recorded in CleanOps.
+								<strong>Watch one job go from quote to paid.</strong>{" "}
+								{recording.seconds} seconds, recorded in CleanOps.
 							</h3>
 						</div>
 						<DemoVideo />

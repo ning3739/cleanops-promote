@@ -1,11 +1,17 @@
 import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 import { MotionRoot } from "#/components/motion-root";
+import { NotFound } from "#/components/not-found";
+import { RouteFocus } from "#/components/route-focus";
 import { SiteFooter } from "#/components/site-footer";
 import { SiteHeader } from "#/components/site-header";
 import { THEME_SCRIPT } from "#/components/theme-toggle";
 import { organizationJsonLd } from "#/content/seo";
 import { site } from "#/site";
 import appCss from "../styles.css?url";
+
+// The share image (public/og.png, drawn by scripts/og.html): what it shows, for people who cannot see it.
+const OG_ALT =
+	"CleanOps: see every clean done before you send the invoice. For New Zealand cleaning companies, with Xero. Beside it, the office Today screen.";
 
 export const Route = createRootRoute({
 	head: () => ({
@@ -17,6 +23,9 @@ export const Route = createRootRoute({
 			{ property: "og:locale", content: "en_NZ" },
 			{ property: "og:type", content: "website" },
 			{ property: "og:image", content: `${site.origin}/og.png` },
+			{ property: "og:image:width", content: "1200" },
+			{ property: "og:image:height", content: "630" },
+			{ property: "og:image:alt", content: OG_ALT },
 			{ name: "twitter:card", content: "summary_large_image" },
 		],
 		links: [
@@ -48,6 +57,7 @@ export const Route = createRootRoute({
 		],
 	}),
 	shellComponent: RootDocument,
+	notFoundComponent: NotFound,
 });
 
 function RootDocument({ children }: { children: React.ReactNode }) {
@@ -66,9 +76,12 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 					Skip to content
 				</a>
 				<SiteHeader />
-				<main id="main">{children}</main>
+				<main id="main" tabIndex={-1} className="outline-none">
+					{children}
+				</main>
 				<SiteFooter />
 				<MotionRoot />
+				<RouteFocus />
 				<Scripts />
 			</body>
 		</html>

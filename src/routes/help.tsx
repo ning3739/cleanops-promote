@@ -3,9 +3,10 @@ import { Database, KeyRound, UserPlus } from "lucide-react";
 import { GradientCanvas } from "#/components/gradient-canvas";
 import { MoreLink } from "#/components/marketing";
 import { Faq } from "#/components/section";
+import { SiteLink } from "#/components/site-link";
 import { XeroLogo } from "#/components/xero-logo";
 import { homeFaq } from "#/content/faq";
-import { pageHead } from "#/content/seo";
+import { faqJsonLd, pageHead } from "#/content/seo";
 import { site } from "#/site";
 
 export const Route = createFileRoute("/help")({
@@ -14,6 +15,8 @@ export const Route = createFileRoute("/help")({
 			"/help",
 			"Help and contact — CleanOps",
 			"Contact the CleanOps team in Queenstown, New Zealand. Help with signing in, adding cleaners, Xero and your subscription.",
+			// The home page shows the same questions; they are marked up here only.
+			{ crumb: "Help and contact", jsonLd: [faqJsonLd(homeFaq)] },
 		),
 	component: Help,
 });
@@ -100,8 +103,8 @@ function Help() {
 
 			<section className="page-legal">
 				<div className="home-frame">
-					<a href="/privacy">Privacy policy</a>
-					<a href="/terms">Terms of service</a>
+					<SiteLink href="/privacy">Privacy policy</SiteLink>
+					<SiteLink href="/terms">Terms of service</SiteLink>
 				</div>
 			</section>
 		</div>

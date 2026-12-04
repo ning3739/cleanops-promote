@@ -13,6 +13,7 @@ export const Route = createFileRoute("/privacy")({
 			"/privacy",
 			"Privacy policy — CleanOps",
 			"What CleanOps collects, why, who it is shared with, how long it is kept and how to get it corrected or removed.",
+			{ crumb: "Privacy policy" },
 		),
 	component: Privacy,
 });

@@ -23,6 +23,7 @@ import {
 	Repeat,
 	ShieldCheck,
 	Smartphone,
+	TrendingUp,
 	Undo2,
 	Users,
 	WifiOff,
@@ -37,15 +38,16 @@ import { DesktopShot, PhoneShot } from "#/components/screens";
 import { XeroLogo } from "#/components/xero-logo";
 import type { FeatureKey } from "#/content/plans";
 import { screens } from "#/content/screens";
-import { pageHead } from "#/content/seo";
+import { pageHead, softwareJsonLd } from "#/content/seo";
 import { site } from "#/site";
 
 export const Route = createFileRoute("/product")({
 	head: () =>
 		pageHead(
 			"/product",
-			"Product — CleanOps",
-			"Quotes, recurring jobs, the CleanOps app, photo checklists, review, GST invoices, hours for Xero Payroll, complaints and rework, assets and reports.",
+			"Cleaning business software, from quote to paid — CleanOps",
+			"Quotes, recurring jobs, the CleanOps app, photo checklists, review, GST invoices, billing periods, hours for Xero Payroll, profit per job and rework.",
+			{ crumb: "Product", jsonLd: [softwareJsonLd] },
 		),
 	component: Product,
 });
@@ -84,12 +86,20 @@ const stages: Stage[] = [
 			{ icon: CircleCheck, text: "Accept or decline from a link, no login" },
 			{ icon: Repeat, text: "Becomes a one-off or a recurring job" },
 		],
-		visual: shot({
-			src: "/screens/feat-quotes.webp",
-			width: 1400,
-			height: 621,
-			alt: "Quotes: draft, sent, accepted, declined and expired, with totals including GST.",
-		}),
+		visual: (
+			<div className="relative pr-[22%] pb-10">
+				{shot({
+					src: "/screens/feat-quotes.webp",
+					width: 1400,
+					height: 623,
+					alt: "Quotes: sent, accepted, declined and expired, with totals including GST and how each was answered.",
+				})}
+				<PhoneShot
+					{...screens.quotePhone}
+					className="absolute right-0 -bottom-4 w-[34%] max-w-[230px]"
+				/>
+			</div>
+		),
 	},
 	{
 		id: "plan",
@@ -113,8 +123,8 @@ const stages: Stage[] = [
 				{shot({
 					src: "/screens/feat-recurring.webp",
 					width: 1400,
-					height: 315,
-					alt: "A recurring job: standard clean, weekly on Friday, NZ$253 including GST.",
+					height: 727,
+					alt: "A recurring job from an accepted quote: a deep clean weekly on Friday, NZ$437 including GST, with its next jobs booked.",
 				})}
 				{shot(screens.cropSchedule)}
 			</div>
@@ -202,7 +212,23 @@ const stages: Stage[] = [
 				plan: "periodic_billing",
 			},
 		],
-		visual: shot(screens.cropInvoice),
+		visual: (
+			<div className="grid gap-5">
+				<div className="relative pr-[22%] pb-10">
+					{shot(screens.cropInvoice)}
+					<PhoneShot
+						{...screens.invoiceEmail}
+						className="absolute right-0 -bottom-4 w-[34%] max-w-[230px]"
+					/>
+				</div>
+				{shot({
+					src: "/screens/feat-billing.webp",
+					width: 1400,
+					height: 400,
+					alt: "Billing periods: Ponsonby Apartments billed weekly, this week’s period open and closing by itself on Monday, last week’s invoiced as INV-0013.",
+				})}
+			</div>
+		),
 	},
 	{
 		id: "pay",
@@ -228,8 +254,8 @@ const stages: Stage[] = [
 				{shot({
 					src: "/screens/feat-hours-exports.webp",
 					width: 1400,
-					height: 411,
-					alt: "Hours exports: pay calendar, period, check export and the CSV download.",
+					height: 556,
+					alt: "Hours exports: pay calendar, period and target, with a weekly period sent to Xero and a CSV ready to download.",
 				})}
 				<PhoneShot
 					{...screens.fieldHours}
@@ -237,6 +263,33 @@ const stages: Stage[] = [
 				/>
 			</div>
 		),
+	},
+	{
+		id: "profit",
+		step: "Profit & reports",
+		icon: TrendingUp,
+		title: "See which jobs make money.",
+		lead: "Revenue, labour and materials for every approved job, excluding GST.",
+		points: [
+			{
+				icon: TrendingUp,
+				text: "Profit and cost per job, from approved hours and job costs",
+				plan: "reports",
+			},
+			{ icon: Undo2, text: "Rework counted as cost, never as revenue" },
+			{
+				icon: BarChart3,
+				text: "Invoicing, jobs, people and quality reports",
+				plan: "reports",
+			},
+			{ icon: FileText, text: "Any date range, with the data to export" },
+		],
+		visual: shot({
+			src: "/screens/feat-profit.webp",
+			width: 1400,
+			height: 970,
+			alt: "Labour and profit for the last 30 days: billable revenue, labour, materials, profit and cost per job, then profit by job, with the jobs that lost money in red.",
+		}),
 	},
 	{
 		id: "fix",
@@ -260,16 +313,16 @@ const stages: Stage[] = [
 		visual: shot({
 			src: "/screens/feat-issues.webp",
 			width: 1400,
-			height: 669,
-			alt: "Service issues: open complaints, rework needed, who is handling each, and the rework rate.",
+			height: 830,
+			alt: "Service issues: complaints from the portal and the office, who is handling each, rework needed, and the rework rate.",
 		}),
 	},
 	{
 		id: "run",
-		step: "Vehicles & reports",
-		icon: BarChart3,
-		title: "Vehicles, equipment and reports.",
-		lead: "WOF and service reminders, and reports on revenue and labour.",
+		step: "Vehicles & live map",
+		icon: Car,
+		title: "Vans and equipment, tracked.",
+		lead: "WOF and service reminders, and an optional live map of who is on duty.",
 		points: [
 			{
 				icon: Car,
@@ -282,22 +335,27 @@ const stages: Stage[] = [
 				plan: "assets",
 			},
 			{
-				icon: BarChart3,
-				text: "Invoicing, labour, profit and quality reports",
-				plan: "reports",
-			},
-			{
 				icon: MapPin,
 				text: "Optional live map while working; never used for hours",
 				plan: "gps",
 			},
 		],
-		visual: shot({
-			src: "/screens/feat-assets.webp",
-			width: 1400,
-			height: 1006,
-			alt: "Assets: vans and equipment, who holds them, and the next WOF, service or registration date.",
-		}),
+		visual: (
+			<div className="grid gap-5">
+				{shot({
+					src: "/screens/feat-assets.webp",
+					width: 1400,
+					height: 1006,
+					alt: "Assets: vans and equipment, who holds them, and the next WOF, service or registration date.",
+				})}
+				{shot({
+					src: "/screens/feat-map.webp",
+					width: 1400,
+					height: 873,
+					alt: "The live map: who is on duty and where they were last seen, in Auckland.",
+				})}
+			</div>
+		),
 	},
 ];
 

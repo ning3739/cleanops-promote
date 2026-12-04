@@ -1,0 +1,47 @@
+<!doctype html>
+<!--
+	The share image (public/og.png, 1200×630): what Slack, LinkedIn, Facebook and messaging apps show for a link to the
+	site. The home page's claim beside the real Today screen, cut off by the edge like the screens on the site.
+	Render it again after the Today capture changes:
+	  node scripts/og.mjs   (or open this file at 1200×630 and screenshot it)
+	The colours are the site's (scripts/tokens.json); this file is not part of the site.
+-->
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8" />
+<style>
+	@font-face {
+		font-family: "Inter Variable";
+		src: url("../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2");
+		font-weight: 100 900;
+	}
+	* { box-sizing: border-box; margin: 0; }
+	html, body { width: 1200px; height: 630px; overflow: hidden; }
+	body {
+		position: relative;
+		font-family: "Inter Variable", sans-serif;
+		color: #0f1a21;
+		background:
+			radial-gradient(900px 520px at 100% 100%, rgba(0, 109, 135, 0.28), transparent 70%),
+			radial-gradient(700px 420px at 75% 0%, rgba(40, 120, 220, 0.14), transparent 70%),
+			#f4f8fa;
+	}
+	.brand { position: absolute; left: 72px; top: 64px; display: flex; align-items: center; gap: 14px; font-size: 30px; font-weight: 600; letter-spacing: -0.02em; }
+	.brand svg { width: 40px; height: 40px; color: #006d87; }
+	h1 { position: absolute; left: 72px; top: 172px; width: 470px; font-size: 46px; line-height: 1.1; letter-spacing: -0.035em; font-weight: 500; }
+	h1 span { color: #5c6b75; }
+	.foot { position: absolute; left: 72px; bottom: 64px; display: flex; gap: 12px; align-items: center; font-size: 22px; color: #3c4a53; }
+	.foot b { color: #006d87; font-weight: 600; }
+	.shot { position: absolute; left: 600px; top: 96px; width: 820px; border-radius: 14px; box-shadow: 0 30px 60px -20px rgba(15, 26, 33, 0.35), 0 0 0 1px rgba(15, 26, 33, 0.08); }
+</style>
+</head>
+<body>
+	<div class="brand">
+		<svg viewBox="0 0 26 26" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M13 0h11.4Q26 0 26 1.6V13A13 13 0 1 1 13 0Zm0 5.4a7.6 7.6 0 1 0 0 15.2 7.6 7.6 0 1 0 0-15.2Z"/></svg>
+		CleanOps
+	</div>
+	<h1>See every clean done before you send the invoice. <span>For New Zealand cleaning companies, with Xero.</span></h1>
+	<div class="foot"><b>cleanops.nz</b> · 14-day free trial</div>
+	<img class="shot" src="../public/screens/office-today.webp" alt="" />
+</body>
+</html>

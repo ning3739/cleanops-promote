@@ -17,7 +17,7 @@ import {
 } from "react";
 import { recording, screens } from "#/content/screens";
 
-// The total rounds, like the "47s" on the start button; the position counts whole seconds gone.
+// The total rounds, like the "111s" on the start button; the position counts whole seconds gone.
 const clock = (seconds: number, round = Math.floor) => {
 	const s = Math.max(0, round(seconds));
 	return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;

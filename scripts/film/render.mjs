@@ -36,13 +36,14 @@ for (let i = 0; i < total; i++) {
 }
 await browser.close();
 
-// The track's beat drops 17 s in. The film starts at story time START (3.4 s), so starting the track 4.8 s in lands the
-// drop on the cut to the on-site scene (story 15.6 s). The soundtrack is mixed once, then each encode reuses it.
+// The track's beat drops 17 s in and breaks down at 49 s. Starting the track 1.8 s in lands the drop on the cut to the
+// recurring job (story 15.2 s) and the breakdown inside the customer's online invoice. The soundtrack is mixed once, then
+// each encode reuses it.
 const seconds = total / fps;
 const media = `${here}../../public/media`;
 const audio = join(tmpdir(), "cleanops-film-audio.wav");
 execFileSync("ffmpeg", mixed ? ["-y", "-loglevel", "error", "-t", String(seconds), "-i", music, "-ar", "48000", audio] : [
-	"-y", "-loglevel", "error", "-ss", "4.8", "-t", String(seconds), "-i", music,
+	"-y", "-loglevel", "error", "-ss", "1.8", "-t", String(seconds), "-i", music,
 	"-af", `afade=t=in:st=0:d=0.6,afade=t=out:st=${(seconds - 2.8).toFixed(2)}:d=2.8,loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000`,
 	audio,
 ]);
