@@ -617,118 +617,136 @@ img.xero-logo { display: block; width: 32px; height: 32px; flex-shrink: 0; objec
 	details::details-content { transition: none; }
 }
 
-/* Home. Plain and specific: left-aligned type, real screens with a thin border, thin rules between parts, and a grey
-   band where the rhythm needs a change. No glows, gradients, pills or hover lifts. */
-.home h2 { color: var(--ink); font-size: 40px; font-weight: 600; line-height: 1.15; letter-spacing: -.03em; text-wrap: balance; }
-.home h3 { color: var(--ink); font-weight: 600; letter-spacing: -.02em; }
-.home-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--ink); font-size: 15px; font-weight: 500; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 5px; }
-.home-link:hover { text-decoration-color: currentColor; }
-.home-link svg { flex-shrink: 0; }
-.home-plan { margin-left: 8px; color: var(--ink-subtle); font-size: 13px; font-weight: 500; letter-spacing: 0; white-space: nowrap; }
-.home-section { padding-block: 112px; }
-.home-band { background: var(--surface-sunken); border-block: 1px solid var(--line); }
-.home-head { max-width: 680px; margin-bottom: 64px; }
-.home-head p { margin-top: 16px; color: var(--ink-muted); font-size: 18px; line-height: 1.6; }
+/* Home. After Stripe's layout: one frame of fine guide lines runs down the page, headlines come in two tones (the claim
+   in ink, the detail in grey, same size and weight), and each feature is a card holding its real screen, cut off by the
+   card's edge. Calm type at weight 500, one accent, colour only from tokens. */
+.home { --frame-pad: 40px; }
+.home-frame { position: relative; width: min(1200px, calc(100% - 80px)); margin-inline: auto; padding-inline: var(--frame-pad); border-inline: 1px solid var(--line); }
+.home-section, .home-stats, .home-dark, .home-hero { border-bottom: 1px solid var(--line); }
+.home-section > .home-frame { padding-block: 112px; }
+.home strong { font-weight: inherit; color: var(--ink); }
+.home h1, .home h2, .home h3 { color: var(--ink-muted); font-weight: 500; text-wrap: pretty; }
+.home-title { max-width: 820px; margin-bottom: 56px; font-size: 34px; line-height: 1.18; letter-spacing: -.028em; }
+.home-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: var(--brand); font-size: 15px; font-weight: 500; text-decoration: none; }
+.home-link:hover { color: var(--brand-hover); }
+.home-link svg { flex-shrink: 0; transition: transform .2s cubic-bezier(.16,1,.3,1); }
+.home-link:hover svg { transform: translateX(2px); }
+.home-plan { display: inline-block; margin-left: 8px; color: var(--ink-subtle); font-size: .72em; font-weight: 500; letter-spacing: 0; white-space: nowrap; vertical-align: .12em; }
+.home-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 36px; }
 
-.home-shot { min-width: 0; }
-.home-shot-frame { overflow: hidden; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-overlay); }
-.home-shot-frame img { display: block; width: 100%; height: auto; }
-.home figcaption { margin-top: 12px; color: var(--ink-muted); font-size: 13px; line-height: 1.5; }
-
-.home-hero { padding-block: 88px 104px; border-bottom: 1px solid var(--line); }
-.home-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 64px; }
+/* Hero: the headline, then the product itself on a tinted stage that spans the frame. */
+.home-hero > .home-frame { padding-top: 88px; }
 .home-kicker { color: var(--ink-muted); font-size: 15px; font-weight: 500; }
-.home-hero h1 { margin-top: 18px; color: var(--ink); font-size: 56px; font-weight: 600; line-height: 1.06; letter-spacing: -.045em; text-wrap: balance; }
-.home-hero-lead { max-width: 520px; margin-top: 24px; color: var(--ink-muted); font-size: 19px; line-height: 1.6; }
-.home-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 36px; }
-.home-hero-note { margin-top: 20px; color: var(--ink-subtle); font-size: 14px; }
-.home-hero-visual { display: grid; grid-template-columns: 38% 1fr; align-items: end; gap: 28px; }
-.home-hero-phone { min-width: 0; }
-.home-hero-review { align-self: center; }
+.home-hero h1 { max-width: 900px; margin-top: 18px; font-size: 54px; line-height: 1.08; letter-spacing: -.04em; }
+.home-note { margin-top: 18px; color: var(--ink-subtle); font-size: 14px; }
+.home-stage { position: relative; height: 560px; margin: 64px calc(-1 * var(--frame-pad)) 0; overflow: hidden; border-top: 1px solid var(--line); background: linear-gradient(180deg, var(--brand-surface), var(--surface-sunken) 70%); }
+.home-stage-office { position: absolute; top: 56px; left: 6%; width: 74%; height: auto; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-overlay); }
+.home-stage-phone { position: absolute; top: 36px; right: 6%; width: 21%; max-width: 250px; filter: drop-shadow(0 20px 30px rgba(20, 24, 33, .18)); }
 
-.home-facts ul { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; padding-block: 24px; }
-.home-facts li { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-size: 14px; font-weight: 500; }
-.home-facts img.xero-logo { width: 22px; height: 22px; }
+/* Figures, between hairlines, like a ledger. */
+.home-stats dl { display: grid; grid-template-columns: repeat(4, 1fr); padding-inline: 0; }
+.home-stats dl > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 8px; padding: 36px var(--frame-pad); }
+.home-stats dl > div + div { border-left: 1px solid var(--line); }
+.home-stats dd { color: var(--ink); font-size: 36px; font-weight: 500; line-height: 1; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+.home-stats dt { max-width: 200px; color: var(--ink-muted); font-size: 14px; line-height: 1.5; }
 
-.home-step { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: 72px; padding-block: 56px; border-top: 1px solid var(--line); }
-.home-step-flip .home-step-copy { order: 2; }
-.home-step-label { color: var(--brand); font-size: 15px; font-weight: 600; }
-.home-step h3 { margin-top: 10px; font-size: 28px; line-height: 1.2; text-wrap: balance; }
-.home-step-copy > p:not(.home-step-label) { margin-top: 16px; color: var(--ink-muted); font-size: 17px; line-height: 1.65; }
-.home-step-copy > p.home-step-aside { display: flex; align-items: center; gap: 10px; margin-top: 24px; color: var(--ink); font-size: 14px; font-weight: 500; }
-.home-step-aside img.xero-logo { width: 28px; height: 28px; }
-.home-step-phones { display: flex; justify-content: center; padding-block: 8px; }
-.home-step-phones .iphone-host { width: min(250px, 60%); }
+/* Feature cards on a 12-column grid. The screen enters from the top left and is cut off by the card. */
+.home-cards { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
+.home-span-4 { grid-column: span 4; }
+.home-span-5 { grid-column: span 5; }
+.home-span-7 { grid-column: span 7; }
+.home-card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.home-card h3 { padding: 28px 28px 24px; font-size: 19px; line-height: 1.4; letter-spacing: -.012em; }
+.home-card-art { position: relative; flex: 1; min-height: 300px; overflow: hidden; background: linear-gradient(180deg, var(--surface-sunken), var(--brand-surface)); }
+.home-screen { position: absolute; top: 28px; left: 28px; width: 150%; max-width: none; height: auto; border: 1px solid var(--line-strong); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-overlay); }
+.home-span-7 .home-screen { width: 118%; }
+.home-screen-tall { width: calc(100% - 56px); left: 28px; }
+.home-card-phone { position: absolute; top: 28px; left: 50%; width: min(220px, 64%); transform: translateX(-50%); }
 
-.home-more { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 16px 72px; padding-top: 56px; border-top: 1px solid var(--line); }
-.home-more h3 { font-size: 22px; }
-.home-more dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 40px; grid-row: span 2; }
-.home-more dt { color: var(--ink); font-size: 16px; font-weight: 600; }
-.home-more dd { margin-top: 6px; color: var(--ink-muted); font-size: 15px; line-height: 1.6; }
-.home-more > .home-link { align-self: start; grid-column: 1; }
+.home-columns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px 48px; margin-top: 64px; }
+.home-columns li { padding-top: 20px; border-top: 1px solid var(--line); }
+.home-columns p { color: var(--ink-muted); font-size: 16px; line-height: 1.6; }
+.home-columns strong { font-weight: 600; }
+.home-more-link { margin-top: 28px; }
 
-.home-app { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 72px; }
-.home-app-copy > p { max-width: 500px; margin-top: 18px; color: var(--ink-muted); font-size: 18px; line-height: 1.6; }
-.home-app-badges { margin-top: 28px; }
-.home-app-copy > .home-link { margin-top: 12px; }
-.home-portal { margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--line-strong); }
-.home-portal h3 { font-size: 18px; }
-.home-portal p { max-width: 460px; margin-top: 8px; color: var(--ink-muted); font-size: 15px; line-height: 1.6; }
-.home-app-phones { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; max-width: 520px; justify-self: center; width: 100%; }
-.home-app-phones > :last-child { margin-top: 64px; }
+/* The dark band: how the parts connect, and the film. Tokens flip with data-theme. */
+.home-dark { background: var(--bg); color: var(--ink); }
+.home-dark > .home-frame { padding-block: 112px; }
+.home-map { display: grid; grid-template-columns: minmax(0, 1fr) 64px auto 64px minmax(0, 1fr); align-items: center; }
+.home-map-side { display: flex; flex-direction: column; gap: 12px; }
+.home-node { display: flex; flex-direction: column; gap: 2px; padding: 16px 18px; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: var(--surface); font-size: 13px; }
+.home-node strong { color: var(--ink); font-size: 15px; font-weight: 600; }
+.home-node span { color: var(--ink-muted); }
+.home-node-core { align-items: center; padding: 28px 32px; border-color: var(--brand); box-shadow: 0 0 0 4px color-mix(in oklab, var(--brand) 18%, transparent); text-align: center; }
+.home-node-core strong { font-size: 20px; }
+.home-node-xero { flex-direction: row; align-items: center; gap: 12px; }
+.home-node-xero > span { display: flex; flex-direction: column; gap: 2px; }
+.home-node-xero img.xero-logo { width: 32px; height: 32px; flex-shrink: 0; }
+.home-map-wire { height: 1px; background: var(--brand); position: relative; }
+.home-map-wire::before, .home-map-wire::after { content: ""; position: absolute; top: -3px; width: 7px; height: 7px; border-radius: 50%; background: var(--brand); }
+.home-map-wire::before { left: -3px; }
+.home-map-wire::after { right: -3px; }
+.home-film { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: center; gap: 48px; margin-top: 96px; padding-top: 64px; border-top: 1px solid var(--line); }
+.home-film h3 { font-size: 22px; line-height: 1.4; letter-spacing: -.015em; }
+.home-badges { margin-top: 28px; }
+.home-dark-note { margin-top: 14px; color: var(--ink-subtle); font-size: 13px; }
 
-.home-film { max-width: 1040px; }
+.home-tint { background: var(--surface-sunken); }
+.home-tint .price-card { box-shadow: none; }
 
-.home-company-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 72px; }
-.home-company-grid > div > p { max-width: 460px; margin-top: 18px; color: var(--ink-muted); font-size: 18px; line-height: 1.6; }
-.home-contact { display: flex; flex-direction: column; gap: 4px; font-size: 15px !important; }
-.home-contact a { color: var(--ink); font-weight: 500; }
-.home-promises { display: flex; flex-direction: column; }
-.home-promises li { padding-block: 20px; border-top: 1px solid var(--line); color: var(--ink-muted); font-size: 16px; line-height: 1.6; }
-.home-promises li:first-child { padding-top: 0; border-top: 0; }
-.home-promises strong { color: var(--ink); font-weight: 600; }
-.home-promises li.home-promises-legal { color: var(--ink-subtle); font-size: 13px; }
-.home-promises-legal a { color: inherit; }
-
-.home-pricing-band .price-card { box-shadow: none; }
-.home-pricing-more { margin-top: 24px; }
-
-.home-closing { padding-block: 120px; }
-.home-closing p { max-width: 520px; margin-top: 16px; color: var(--ink-muted); font-size: 18px; line-height: 1.6; }
+.home-closing-grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 3fr) minmax(0, 3fr); gap: 48px; }
+.home-closing h2 { color: var(--ink); font-size: 34px; line-height: 1.18; letter-spacing: -.028em; }
+.home-closing-grid > div:first-child > p { max-width: 480px; margin-top: 16px; color: var(--ink-muted); font-size: 17px; line-height: 1.6; }
+.home-closing-side { padding-top: 20px; border-top: 1px solid var(--line); align-self: start; }
+.home-closing-side p { color: var(--ink-muted); font-size: 15px; line-height: 1.6; }
+.home-closing-side strong { font-weight: 600; }
+.home-closing-side .home-link { margin-top: 4px; }
 
 @media (max-width: 1100px) {
- .home-hero h1 { font-size: 48px; }
- .home-hero-grid, .home-step, .home-app, .home-company-grid { gap: 48px; }
- .home-more { gap: 16px 48px; }
+ .home-hero h1 { font-size: 46px; }
+ .home-stage { height: 460px; }
+ .home-span-4 { grid-column: span 6; }
+ .home-card-portal { grid-column: span 12; }
+ .home-span-5, .home-span-7 { grid-column: span 6; }
+ .home-span-7 .home-screen { width: 150%; }
+ .home-closing-grid { grid-template-columns: 1fr 1fr; }
+ .home-closing-grid > div:first-child { grid-column: 1 / -1; }
 }
 @media (max-width: 900px) {
- .home-hero-grid, .home-step, .home-app, .home-company-grid, .home-more { grid-template-columns: 1fr; }
- .home-hero-visual { max-width: 560px; }
- .home-step-flip .home-step-copy { order: 0; }
- .home-step { gap: 36px; }
- .home-more dl { grid-row: auto; }
- .home-more > .home-link { grid-column: auto; }
- .home-facts ul { justify-content: flex-start; }
+ .home-stats dl { grid-template-columns: 1fr 1fr; }
+ .home-stats dl > div:nth-child(3) { border-left: 0; }
+ .home-stats dl > div:nth-child(n + 3) { border-top: 1px solid var(--line); }
+ .home-map { grid-template-columns: 1fr; gap: 0; }
+ .home-map-wire { width: 1px; height: 40px; justify-self: center; }
+ .home-map-wire::before { left: -3px; top: -3px; }
+ .home-map-wire::after { left: -3px; right: auto; top: auto; bottom: -3px; }
+ .home-film { grid-template-columns: 1fr; }
+ .home-columns { grid-template-columns: 1fr; gap: 24px; }
 }
 @media (max-width: 767px) {
- .home h2 { font-size: 30px; }
- .home-section { padding-block: 72px; }
- .home-head { margin-bottom: 40px; }
- .home-head p, .home-app-copy > p, .home-company-grid > div > p, .home-closing p { font-size: 16px; }
- .home-hero { padding-block: 48px 64px; }
- .home-hero h1 { margin-top: 14px; font-size: 38px; }
- .home-hero-lead { margin-top: 18px; font-size: 17px; }
- .home-hero-actions { flex-direction: column; align-items: stretch; margin-top: 28px; }
- .home-hero-actions .home-link { justify-content: center; }
- .home-hero-visual { gap: 16px; }
- .home-facts ul { flex-direction: column; gap: 10px; padding-block: 24px; }
- .home-facts li { font-size: 14px; }
- .home-step { padding-block: 44px; }
- .home-step h3 { font-size: 23px; }
- .home-step-copy > p:not(.home-step-label) { font-size: 16px; }
- .home-step-phones .iphone-host { width: min(240px, 70%); }
- .home-more dl { grid-template-columns: 1fr; gap: 24px; }
- .home-app-phones { gap: 16px; }
- .home-app-phones > :last-child { margin-top: 40px; }
- .home-closing { padding-block: 80px; }
+ .home { --frame-pad: 20px; }
+ .home-frame { width: 100%; border-inline: 0; }
+ .home-section > .home-frame, .home-dark > .home-frame { padding-block: 72px; }
+ .home-title, .home-closing h2 { margin-bottom: 36px; font-size: 26px; }
+ .home-closing h2 { margin-bottom: 0; }
+ .home-hero > .home-frame { padding-top: 48px; }
+ .home-hero h1 { margin-top: 14px; font-size: 30px; line-height: 1.15; }
+ .home-actions { flex-direction: column; align-items: stretch; }
+ .home-actions .home-link { justify-content: center; }
+ .home-stage { height: 340px; margin-top: 44px; }
+ .home-stage-office { top: 32px; left: 20px; width: 150%; }
+ .home-stage-phone { top: 64px; right: 16px; width: 36%; }
+ .home-stats dl > div { padding: 24px var(--frame-pad); }
+ .home-stats dd { font-size: 28px; }
+ .home-stats dt { font-size: 13px; }
+ .home-cards { gap: 12px; }
+ .home-span-4, .home-card-portal, .home-span-5, .home-span-7 { grid-column: span 12; }
+ .home-card h3 { padding: 22px 20px 20px; font-size: 17px; }
+ .home-card-art { min-height: 240px; }
+ .home-screen, .home-span-7 .home-screen { top: 20px; left: 20px; width: 170%; }
+ .home-screen-tall { width: calc(100% - 40px); }
+ .home-card-phone { top: 20px; width: 56%; }
+ .home-film { margin-top: 64px; padding-top: 48px; gap: 28px; }
+ .home-film h3 { font-size: 19px; }
+ .home-closing-grid { grid-template-columns: 1fr; gap: 28px; }
 }
