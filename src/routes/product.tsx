@@ -114,7 +114,7 @@ const stages: Stage[] = [
 					src: "/screens/feat-recurring.webp",
 					width: 1400,
 					height: 315,
-					alt: "A recurring job: standard clean, weekly on Thursday, NZ$253 including GST.",
+					alt: "A recurring job: standard clean, weekly on Friday, NZ$253 including GST.",
 				})}
 				{shot(screens.cropSchedule)}
 			</div>

@@ -94,7 +94,9 @@ the picture shows.
   the invoice take drafts the invoice from "Jobs to invoice" itself). It draws the drag image, which headless Chrome does
   not, hides the same development chrome as the screenshots, and logs the pointer's path (`track.js`) rather than
   drawing it, so the storyboard can draw it exactly on target and smooth at every frame. Put the company on an active
-  plan first so the sidebar does not say "Business trial".
+  plan first so the sidebar does not say "Business trial" (in the demo database only: set its `subscription` row to
+  `ACTIVE` with a placeholder `stripe_subscription_id`, which the table requires, and clear the cached entitlements in
+  Redis). The takes change data, so copy the seeded database first (`createdb -T`) to record again from the same start.
 - Turn each take into a seekable clip in `scripts/film/a/` (not in git, like the other captures):
   `ffmpeg -f concat -safe 0 -i list.txt -vf "fps=30,format=yuv420p" -c:v libx264 -crf 16 -g 1 -an rec-<take>.mp4`
   from inside the take's folder, and copy its `track.js` beside it as `rec-<take>-track.js`.

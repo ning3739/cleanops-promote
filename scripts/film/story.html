@@ -158,12 +158,13 @@
   rise("introTitle", 0.2);
   rise("introNote", 0.45);
 
-  // Schedule 1.7–9.6 (take 7.4 s; the drag is 4.0–5.9 into it)
+  // Schedule 1.7–9.6 (take 7.7 s; the drag is 4.1–6.0 into it)
   fade("schedule", 1.7, 9.6);
   play("vSchedule", 1.9);
   say("sSchedule", 2.1, 9.6);
-  look("cSchedule", 5.0, 1.0, { s: 1, x: 560, y: 520 }, { s: 1.18, x: 560, y: 520 });
-  look("cSchedule", 8.0, 0.8, { s: 1.18, x: 560, y: 520 }, { s: 1, x: 560, y: 520 });
+  // Anchored to the bottom edge, where Ravi's row is, so the push in keeps the drop in the picture.
+  look("cSchedule", 5.0, 1.0, { s: 1, x: 560, y: 900 }, { s: 1.18, x: 560, y: 900 });
+  look("cSchedule", 8.0, 0.8, { s: 1.18, x: 560, y: 900 }, { s: 1, x: 560, y: 900 });
 
   // On site 9.4–12.6
   fade("site", 9.4, 12.6);
@@ -171,16 +172,16 @@
   rise("sitePhone2", 9.7);
   say("sSite", 9.7, 12.6);
 
-  // Review 12.4–24.6 (take 11.7 s; Approve is pressed 10.0 into it)
+  // Review 12.4–24.6 (take 11.8 s; Approve is pressed 10.0 into it)
   fade("review", 12.4, 24.6);
   play("vReview", 12.6);
   say("sReview", 12.8, 24.6);
   look("cReview", 20.4, 1.0, { s: 1, x: 1440, y: 900 }, { s: 1.14, x: 1440, y: 900 });
   look("cReview", 23.0, 0.8, { s: 1.14, x: 1440, y: 900 }, { s: 1, x: 1440, y: 900 });
 
-  // Invoice 24.4–32.7 (take 7.8 s)
+  // Invoice 24.4–32.7 (take 9.0 s, first 0.6 s skipped; Issue is pressed 5.6 into it)
   fade("invoice", 24.4, 32.7);
-  play("vInvoice", 24.6);
+  play("vInvoice", 24.6, 0.6);
   say("sInvoice", 24.8, 32.7);
 
   // Portal 32.5–35.5
@@ -189,7 +190,7 @@
   rise("portalPhone2", 32.8);
   say("sPortal", 32.8, 35.5);
 
-  // The rest 35.3–43.2 (take 7.8 s, first 0.4 s skipped)
+  // The rest 35.3–43.2 (take 7.9 s, first 0.4 s skipped)
   fade("tour", 35.3, 43.2);
   play("vTour", 35.5, 0.4);
   say("sTour", 35.7, 43.2);
