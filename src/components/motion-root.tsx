@@ -8,7 +8,7 @@ export const REVEAL_SELECTOR = [
 	".price-cards",
 	".home-title",
 	".home-stats dl",
-	".home-cards",
+	".home-flow",
 	".home-columns",
 	".home-map",
 	".home-film",

@@ -631,7 +631,6 @@ img.xero-logo { display: block; width: 32px; height: 32px; flex-shrink: 0; objec
 .home-link:hover { color: var(--brand-hover); }
 .home-link svg { flex-shrink: 0; transition: transform .2s cubic-bezier(.16,1,.3,1); }
 .home-link:hover svg { transform: translateX(2px); }
-.home-plan { display: inline-block; margin-left: 8px; color: var(--ink-subtle); font-size: .72em; font-weight: 500; letter-spacing: 0; white-space: nowrap; vertical-align: .12em; }
 .home-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 36px; }
 
 /* Hero: the headline, then the product itself on a tinted stage that spans the frame. */
@@ -649,14 +648,6 @@ img.xero-logo { display: block; width: 32px; height: 32px; flex-shrink: 0; objec
 .home-stats dd { color: var(--ink); font-size: 36px; font-weight: 500; line-height: 1; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
 .home-stats dt { max-width: 200px; color: var(--ink-muted); font-size: 14px; line-height: 1.5; }
 
-/* Feature cards on a 12-column grid. The screen enters from the top left and is cut off by the card. */
-.home-cards { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
-.home-span-4 { grid-column: span 4; }
-.home-span-5 { grid-column: span 5; }
-.home-span-7 { grid-column: span 7; }
-.home-card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
-.home-card h3 { padding: 28px 28px 24px; font-size: 19px; line-height: 1.4; letter-spacing: -.012em; }
-.home-card-art { position: relative; flex: 1; min-height: 300px; overflow: hidden; background: radial-gradient(120% 100% at 0% 0%, var(--tint), transparent 70%), var(--surface-sunken); }
 .home-tint-brand { --tint: var(--brand-surface); }
 .home-tint-ok { --tint: var(--ok-surface); }
 .home-tint-info { --tint: var(--info-surface); }
@@ -664,12 +655,54 @@ img.xero-logo { display: block; width: 32px; height: 32px; flex-shrink: 0; objec
 /* A window onto the part of the screen that matters, cut off by the bottom of the card. */
 .home-screen { position: absolute; top: 28px; left: 28px; right: 28px; bottom: -16px; overflow: hidden; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-overlay); }
 .home-screen-img { display: block; max-width: none; height: auto; }
-.home-chip { position: absolute; z-index: 1; left: 20px; bottom: 20px; display: inline-flex; align-items: center; gap: 8px; max-width: calc(100% - 40px); padding: 8px 14px 8px 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-pill); background: var(--surface); box-shadow: var(--shadow-overlay); color: var(--ink); font-size: 13px; font-weight: 600; white-space: nowrap; }
-.home-chip-dot { width: 8px; height: 8px; flex-shrink: 0; border-radius: 50%; background: var(--brand); box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand) 22%, transparent); }
-.home-chip-ok .home-chip-dot { background: var(--ok); box-shadow: 0 0 0 3px color-mix(in oklab, var(--ok) 22%, transparent); }
-.home-chip-warn .home-chip-dot { background: var(--warn); box-shadow: 0 0 0 3px color-mix(in oklab, var(--warn) 22%, transparent); }
-.home-chip-info .home-chip-dot { background: var(--info); box-shadow: 0 0 0 3px color-mix(in oklab, var(--info) 22%, transparent); }
-.home-card-phone { position: absolute; top: 28px; left: 50%; width: min(220px, 64%); transform: translateX(-50%); }
+
+/* One job, step by step (home-flow.tsx): a rail of steps over one stage. The open step's bar fills while the rail
+   plays; the steps share one place in the stage and cross-fade, so its height never changes. */
+.home-flow-bar { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 20px; }
+.home-flow-rail { flex: 1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; overflow-x: auto; scrollbar-width: none; }
+.home-flow-rail::-webkit-scrollbar { display: none; }
+.home-flow-tab { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; align-items: baseline; justify-items: start; gap: 6px 8px; min-height: 44px; padding: 0 0 6px; border: 0; background: none; color: var(--ink-muted); font-size: 15px; font-weight: 500; text-align: left; cursor: pointer; transition: color .2s ease; }
+.home-flow-tab:hover, .home-flow-tab[aria-selected="true"] { color: var(--ink); }
+.home-flow-track { position: relative; grid-column: 1 / -1; justify-self: stretch; height: 2px; margin-bottom: 10px; overflow: hidden; border-radius: 2px; background: var(--line); }
+.home-flow-tab[data-done] .home-flow-track { background: color-mix(in oklab, var(--brand) 35%, var(--line)); }
+.home-flow-fill { position: absolute; inset: 0; background: var(--brand); transform-origin: left; }
+@keyframes home-flow-fill { from { transform: scaleX(0); } }
+.home-flow[data-playing] .home-flow-fill { animation: home-flow-fill 7s linear both paused; }
+.home-flow[data-running] .home-flow-fill { animation-play-state: running; }
+.home-flow-num { color: var(--ink-subtle); font-size: 12px; font-variant-numeric: tabular-nums; }
+.home-flow-label { white-space: nowrap; }
+.home-flow-tab .plan-tag { grid-column: 2; }
+.home-flow-toggle { display: grid; place-items: center; width: 36px; height: 36px; flex-shrink: 0; margin-top: 4px; border: 1px solid var(--line-strong); border-radius: 50%; background: var(--surface); color: var(--ink-muted); cursor: pointer; }
+.home-flow-toggle:hover { color: var(--ink); }
+.home-flow-stage { display: grid; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow-control); }
+.home-flow-panel { grid-area: 1 / 1; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); min-height: 540px; opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility 0s .3s; }
+.home-flow-panel[data-active] { opacity: 1; visibility: visible; transition: opacity .45s ease; }
+.home-flow-copy { display: flex; flex-direction: column; padding: 44px 40px 32px; }
+.home-flow-count { display: flex; align-items: center; gap: 10px; color: var(--ink-subtle); font-size: 13px; font-weight: 500; }
+.home .home-flow-copy h3 { margin-top: 16px; font-size: 27px; line-height: 1.22; letter-spacing: -.022em; }
+.home-flow-facts { margin-top: auto; padding-top: 36px; }
+.home-flow-facts li { display: flex; align-items: flex-start; gap: 12px; padding: 13px 0; border-top: 1px solid var(--line); color: var(--ink-muted); font-size: 15px; line-height: 1.5; }
+.home-flow-facts svg { flex-shrink: 0; margin-top: 3px; color: var(--brand); }
+.home-flow-art { position: relative; overflow: hidden; border-left: 1px solid var(--line); background: radial-gradient(120% 100% at 0% 0%, var(--tint), transparent 70%), var(--surface-sunken); }
+.home-flow-art .home-screen { top: 44px; left: 44px; right: -24px; bottom: -24px; }
+.home-flow-phone { position: absolute; top: 44px; left: 50%; width: 250px; transform: translateX(-50%); filter: drop-shadow(0 20px 30px color-mix(in oklab, var(--ink) 18%, transparent)); }
+.home-flow-panel :is(.home-screen, .home-flow-phone) { translate: 0 24px; transition: translate .7s cubic-bezier(.16,1,.3,1); }
+.home-flow-panel[data-active] :is(.home-screen, .home-flow-phone) { translate: none; }
+
+/* The plan a feature starts on (plan-tag.tsx). */
+.plan-tag { display: inline-flex; align-items: center; padding: 1px 8px; border: 1px solid; border-radius: var(--radius-pill); font-size: 11.5px; font-weight: 600; line-height: 1.6; letter-spacing: .01em; white-space: nowrap; vertical-align: middle; }
+.plan-tag-pro { border-color: color-mix(in oklab, var(--brand) 28%, transparent); background: var(--brand-surface); color: var(--brand); }
+.plan-tag-business { border-color: color-mix(in oklab, var(--info) 28%, transparent); background: var(--info-surface); color: var(--info); }
+.home-columns .plan-tag { margin-left: 8px; }
+.price-card-badge-quiet { border: 1px solid color-mix(in oklab, var(--info) 28%, transparent); background: var(--info-surface); color: var(--info); }
+
+/* The moving colour field (gradient-canvas.tsx): behind the hero's screens, and faded in under the closing band. */
+.gradient-canvas { position: absolute; inset: 0; }
+.gradient-canvas canvas { display: block; width: 100%; height: 100%; }
+.home-stage .gradient-canvas { clip-path: polygon(0 22%, 100% 0, 100% 100%, 0 100%); }
+.home-closing { position: relative; overflow: hidden; }
+.home-closing > .home-frame { position: relative; z-index: 1; }
+.home-closing-canvas { opacity: .7; mask-image: linear-gradient(180deg, transparent 10%, var(--ink)); }
 
 .home-columns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px 48px; margin-top: 64px; }
 .home-columns li { padding-top: 20px; border-top: 1px solid var(--line); }
@@ -757,9 +790,6 @@ img.xero-logo { display: block; width: 32px; height: 32px; flex-shrink: 0; objec
  .home-node-core { padding: 22px 18px; }
  .home-hero h1 { font-size: 46px; }
  .home-stage { height: 460px; }
- .home-span-4 { grid-column: span 6; }
- .home-card-portal { grid-column: span 12; }
- .home-span-5, .home-span-7 { grid-column: span 6; }
  .home-closing-grid { grid-template-columns: 1fr 1fr; }
  .home-closing-grid > div:first-child { grid-column: 1 / -1; }
 }
@@ -780,6 +810,11 @@ img.xero-logo { display: block; width: 32px; height: 32px; flex-shrink: 0; objec
  .home-map-wire-out { background-image: linear-gradient(180deg, transparent, var(--brand) 40%, color-mix(in oklab, var(--brand) 40%, var(--ink)) 50%, var(--brand) 60%, transparent), linear-gradient(180deg, transparent, var(--ok) 50%, transparent), linear-gradient(color-mix(in oklab, var(--brand) 30%, transparent), color-mix(in oklab, var(--brand) 30%, transparent)); background-size: 100% 50%, 100% 35%, 100% 100%; animation-name: home-flow-both-y; }
  .home-film { grid-template-columns: 1fr; }
  .home-columns { grid-template-columns: 1fr; gap: 24px; }
+ .home-flow-rail { grid-template-columns: repeat(7, minmax(120px, 1fr)); }
+ .home-flow-panel { grid-template-columns: 1fr; min-height: 0; }
+ .home-flow-copy { padding: 32px 28px 20px; }
+ .home-flow-facts { padding-top: 24px; }
+ .home-flow-art { height: 360px; border-left: 0; border-top: 1px solid var(--line); }
 }
 @media (max-width: 767px) {
  .home { --frame-pad: 20px; }
@@ -797,13 +832,13 @@ img.xero-logo { display: block; width: 32px; height: 32px; flex-shrink: 0; objec
  .home-stats dl > div { padding: 24px var(--frame-pad); }
  .home-stats dd { font-size: 28px; }
  .home-stats dt { font-size: 13px; }
- .home-cards { gap: 12px; }
- .home-span-4, .home-card-portal, .home-span-5, .home-span-7 { grid-column: span 12; }
- .home-card h3 { padding: 22px 20px 20px; font-size: 17px; }
- .home-card-art { min-height: 240px; }
  .home-screen { top: 20px; left: 20px; right: 20px; }
- .home-chip { left: 14px; bottom: 14px; font-size: 12px; }
- .home-card-phone { top: 20px; width: 56%; }
+ .home-flow-copy { padding: 26px 20px 12px; }
+ .home .home-flow-copy h3 { font-size: 21px; }
+ .home-flow-facts li { font-size: 14px; }
+ .home-flow-art { height: 300px; }
+ .home-flow-art .home-screen { top: 24px; left: 20px; }
+ .home-flow-phone { top: 24px; width: 200px; }
  .home-film { margin-top: 64px; padding-top: 48px; gap: 28px; }
  .home-film h3 { font-size: 19px; }
  .home-closing-grid { grid-template-columns: 1fr; gap: 28px; }
@@ -851,29 +886,6 @@ img.xero-logo { display: block; width: 32px; height: 32px; flex-shrink: 0; objec
    card's screen lifts a little inside the card; the card itself stays put. All of it is off with reduced motion. */
 @keyframes home-rise { from { opacity: 0; translate: 0 24px; } }
 .home-stage-phone { animation: home-rise .8s .2s cubic-bezier(.16,1,.3,1) both; }
-.home-screen, .home-card-phone { transition: translate .5s cubic-bezier(.16,1,.3,1), opacity .5s ease; }
-.home-card:hover .home-screen, .home-card:hover .home-card-phone { translate: 0 -6px; }
-.home-card { transition: border-color .2s ease; }
-.home-card:hover { border-color: var(--line-strong); }
-.motion-ready .home-cards.reveal .home-screen, .motion-ready .home-cards.reveal .home-card-phone { opacity: 0; translate: 0 32px; }
-.motion-ready .home-cards.reveal.is-in .home-screen, .motion-ready .home-cards.reveal.is-in .home-card-phone { opacity: 1; translate: none; transition-duration: .8s; }
-.home-cards > :nth-child(2) :is(.home-screen, .home-card-phone) { transition-delay: .08s; }
-.home-cards > :nth-child(3) :is(.home-screen, .home-card-phone) { transition-delay: .16s; }
-.home-cards > :nth-child(4) :is(.home-screen, .home-card-phone) { transition-delay: .24s; }
-.home-cards > :nth-child(5) :is(.home-screen, .home-card-phone) { transition-delay: .32s; }
-.home-cards > :nth-child(6) :is(.home-screen, .home-card-phone) { transition-delay: .4s; }
-.home-cards > :nth-child(7) :is(.home-screen, .home-card-phone) { transition-delay: .48s; }
-.home-card:hover :is(.home-screen, .home-card-phone) { transition-delay: 0s; transition-duration: .5s; }
-.home-chip { transition: opacity .4s ease, translate .5s cubic-bezier(.34,1.4,.64,1); }
-.motion-ready .home-cards.reveal .home-chip { opacity: 0; translate: 0 10px; }
-.motion-ready .home-cards.reveal.is-in .home-chip { opacity: 1; translate: none; }
-.home-cards > :nth-child(1) .home-chip { transition-delay: .45s; }
-.home-cards > :nth-child(2) .home-chip { transition-delay: .53s; }
-.home-cards > :nth-child(3) .home-chip { transition-delay: .61s; }
-.home-cards > :nth-child(4) .home-chip { transition-delay: .69s; }
-.home-cards > :nth-child(5) .home-chip { transition-delay: .77s; }
-.home-cards > :nth-child(6) .home-chip { transition-delay: .85s; }
-.home-cards > :nth-child(7) .home-chip { transition-delay: .93s; }
 .motion-ready .home-map.reveal .home-map-wire { clip-path: inset(0 100% 0 0); transition: clip-path .6s cubic-bezier(.65,0,.35,1); }
 .motion-ready .home-map.reveal.is-in .home-map-wire { clip-path: inset(-4px -4px -4px -4px); }
 .motion-ready .home-map.reveal.is-in .home-map-wire-out { transition-delay: .5s; }

@@ -13,12 +13,21 @@ import {
 } from "lucide-react";
 import { ButtonLink } from "#/components/button";
 import { DemoVideo } from "#/components/demo-video";
+import { GradientCanvas } from "#/components/gradient-canvas";
+import { type FlowStep, HomeFlow } from "#/components/home-flow";
+import { PlanTag } from "#/components/plan-tag";
 import { PhoneShot } from "#/components/screens";
 import { Faq } from "#/components/section";
 import { StoreBadges } from "#/components/store-badges";
 import { XeroLogo } from "#/components/xero-logo";
 import { homeFaq } from "#/content/faq";
-import { money, planAudience, plans, trialPlan } from "#/content/plans";
+import {
+	type FeatureKey,
+	money,
+	planAudience,
+	plans,
+	trialPlan,
+} from "#/content/plans";
 import { recording, screens } from "#/content/screens";
 import { pageHead, softwareJsonLd } from "#/content/seo";
 import { site } from "#/site";
@@ -82,8 +91,8 @@ const stats = [
 	{ value: "Unlimited", label: "office logins" },
 ];
 
-// The parts of CleanOps that have no card above, each a bold lead and a plain sentence.
-const more = [
+// The parts of CleanOps that are not a step above, each a bold lead and a plain sentence.
+const more: { lead: string; text: string; plan?: FeatureKey }[] = [
 	{
 		lead: "Recurring jobs.",
 		text: "They book themselves weeks ahead.",
@@ -91,11 +100,12 @@ const more = [
 	{
 		lead: "Hours for payroll.",
 		text: "Checked, then sent to Xero Payroll.",
-		plan: "Pro",
+		plan: "xero_payroll",
 	},
 	{
 		lead: "Vans and equipment.",
 		text: "Who holds what, and when the WOF is due.",
+		plan: "assets",
 	},
 ];
 
@@ -135,47 +145,8 @@ const trust = [
 
 type Shot = { src: string; alt: string; width: number; height: number };
 
-type Tint = "brand" | "ok" | "info" | "warn";
-type Tone = "brand" | "ok" | "info" | "warn";
-
-function Card({
-	lead,
-	text,
-	plan,
-	tint = "brand",
-	className = "",
-	children,
-}: {
-	lead: string;
-	text: string;
-	plan?: string;
-	tint?: Tint;
-	className?: string;
-	children: React.ReactNode;
-}) {
-	return (
-		<article className={`home-card home-tint-${tint} ${className}`}>
-			<h3>
-				<strong>{lead}</strong> {text}
-				{plan && <span className="home-plan">{plan} plan</span>}
-			</h3>
-			<div className="home-card-art">{children}</div>
-		</article>
-	);
-}
-
-// The one detail a card is about, as the screen itself says it, floating over the screen.
-function Chip({ tone, children }: { tone: Tone; children: React.ReactNode }) {
-	return (
-		<p className={`home-chip home-chip-${tone}`}>
-			<span className="home-chip-dot" aria-hidden="true" />
-			{children}
-		</p>
-	);
-}
-
 // A window onto the part of a screen that matters: the screen is drawn at `zoom` of the window's width and moved by
-// `x` and `y` (percentages of the window's width), and the window is cut off by the bottom of the card.
+// `x` and `y` (percentages of the window's width), and the window is cut off by the bottom of the stage.
 function Scene({
 	shot,
 	zoom,
@@ -202,6 +173,112 @@ function Scene({
 		</div>
 	);
 }
+
+function Phone({ shot }: { shot: Shot }) {
+	return (
+		<div className="home-flow-phone">
+			<PhoneShot {...shot} />
+		</div>
+	);
+}
+
+// One job from the quote to the payment, then what Pro and Business add. The facts are the product page's
+// (routes/product.tsx), and every screen is the real one.
+const flow: FlowStep[] = [
+	{
+		id: "quote",
+		label: "Quote",
+		lead: "Quotes customers accept online.",
+		text: "Accepted quotes become jobs.",
+		facts: [
+			"Service catalogue with prices per line",
+			"Accept or decline from a link, no login",
+			"Becomes a one-off or a recurring job",
+		],
+		tint: "info",
+		art: <Scene shot={feat.quotes} zoom="132%" y="-10%" />,
+	},
+	{
+		id: "schedule",
+		label: "Schedule",
+		lead: "Plan the week on one screen.",
+		text: "One row per cleaner.",
+		facts: [
+			"Weekly, fortnightly or monthly, booked weeks ahead",
+			"Pause a customer or skip a visit",
+			"Cleaners confirm or decline each job in the app",
+		],
+		tint: "brand",
+		art: <Scene shot={screens.cropSchedule} zoom="135%" y="-3%" />,
+	},
+	{
+		id: "clean",
+		label: "Clean",
+		lead: "The job goes with the cleaner.",
+		text: "iPhone and Android, even with no signal.",
+		facts: [
+			"Required photos on checklist items",
+			"Works in basements and car parks with no signal",
+			"Cleaners see only their own jobs, no prices",
+		],
+		tint: "brand",
+		art: <Phone shot={screens.fieldJob} />,
+	},
+	{
+		id: "check",
+		label: "Check",
+		lead: "Check every clean, then approve.",
+		text: "Hours, photos and checklist on one screen.",
+		facts: [
+			"Approve or send back with a reason",
+			"Hide photos from the customer",
+			"Completion report emailed in your name",
+		],
+		tint: "ok",
+		art: <Scene shot={screens.cropReview} zoom="104%" x="-2%" />,
+	},
+	{
+		id: "invoice",
+		label: "Get paid",
+		lead: "GST invoices through Xero.",
+		text: "Payments sync back.",
+		facts: [
+			"GST calculated for registered companies",
+			"Sent to Xero with a Pay now link",
+			"Void and reissue to correct an invoice",
+		],
+		tint: "ok",
+		art: <Scene shot={screens.cropInvoice} zoom="135%" x="-2%" y="-2%" />,
+	},
+	{
+		id: "rework",
+		label: "Rework",
+		lead: "Complaints and rework, tracked.",
+		text: "The original job and invoice stay as they were.",
+		facts: [
+			"Log a complaint from the portal, the app or the office",
+			"Rework is a new job, not charged by default",
+			"Rework rate and most-reported places",
+		],
+		plan: "service_issues",
+		tint: "warn",
+		art: <Scene shot={feat.issues} zoom="115%" />,
+	},
+	{
+		id: "portal",
+		label: "Customers",
+		lead: "A page for your customers.",
+		text: "Opens from a link, no account needed.",
+		facts: [
+			"Past visits and their photos",
+			"Invoices, what is due and how to pay",
+			"Report a problem with a visit",
+		],
+		plan: "customer_portal",
+		tint: "info",
+		art: <Phone shot={screens.portalVisits} />,
+	},
+];
 
 // One party in the map, with what it sends to the right and what comes back to it from the right.
 function MapNode({
@@ -305,6 +382,7 @@ function Home() {
 					</ul>
 
 					<div className="home-stage">
+						<GradientCanvas />
 						<img
 							className="home-stage-office"
 							src={screens.officeToday.src}
@@ -339,86 +417,14 @@ function Home() {
 						system for the office, the cleaners and your customers.
 					</h2>
 
-					<div className="home-cards">
-						<Card
-							className="home-span-5"
-							lead="Quotes customers accept online."
-							text="Accepted quotes become jobs."
-							tint="info"
-						>
-							<Scene shot={feat.quotes} zoom="140%" y="-13%" />
-							<Chip tone="ok">Q-0003 accepted · NZ$345.00</Chip>
-						</Card>
-						<Card
-							className="home-span-7"
-							lead="Plan the week on one screen."
-							text="One row per cleaner."
-						>
-							<Scene shot={screens.cropSchedule} zoom="150%" y="-3%" />
-							<Chip tone="warn">2 jobs nobody is going to yet</Chip>
-						</Card>
-
-						<Card
-							className="home-span-4"
-							lead="The job goes with the cleaner."
-							text="Checklist and photos, even offline."
-						>
-							<div className="home-card-phone">
-								<PhoneShot {...screens.fieldJob} />
-							</div>
-							<Chip tone="info">Works without signal</Chip>
-						</Card>
-						<Card
-							className="home-span-4"
-							lead="Check every clean."
-							text="Photos and checklist, then approve."
-							tint="ok"
-						>
-							<Scene shot={screens.cropReview} zoom="112%" x="-3%" />
-							<Chip tone="ok">Checklist 15 of 15</Chip>
-						</Card>
-						<Card
-							className="home-span-4 home-card-portal"
-							lead="A page for your customers."
-							text="No account needed."
-							plan="Business"
-							tint="info"
-						>
-							<div className="home-card-phone">
-								<PhoneShot {...screens.portalVisits} />
-							</div>
-							<Chip tone="brand">Opens from a link, no login</Chip>
-						</Card>
-
-						<Card
-							className="home-span-7"
-							lead="GST invoices through Xero."
-							text="Payments sync back."
-							tint="ok"
-						>
-							<Scene shot={screens.cropInvoice} zoom="150%" x="-2%" y="-2%" />
-							<Chip tone="ok">INV-0033 paid · NZ$310.50</Chip>
-						</Card>
-						<Card
-							className="home-span-5"
-							lead="Complaints and rework."
-							text="Send someone back, track the rate."
-							plan="Pro"
-							tint="warn"
-						>
-							<Scene shot={feat.issues} zoom="125%" />
-							<Chip tone="warn">SI-0003 · Rework needed</Chip>
-						</Card>
-					</div>
+					<HomeFlow steps={flow} />
 
 					<ul className="home-columns">
 						{more.map((item) => (
 							<li key={item.lead}>
 								<p>
 									<strong>{item.lead}</strong> {item.text}
-									{item.plan && (
-										<span className="home-plan">{item.plan} plan</span>
-									)}
+									{item.plan && <PlanTag feature={item.plan} long />}
 								</p>
 							</li>
 						))}
@@ -571,6 +577,11 @@ function Home() {
 										The {site.trialDays}-day trial is on {plan.name}
 									</span>
 								)}
+								{plan.features.includes("customer_portal") && (
+									<span className="price-card-badge price-card-badge-quiet">
+										Adds the customer page
+									</span>
+								)}
 								<h3>{plan.name}</h3>
 								<p className="price-card-audience">{planAudience[plan.code]}</p>
 								<p className="price-card-price">
@@ -612,6 +623,7 @@ function Home() {
 			</section>
 
 			<section className="home-section home-closing">
+				<GradientCanvas className="home-closing-canvas" />
 				<div className="home-frame home-closing-grid">
 					<div>
 						<h2>Try it with next week’s jobs.</h2>
