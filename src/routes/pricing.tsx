@@ -30,16 +30,10 @@ export const Route = createFileRoute("/pricing")({
 	head: () => ({
 		...pageHead(
 			"/pricing",
-			"Pricing — CleanOps",
+			`CleanOps pricing: from ${money(plans[0].monthly)} a month, ${site.trialDays}-day free trial`,
 			`From ${money(plans[0].monthly)} a month plus GST. You pay for cleaners in the field; office logins are free and unlimited.`,
+			{ crumb: "Pricing", jsonLd: [softwareJsonLd, faqJsonLd(pricingFaq)] },
 		),
-		scripts: [
-			{ type: "application/ld+json", children: JSON.stringify(softwareJsonLd) },
-			{
-				type: "application/ld+json",
-				children: JSON.stringify(faqJsonLd(pricingFaq)),
-			},
-		],
 	}),
 	component: Pricing,
 });

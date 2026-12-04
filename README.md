@@ -26,6 +26,7 @@ npm run typecheck
 | Screens and the recording | `public/screens/*.webp`, `public/media/how-it-works.webm`, listed in `src/content/screens.ts` |
 | Colours, radii, type | `scripts/tokens.json` → `src/styles/tokens.css` (`npm run tokens`) |
 | The iPhone frame around phone captures | `.iphone*` in `src/styles.css` |
+| The share image (`public/og.png`) | `scripts/og.html`, rendered with `node scripts/og.mjs` after the Today capture changes |
 | App Store and Google Play badges | `public/badges/`, the stores’ official files, unaltered |
 | Photographs of cleaning work | `public/photos/`, from Unsplash (Unsplash License); credits in `src/content/photos.ts`. They set the scene only — never name or quote the people in them as customers |
 

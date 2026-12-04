@@ -7,7 +7,7 @@ export const screens = {
 	officeToday: {
 		src: "/screens/office-today.webp",
 		...desktop,
-		alt: "The office Today page: jobs today, one waiting for review, unpaid invoices and what needs attention.",
+		alt: "The office Today page: three jobs today, unpaid and overdue invoices, open service issues, who is on duty, and Xero connected.",
 	},
 	officeSchedule: {
 		src: "/screens/office-schedule.webp",
@@ -105,6 +105,8 @@ export const recording = {
 	src: "/media/how-it-works.mp4",
 	poster: "/media/how-it-works-poster.webp",
 	seconds: 111,
+	// When this cut went up, for search engines' video results (content/seo.ts). Change it when the film is re-rendered.
+	published: "2026-12-05",
 	sources: [
 		{
 			src: "/media/how-it-works-720.webm",

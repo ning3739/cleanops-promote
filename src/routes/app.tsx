@@ -25,6 +25,7 @@ export const Route = createFileRoute("/app")({
 			"/app",
 			"The CleanOps app for iPhone and Android",
 			"Your jobs, checklists, photos and hours on your phone. Works without signal. Free for cleaners invited by their company.",
+			{ crumb: "CleanOps app" },
 		);
 		return {
 			...head,

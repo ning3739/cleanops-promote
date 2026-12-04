@@ -19,6 +19,7 @@ export const Route = createFileRoute("/terms")({
 			"/terms",
 			"Terms of service — CleanOps",
 			`The agreement between a company that uses CleanOps and ${site.company.legalName}, the company that provides it.`,
+			{ crumb: "Terms of service" },
 		),
 	component: Terms,
 });

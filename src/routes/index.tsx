@@ -28,7 +28,12 @@ import {
 	trialPlan,
 } from "#/content/plans";
 import { recording, screens } from "#/content/screens";
-import { pageHead, softwareJsonLd } from "#/content/seo";
+import {
+	filmJsonLd,
+	pageHead,
+	softwareJsonLd,
+	websiteJsonLd,
+} from "#/content/seo";
 import { site } from "#/site";
 
 export const Route = createFileRoute("/")({
@@ -37,10 +42,8 @@ export const Route = createFileRoute("/")({
 			"/",
 			"CleanOps — job management for New Zealand cleaning companies",
 			"Schedule cleaning jobs, collect photos and hours, and prepare GST invoices. Job management for New Zealand cleaning companies, connected to Xero.",
+			{ jsonLd: [websiteJsonLd, softwareJsonLd, filmJsonLd] },
 		),
-		scripts: [
-			{ type: "application/ld+json", children: JSON.stringify(softwareJsonLd) },
-		],
 	}),
 	component: Home,
 });

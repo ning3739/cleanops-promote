@@ -38,15 +38,16 @@ import { DesktopShot, PhoneShot } from "#/components/screens";
 import { XeroLogo } from "#/components/xero-logo";
 import type { FeatureKey } from "#/content/plans";
 import { screens } from "#/content/screens";
-import { pageHead } from "#/content/seo";
+import { pageHead, softwareJsonLd } from "#/content/seo";
 import { site } from "#/site";
 
 export const Route = createFileRoute("/product")({
 	head: () =>
 		pageHead(
 			"/product",
-			"Product — CleanOps",
-			"Quotes, recurring jobs, the CleanOps app, photo checklists, review, GST invoices, hours for Xero Payroll, complaints and rework, assets and reports.",
+			"Cleaning business software, from quote to paid — CleanOps",
+			"Quotes, recurring jobs, the CleanOps app, photo checklists, review, GST invoices, billing periods, hours for Xero Payroll, profit per job and rework.",
+			{ crumb: "Product", jsonLd: [softwareJsonLd] },
 		),
 	component: Product,
 });
