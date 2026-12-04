@@ -239,7 +239,10 @@ main { background: var(--surface); }
 .overview-section { border-top: 1px solid var(--line); scroll-margin-top: 100px; }
 .home-pricing-inner { display: flex; align-items: center; justify-content: space-between; gap: 36px; }
 /* The brand colour holds under the copy and fades out before the owner on the right. */
-.page-intro { display: grid; grid-template-columns: 1fr 1fr; gap: 90px; align-items: center; padding-block: 64px; }
+/* The text starts at the same height on every page, so the title does not jump between pages; the visual beside it,
+   whose height differs page to page, centres against it. */
+.page-intro { display: grid; grid-template-columns: 1fr 1fr; gap: 90px; align-items: start; padding-block: 64px; }
+.page-intro > :last-child { align-self: center; }
 .page-intro h1 { font-size: 44px; }
 .page-intro .section-label { margin-bottom: 18px; }
 .product-intro > div > a { margin-top: 24px; }
@@ -288,6 +291,16 @@ main { background: var(--surface); }
 .plan-features ul { display: grid; gap: 10px; margin-top: 16px; color: var(--ink-muted); font-size: 13px; line-height: 1.8; }
 .seat-note { display: flex; justify-content: space-between; gap: 24px; padding-block: 24px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-muted); }
 .seat-note > a { flex-shrink: 0; }
+.payment-note { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-block: 20px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-muted); }
+.stripe-badge { display: inline-flex; flex-shrink: 0; }
+.stripe-badge img { display: block; width: auto; height: 30px; }
+.stripe-badge-dark { display: none !important; }
+:root[data-theme="dark"] .stripe-badge-light { display: none !important; }
+:root[data-theme="dark"] .stripe-badge-dark { display: block !important; }
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme="light"]) .stripe-badge-light { display: none !important; }
+	:root:not([data-theme="light"]) .stripe-badge-dark { display: block !important; }
+}
 .comparison-section { padding-top: 56px; }
 .comparison-intro { display: grid; grid-template-columns: .6fr 1fr; align-items: start; gap: 60px; margin-bottom: 36px; }
 .comparison-intro > p { max-width: 650px; color: var(--ink-muted); font-size: 14px; line-height: 1.8; }
@@ -338,7 +351,7 @@ main { background: var(--surface); }
 .footer-main { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 80px; padding-block: 54px 44px; }
 .footer-about > a:first-child { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 .footer-about > p { max-width: 270px; margin-block: 12px; color: var(--ink-muted); font-size: 14px; }
-.footer-about > a:last-child { display: inline-flex; align-items: center; min-height: 44px; font-size: 13px; }
+.footer-about > .footer-email { display: inline-flex; align-items: center; min-height: 44px; font-size: 13px; }
 .site-footer nav { display: flex; flex-direction: column; align-items: start; }
 .site-footer nav h2 { margin-bottom: 12px; font-size: 13px; font-weight: 500; }
 .site-footer nav a { display: inline-flex; align-items: center; min-height: 36px; color: var(--ink-muted); font-size: 13px; text-decoration: none; }
@@ -439,6 +452,7 @@ img.xero-logo { display: block; width: 32px; height: 32px; flex-shrink: 0; objec
  .plan-features ul { gap: 8px; margin-top: 12px; }
  .seat-note { display: block; font-size: 12px; }
  .seat-note > a { display: inline-flex; align-items: center; min-height: 44px; margin-top: 10px; }
+ .payment-note { flex-direction: column; align-items: start; gap: 12px; font-size: 12px; }
  .comparison-intro { grid-template-columns: 1fr; gap: 16px; margin-bottom: 20px; }
  .table-scroll-note { display: block; margin-bottom: 14px; color: var(--ink-muted); font-size: 12px; }
  .comparison-table { min-width: 540px; font-size: 13px; }
@@ -685,6 +699,18 @@ img.xero-logo { display: block; width: 32px; height: 32px; flex-shrink: 0; objec
 /* Motion. Quiet and purposeful: it shows how the product works or answers an action, and nothing loops. Only opacity
    and transform move. Everything is off with reduced motion (the global rule above, plus the guards below). */
 
+/* Page to page: the links are full loads (components/site-header.tsx), so the browser cross-fades the content between
+   documents instead of swapping it at once. The header is its own layer and changes in place, so it does not flicker.
+   Browsers without cross-document view transitions load pages as before; reduced motion turns it off. */
+@view-transition { navigation: auto; }
+.site-header { view-transition-name: site-header; }
+::view-transition-group(site-header) { animation: none; }
+::view-transition-old(site-header) { display: none; }
+::view-transition-new(site-header) { animation: none; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .2s; animation-timing-function: ease-out; }
+@media (prefers-reduced-motion: reduce) {
+	@view-transition { navigation: none; }
+}
 /* Sections fade up as they come into view (components/motion-root.tsx adds .reveal / .is-in only when JS runs). */
 .motion-ready .reveal { opacity: 0; transform: translateY(12px); transition: opacity .5s cubic-bezier(.16,1,.3,1), transform .5s cubic-bezier(.16,1,.3,1); }
 .motion-ready .reveal.is-in { opacity: 1; transform: none; }

@@ -1,5 +1,6 @@
 import { site } from "#/site";
 import { Logo } from "./logo";
+import { StoreBadges } from "./store-badges";
 
 export function SiteFooter() {
 	return (
@@ -10,7 +11,10 @@ export function SiteFooter() {
 						<Logo />
 					</a>
 					<p>Job management for New Zealand cleaning companies.</p>
-					<a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
+					<a className="footer-email" href={`mailto:${site.contact.email}`}>
+						{site.contact.email}
+					</a>
+					<StoreBadges size="sm" className="mt-5" />
 				</div>
 				<nav aria-label="Footer product links">
 					<h2>CleanOps</h2>
