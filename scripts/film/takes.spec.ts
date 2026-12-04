@@ -2,15 +2,20 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { type CDPSession, type Locator, type Page, test } from "@playwright/test";
 import { signInAsAdmin } from "./helpers";
 
-// The film's screen recordings: one job through the office app, driven at a person's pace and captured with Chrome's
-// own screencast (1440×900). README, "The film". Copy this file into cleanops-web/e2e/ and run it there against a
-// freshly seeded demo company; the takes change data in order (assign, approve, invoice), so they run as one test.
-//   E2E_BASE_URL=http://localhost:5173 OUT=/tmp/takes PHOTO=photo.png npx playwright test e2e/takes.spec.ts
-// TAKE=schedule|review|invoice|tour records one; PROBE=1 also saves a screenshot and the buttons at each step.
+// The film's screen recordings, driven at a person's pace and captured with Chrome's own screencast. README, "The film".
+// Copy this file into cleanops-web/e2e/ and run it there against a freshly seeded demo company connected to a Xero demo
+// organisation. Each take is its own run (TAKE=…), in this order, because each one changes what the next one finds; the
+// steps between them that are not filmed (signing the customer's link, booking the recurring jobs, reading the online
+// invoice's address) are in README, "The film".
+//   E2E_BASE_URL=http://localhost:5173 OUT=/tmp/takes PHOTO=photo.png TAKE=quote npx playwright test e2e/takes.spec.ts
+// Office takes are 1440×900: quote, booked, review, invoice, inxero and paid (INVOICE, its number), payroll, rework. Phone takes are 402×874 at 3×:
+// accept (QUOTE_LINK, the customer's quote page) and online (ONLINE_INVOICE, Xero's page for the invoice).
+// PROBE=1 also saves a screenshot and the buttons at each step.
 const out = process.env.OUT as string;
 const PHOTO = readFileSync(process.env.PHOTO as string);
 const PROBE = process.env.PROBE === "1";
-test.use({ channel: "chrome", headless: true, viewport: { width: 1440, height: 900 }, colorScheme: "light" });
+const TAKE = process.env.TAKE as string;
+test.use({ channel: "chrome", headless: true, colorScheme: "light" });
 
 // The demo environment's own furniture taken away: the trial banner, the Development badge and the Xero-not-connected
 // notices a real, connected customer would not see. The pointer is not drawn here: each take logs where it was
@@ -87,7 +92,7 @@ class Recorder {
 		list.push(`file 'f${String(this.frames.length - 1).padStart(5, "0")}.jpg'`);
 		writeFileSync(`${dir}/list.txt`, `${list.join("\n")}\n`);
 		mark();
-		const t0 = this.frames[0].ts;
+		const t0 = this.frames[0]?.ts ?? 0;
 		const path = track.map((p) => [Math.max(0, Math.round((p.t - t0) * 1000) / 1000), p.x, p.y, p.down ? 1 : 0]);
 		writeFileSync(`${dir}/track.js`, `(window.TRACKS ??= {})[${JSON.stringify(name)}] = ${JSON.stringify(path)};\n`);
 	}
@@ -152,112 +157,292 @@ async function settle(page: Page) {
 	await page.waitForTimeout(300);
 }
 
-test("takes", async ({ page }) => {
-	test.setTimeout(600_000);
-	mkdirSync(`${out}/probe`, { recursive: true });
+
+// A slow, eased scroll, as a thumb or a wheel would make it (window or the page's own scroller).
+async function scrollTo(page: Page, y: number, ms = 900) {
+	await page.evaluate(
+		async ({ y, ms }) => {
+			const el = document.scrollingElement as HTMLElement;
+			const from = el.scrollTop;
+			const start = performance.now();
+			await new Promise<void>((done) => {
+				const step = (now: number) => {
+					const t = Math.min(1, (now - start) / ms);
+					const e = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+					el.scrollTop = from + (y - from) * e;
+					if (t < 1) requestAnimationFrame(step);
+					else done();
+				};
+				requestAnimationFrame(step);
+			});
+		},
+		{ y, ms },
+	);
+}
+
+async function office(page: Page) {
+	await page.setViewportSize({ width: 1440, height: 900 });
 	await signInAsAdmin(page);
 	await page.addInitScript(prepare);
 	await page.route(/amazonaws\.com/, (route) => route.fulfill({ status: 200, contentType: "image/png", body: PHOTO }));
-	await page.clock.install({ time: new Date("2026-12-04T07:30:00+13:00") });
-	const rec = new Recorder(await page.context().newCDPSession(page));
-	const only = process.env.TAKE;
+	mkdirSync(`${out}/probe`, { recursive: true });
+	return new Recorder(await page.context().newCDPSession(page));
+}
+async function begin(page: Page, rec: Recorder, path: string) {
+	await page.goto(path);
+	await settle(page);
+	await page.mouse.move(pointer.x, pointer.y);
+	await rec.start();
+	await pause(page, 600);
+}
 
-	// Take 1: next week's schedule; the job nobody is on goes to Ravi.
-	if (!only || only === "schedule") {
-		await page.goto("/schedule");
-		await settle(page);
-		await page.mouse.move(pointer.x, pointer.y);
-		await rec.start();
-		await pause(page, 500);
-		await clickOn(page, page.getByRole("button", { name: "Next week" }), 700);
-		await settle(page);
-		await probe(page, "next-week");
-		await pause(page, 400);
-		const card = page.getByRole("button", { name: /JOB-0070/ }).filter({ visible: true }).first();
-		await probe(page, "before-drag");
-		const from = await centre(card);
-		const ravi = await centre(page.getByText("Ravi Patel", { exact: true }).filter({ visible: true }).first());
-		await glide(page, from.x, from.y, 700);
-		await pause(page, 250);
-		await press(page);
-		await glide(page, from.x + 6, from.y + 6, 120);
-		await glide(page, from.x, ravi.y, 1100);
-		await pause(page, 200);
-		await release(page);
-		await settle(page);
-		await probe(page, "after-drag");
-		await pause(page, 1800);
-		await rec.stop("schedule");
-	}
+test.describe("office", () => {
+	test.skip(!["quote", "booked", "review", "invoice", "inxero", "paid", "payroll", "rework"].includes(TAKE));
+	test.use({ viewport: { width: 1440, height: 900 } });
 
-	// Take 2: Ana's finished job at Harbour View, checked and approved.
-	if (!only || only === "review") {
-		await page.goto("/");
-		await settle(page);
-		const hide = page.getByRole("button", { name: "Hide setup" });
-		if (await hide.isVisible()) { await hide.click(); await settle(page); }
-		await page.mouse.move(pointer.x, pointer.y);
-		await rec.start();
-		await pause(page, 600);
-		await probe(page, "today");
-		await clickOn(page, page.getByRole("link", { name: /to approve/ }).first(), 700);
-		await settle(page);
-		await probe(page, "to-review-list");
-		await clickOn(page, page.getByText("JOB-0003", { exact: true }).filter({ visible: true }).first(), 650);
-		await settle(page);
-		await probe(page, "job-0003");
-		await clickOn(page, page.getByRole("button", { name: "Confirm" }).first(), 750);
-		await settle(page);
-		await probe(page, "extra-confirmed");
-		await clickOn(page, page.getByRole("link", { name: "Review", exact: true }).or(page.getByRole("button", { name: "Review", exact: true })).first(), 750);
-		await settle(page);
-		await probe(page, "review-page");
-		await pause(page, 900);
-		await clickOn(page, page.getByRole("button", { name: "Approve", exact: true }).first(), 900);
-		await settle(page);
-		await probe(page, "approved");
-		await pause(page, 1500);
-		await rec.stop("review");
-	}
+	test("take", async ({ page }) => {
+		test.setTimeout(300_000);
+		const rec = await office(page);
 
-	// Take 3: the approved job goes on an invoice and out to the customer.
-	if (!only || only === "invoice") {
-		await page.goto("/invoices/unbilled");
-		await settle(page);
-		await page.mouse.move(pointer.x, pointer.y);
-		await rec.start();
-		await pause(page, 600);
-		await probe(page, "unbilled");
-		await clickOn(page, page.getByRole("button", { name: /Draft one invoice/ }).first(), 900);
-		await settle(page);
-		await probe(page, "after-create");
-		await clickOn(page, page.getByRole("button", { name: "Issue invoice" }).first(), 900);
-		await page.getByText("Sent", { exact: true }).first().waitFor({ timeout: 15_000 });
-		await settle(page);
-		await probe(page, "issue-clicked");
-		const dialog = page.getByRole("dialog");
-		if (await dialog.isVisible()) {
-			await clickOn(page, dialog.getByRole("button").filter({ hasText: /Issue|Send/ }).last(), 900);
+		// Mere sends Harbour View the quote for a weekly clean. Before filming: the draft's line becomes weekly on Fridays
+		// and its note says so.
+		if (TAKE === "quote") {
+			await page.goto("/quotes");
 			await settle(page);
+			await page.getByRole("link", { name: "Q-0001" }).click();
+			await settle(page);
+			const oneOff = page.getByText("One-off", { exact: true }).first();
+			if (await oneOff.isVisible()) {
+				await oneOff.click();
+				await page.locator("select:visible").filter({ has: page.locator("option", { hasText: "One-off" }) }).first().selectOption({ label: "Weekly" });
+				await page.getByLabel("Fri", { exact: true }).check();
+				await page.keyboard.press("Escape");
+			}
+			const note = page.getByRole("textbox", { name: /Note to the customer/ });
+			await note.fill("A weekly clean of the lobby and entrance, every Friday.");
+			await note.blur();
+			await page.waitForTimeout(2500);
+			await page.reload();
+			await settle(page);
+			await page.mouse.move(pointer.x, pointer.y);
+			await rec.start();
+			await pause(page, 900);
+			await probe(page, "quote-draft");
+			await clickOn(page, page.getByRole("button", { name: "Send", exact: true }), 800);
+			await settle(page);
+			await probe(page, "send-dialog");
+			await pause(page, 500);
+			await clickOn(page, page.getByRole("button", { name: "Send quote" }), 800);
+			await page.getByText("Sent", { exact: true }).first().waitFor({ timeout: 20_000 });
+			await settle(page);
+			await probe(page, "sent");
+			await pause(page, 1600);
+			await rec.stop("quote");
+		}
+
+		// The accepted quote is a recurring job, and its Fridays are already booked.
+		if (TAKE === "booked") {
+			await page.goto("/quotes");
+			await settle(page);
+			await page.getByRole("link", { name: "Q-0001" }).click();
+			await settle(page);
+			await page.mouse.move(pointer.x, pointer.y);
+			await rec.start();
+			await pause(page, 1200);
+			await probe(page, "accepted");
+			await clickOn(page, page.getByRole("link", { name: "Recurring jobs", exact: true }), 900);
+			await settle(page);
+			await probe(page, "recurring-list");
+			await pause(page, 500);
+			await clickOn(page, page.getByText("Harbour View Ltd", { exact: true }).filter({ visible: true }).first(), 800);
+			await settle(page);
+			await probe(page, "recurring");
+			await pause(page, 2600);
+			await rec.stop("booked");
+		}
+
+		// Ana's finished job at Harbour View: the extra she added confirmed, the job checked and approved.
+		if (TAKE === "review") {
+			await page.goto("/");
+			await settle(page);
+			const hide = page.getByRole("button", { name: "Hide setup" });
+			if (await hide.isVisible()) {
+				await hide.click();
+				await settle(page);
+			}
+			await page.goto("/jobs/requests");
+			await page.goto("/");
+			await settle(page);
+			await page.mouse.move(pointer.x, pointer.y);
+			await rec.start();
+			await pause(page, 500);
+			await clickOn(page, page.getByRole("link", { name: /to approve/ }).first(), 700);
+			await settle(page);
+			await clickOn(page, page.getByText("JOB-0003", { exact: true }).filter({ visible: true }).first(), 650);
+			await settle(page);
+			await probe(page, "job-0003");
+			await clickOn(page, page.getByRole("button", { name: "Confirm" }).first(), 750);
+			await settle(page);
+			await clickOn(page, page.getByRole("link", { name: "Review", exact: true }).or(page.getByRole("button", { name: "Review", exact: true })).first(), 750);
+			await settle(page);
+			await probe(page, "review-page");
+			await pause(page, 900);
+			await clickOn(page, page.getByRole("button", { name: "Approve", exact: true }).first(), 900);
+			await settle(page);
+			await probe(page, "approved");
+			await pause(page, 1400);
+			await rec.stop("review");
+		}
+
+		// The approved job and its extra on one GST invoice, drafted when the job was approved, issued, and pushed to Xero with its Pay now link.
+		if (TAKE === "invoice") {
+			// Approving drafted the invoice already (customers billed per job).
+			await begin(page, rec, "/invoices");
+			await probe(page, "invoices");
+			await clickOn(page, page.getByText("NZ$224.25").filter({ visible: true }).first(), 900);
+			await settle(page);
+			await probe(page, "draft");
+			await clickOn(page, page.getByRole("button", { name: "Issue invoice" }).first(), 900);
+			await settle(page);
+			const dialog = page.getByRole("dialog");
+			if (await dialog.isVisible()) {
+				await probe(page, "issue-dialog");
+				await clickOn(page, dialog.getByRole("button").filter({ hasText: /Issue|Send/ }).last(), 900);
+				await settle(page);
+			}
 			await probe(page, "issued");
+			await pause(page, 2400);
+			await rec.stop("invoice");
 		}
-		await pause(page, 2000);
-		await rec.stop("invoice");
-	}
 
-	// Take 4: the rest of the business, one click each.
-	if (!only || only === "tour") {
-		await page.goto("/quotes");
-		await settle(page);
-		await page.mouse.move(pointer.x, pointer.y);
-		await rec.start();
-		await pause(page, 900);
-		for (const name of ["Service issues", "Recurring jobs", "Assets"]) {
-			await clickOn(page, page.getByRole("link", { name, exact: true }).first(), 650);
+		// A minute later: Xero has the invoice, its Pay now link is on it, and the email has gone with the link.
+		if (TAKE === "inxero") {
+			await begin(page, rec, "/invoices");
+			await probe(page, "invoices-after");
+			await clickOn(page, page.getByText(process.env.INVOICE as string, { exact: true }).filter({ visible: true }).first(), 900);
 			await settle(page);
-			await probe(page, `tour-${name}`);
-			await pause(page, 600);
+			await probe(page, "in-xero");
+			await pause(page, 2600);
+			await rec.stop("inxero");
 		}
-		await rec.stop("tour");
-	}
+
+		// Paid in Xero, and CleanOps shows it.
+		if (TAKE === "paid") {
+			await begin(page, rec, "/invoices");
+			await probe(page, "invoices");
+			await clickOn(page, page.getByText(process.env.INVOICE as string, { exact: true }).filter({ visible: true }).first(), 900);
+			await settle(page);
+			await probe(page, "paid");
+			await pause(page, 2200);
+			await rec.stop("paid");
+		}
+
+		// The last week's approved hours, checked and sent to Xero Payroll as timesheets.
+		if (TAKE === "payroll") {
+			await begin(page, rec, "/hours?tab=exports");
+			const selects = page.locator("select:visible");
+			await clickOn(page, selects.nth(0), 700);
+			await selects.nth(0).selectOption({ label: "Weekly (from Xero)" });
+			await pause(page, 300);
+			const periods = await selects.nth(1).locator("option").allTextContents();
+			await clickOn(page, selects.nth(1), 600);
+			await selects.nth(1).selectOption({ label: periods.filter((t) => !/not ended/.test(t)).pop() as string });
+			await pause(page, 300);
+			await clickOn(page, selects.nth(2), 600);
+			await selects.nth(2).selectOption({ label: "Xero timesheets" });
+			await pause(page, 300);
+			await clickOn(page, page.getByRole("button", { name: "Check export" }), 700);
+			await settle(page);
+			await probe(page, "checked");
+			await pause(page, 1200);
+			await clickOn(page, page.getByRole("button", { name: "Export to Xero" }), 800);
+			await settle(page);
+			const dialog = page.getByRole("dialog");
+			if (await dialog.isVisible()) {
+				await probe(page, "export-dialog");
+				await clickOn(page, dialog.getByRole("button").filter({ hasText: /Export|Send/ }).last(), 800);
+			}
+			await page.getByText(/Pushed|Sent to Xero|In Xero/).first().waitFor({ timeout: 60_000 }).catch(() => {});
+			await settle(page);
+			await probe(page, "exported");
+			await pause(page, 1800);
+			await rec.stop("payroll");
+		}
+
+		// The complaint from the customer's portal, taken on and fixed with rework.
+		if (TAKE === "rework") {
+			await page.goto("/issues");
+			await settle(page);
+			await page.getByText("SI-0001", { exact: true }).filter({ visible: true }).first().click();
+			await settle(page);
+			await page.mouse.move(pointer.x, pointer.y);
+			await rec.start();
+			await pause(page, 900);
+			await probe(page, "issue");
+			await clickOn(page, page.getByRole("button", { name: "Take it on" }), 800);
+			await settle(page);
+			await probe(page, "taken");
+			await clickOn(page, page.getByRole("button", { name: /Schedule rework/ }).first(), 800);
+			await settle(page);
+			await probe(page, "rework-dialog");
+			const dialog = page.getByRole("dialog");
+			if (await dialog.isVisible()) {
+				await clickOn(page, dialog.getByRole("button").filter({ hasText: /Schedule|Create|Book/ }).last(), 900);
+				await settle(page);
+			}
+			await probe(page, "rework-booked");
+			await pause(page, 2000);
+			await rec.stop("rework");
+		}
+	});
+});
+
+test.describe("phone", () => {
+	test.skip(!["accept", "online"].includes(TAKE));
+	test.use({ viewport: { width: 402, height: 874 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+
+	test("take", async ({ page }) => {
+		test.setTimeout(180_000);
+		mkdirSync(`${out}/probe`, { recursive: true });
+		const rec = new Recorder(await page.context().newCDPSession(page));
+		pointer = { x: 330, y: 760 };
+
+		// The customer opens the quote from the email on their phone and accepts it: no login.
+		if (TAKE === "accept") {
+			await page.goto(process.env.QUOTE_LINK as string);
+			await settle(page);
+			await rec.start();
+			await pause(page, 1300);
+			await scrollTo(page, 260, 1100);
+			await pause(page, 700);
+			await probe(page, "quote");
+			await clickOn(page, page.getByRole("button", { name: "Accept quote" }).last(), 500);
+			await settle(page);
+			await probe(page, "accepted");
+			await pause(page, 1800);
+			await rec.stop("accept");
+		}
+
+		// The Pay now link: Xero's own page for the invoice, as the customer sees it.
+		if (TAKE === "online") {
+			await page.goto(process.env.ONLINE_INVOICE as string);
+			await settle(page);
+			await page.waitForTimeout(1500);
+			await rec.start();
+			await pause(page, 1500);
+			await probe(page, "online-top");
+			await clickOn(page, page.getByText("View invoice details").first(), 600);
+			await pause(page, 900);
+			// Down to the totals, then on until the card form is in view.
+			const top = async (text: string) => page.getByText(text, { exact: true }).first().evaluate((e) => e.getBoundingClientRect().top + scrollY);
+			await scrollTo(page, Math.max(0, (await top("Amount due")) - 520), 1500);
+			await pause(page, 1300);
+			// The card form is Stripe's own frame, below the invoice.
+			const end = await page.evaluate(() => (document.scrollingElement as HTMLElement).scrollHeight - innerHeight);
+			await scrollTo(page, Math.min(end, (await top("Amount due")) + 40), 1300);
+			await pause(page, 1600);
+			await probe(page, "online-details");
+			await rec.stop("online");
+		}
+	});
 });

@@ -339,8 +339,8 @@ function Home() {
 					<div id="film" className="home-film">
 						<div className="home-film-copy">
 							<h3>
-								<strong>Watch one job go through.</strong> {recording.seconds}{" "}
-								seconds, recorded in CleanOps.
+								<strong>Watch one job go from quote to paid.</strong>{" "}
+								{recording.seconds} seconds, recorded in CleanOps.
 							</h3>
 						</div>
 						<DemoVideo />

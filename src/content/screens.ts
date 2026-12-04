@@ -80,7 +80,7 @@ export const screens = {
 	},
 } as const;
 
-// The product film: screen recordings of one job going through CleanOps, with music ("Upbeat Happy Corporate" by
+// The product film: screen recordings of one job going from quote to paid through CleanOps and Xero, with music ("Upbeat Happy Corporate" by
 // kornevmusic, Pixabay Content License, free for commercial use; pixabay.com/music/corporate-upbeat-happy-corporate-487426).
 // README, "The film".
 // Rendered by scripts/film/render.mjs in four versions; the player lists them in this order and the browser takes the
@@ -89,7 +89,7 @@ const PHONE = "(max-width: 767px)";
 export const recording = {
 	src: "/media/how-it-works.mp4",
 	poster: "/media/how-it-works-poster.webp",
-	seconds: 47,
+	seconds: 71,
 	sources: [
 		{
 			src: "/media/how-it-works-720.webm",

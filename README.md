@@ -83,26 +83,53 @@ npm run smoke -- https://cleanops.nz
 
 ## The film
 
-`public/media/how-it-works.mp4` (47 s, 1080p) follows one job of the demo company through CleanOps as real screen
-recordings, not mock-ups: an unassigned job dragged onto a cleaner on next week's schedule, a finished job's extra
-confirmed and the job approved, its invoice drafted and issued, then a click through quotes, service issues, recurring
-jobs and assets. The field app and the customer portal appear as phone captures in between. The captions say only what
-the picture shows.
+`public/media/how-it-works.mp4` (71 s, 1080p) follows one job of the demo company from quote to paid, as real screen
+recordings of CleanOps and a Xero demo organisation, not mock-ups: the office sends a quote for a weekly clean, the
+customer accepts it on their phone, it becomes a recurring job, the cleaner works through it in the field app, the
+office approves it, issues the GST invoice to Xero, the customer opens Xero's online invoice to pay by card, the payment
+comes back as paid, the hours go to Xero Payroll as timesheets, and a complaint becomes an unbilled rework job. The
+field app appears as phone captures. The captions say only what the picture shows.
 
-- `scripts/film/takes.spec.ts` records the four takes: copy it into `cleanops-web/e2e/` and run it as its header says,
-  against a freshly seeded demo company (see "Screenshots and the recording"; no Celery worker, so no email leaves —
-  the invoice take drafts the invoice from "Jobs to invoice" itself). It draws the drag image, which headless Chrome does
-  not, hides the same development chrome as the screenshots, and logs the pointer's path (`track.js`) rather than
-  drawing it, so the storyboard can draw it exactly on target and smooth at every frame. Put the company on an active
-  plan first so the sidebar does not say "Business trial" (in the demo database only: set its `subscription` row to
-  `ACTIVE` with a placeholder `stripe_subscription_id`, which the table requires, and clear the cached entitlements in
-  Redis). The takes change data, so copy the seeded database first (`createdb -T`) to record again from the same start.
-- Turn each take into a seekable clip in `scripts/film/a/` (not in git, like the other captures):
-  `ffmpeg -f concat -safe 0 -i list.txt -vf "fps=30,format=yuv420p" -c:v libx264 -crf 16 -g 1 -an rec-<take>.mp4`
-  from inside the take's folder, and copy its `track.js` beside it as `rec-<take>-track.js`.
-- `scripts/film/story.html` lays the takes, the phone captures and the opening and end cards on one timeline (Web
-  Animations API, with each video seeked to the same moment) and `scripts/film/render.mjs` screenshots it frame by frame
-  and encodes it with ffmpeg. Open the storyboard in a browser and call `seek(seconds)` in the console to check a moment.
+**Setting up.** Copy the seeded demo database (`createdb -T`) so the takes can be recorded again from the same start,
+and run the API, a Celery worker and beat (all queues) and `cleanops-web` against it, as "Screenshots and the
+recording" describes, plus:
+
+- `CLEANOPS_POSTMARK__SANDBOX=true`, so the quote and invoice emails are accepted and never delivered.
+- `CLEANOPS_XERO__REDIRECT_URI=http://localhost:8000/api/v1/xero/callback`, with that address added to the Xero app's
+  redirect URIs.
+- The company on an active plan, so the sidebar does not say "Business trial" (in the demo database only: set its
+  `subscription` row to `ACTIVE` with a placeholder `stripe_subscription_id`, which the table requires, and clear the
+  cached entitlements in Redis).
+- Connected to Xero's Demo Company from Settings, Xero, and the payroll pay items and employees matched there. In the
+  Demo Company: rename it Sparkle Cleaning, remove the "Demo Co." logo from the Standard branding theme, set a GST
+  number, and connect a card payment service (Stripe) to the Standard theme under Online payments, so the online
+  invoice offers card payment.
+
+**Recording.** `scripts/film/takes.spec.ts` records the takes: copy it into `cleanops-web/e2e/` and run each take on
+its own (`TAKE=…`) as its header says, in this order, because each one changes what the next finds. Between takes:
+
+1. `quote` sends Q-0001. Then sign the customer's link for it exactly as the quote email does
+   (`sign_link(LinkPurpose.QUOTE_ACCEPT, …)` in `app/services/quotes.py`, with the quote's organisation, id, contact
+   and `sent_at` in microseconds) and pass the quote page's address as `QUOTE_LINK` to `accept`.
+2. After `accept`, book the recurring jobs (`celery -A app.workers.celery call cleanops.recurring.generate_jobs`), then
+   record `booked` and `review` (approving the job drafts its invoice through the worker).
+3. `invoice` issues the draft. Once the worker has sent it to Xero, pass its number as `INVOICE` to `inxero`, and its
+   `xero_online_invoice_url` (on the `invoice` row) as `ONLINE_INVOICE` to `online`.
+4. Record the payment against the invoice in Xero, run `cleanops.xero.poll_paid_status` the same way, then record
+   `paid` with the same `INVOICE`.
+5. `payroll` exports the last ended weekly period to Xero Payroll, and `rework` turns the seeded complaint into a
+   rework job.
+
+The takes hide the same development chrome as the screenshots and log the pointer's path (`track.js`) rather than
+drawing it, so the storyboard can draw it exactly on target and smooth at every frame.
+
+**Editing.** Turn each take into a seekable clip in `scripts/film/a/` (not in git, like the other captures):
+`ffmpeg -f concat -safe 0 -i list.txt -vf "fps=30,format=yuv420p" -c:v libx264 -crf 16 -g 1 -an rec-<take>.mp4` from
+inside the take's folder, and copy its `track.js` beside it as `rec-<take>-track.js`. `scripts/film/story.html` lays
+the takes, the phone captures and the opening and end cards on one timeline (Web Animations API, with each video
+seeked to the same moment) and `scripts/film/render.mjs` screenshots it frame by frame and encodes it with ffmpeg.
+Open the storyboard in a browser and call `seek(seconds)` in the console to check a moment. The poster is the opening
+card at 1.8 s.
 
 The music is "Upbeat Happy Corporate" by kornevmusic, from Pixabay under the Pixabay Content License (commercial use,
 no attribution required): pixabay.com/music/corporate-upbeat-happy-corporate-487426. The film starts when the visitor
