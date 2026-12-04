@@ -195,7 +195,6 @@ const flow: FlowStep[] = [
 			"Accept or decline from a link, no login",
 			"Becomes a one-off or a recurring job",
 		],
-		tint: "info",
 		art: <Scene shot={feat.quotes} zoom="132%" y="-10%" />,
 	},
 	{
@@ -208,7 +207,6 @@ const flow: FlowStep[] = [
 			"Pause a customer or skip a visit",
 			"Cleaners confirm or decline each job in the app",
 		],
-		tint: "brand",
 		art: <Scene shot={screens.cropSchedule} zoom="135%" y="-3%" />,
 	},
 	{
@@ -221,7 +219,6 @@ const flow: FlowStep[] = [
 			"Works in basements and car parks with no signal",
 			"Cleaners see only their own jobs, no prices",
 		],
-		tint: "brand",
 		art: <Phone shot={screens.fieldJob} />,
 	},
 	{
@@ -234,7 +231,6 @@ const flow: FlowStep[] = [
 			"Hide photos from the customer",
 			"Completion report emailed in your name",
 		],
-		tint: "ok",
 		art: <Scene shot={screens.cropReview} zoom="104%" x="-2%" />,
 	},
 	{
@@ -247,7 +243,6 @@ const flow: FlowStep[] = [
 			"Sent to Xero with a Pay now link",
 			"Void and reissue to correct an invoice",
 		],
-		tint: "ok",
 		art: <Scene shot={screens.cropInvoice} zoom="135%" x="-2%" y="-2%" />,
 	},
 	{
@@ -261,7 +256,6 @@ const flow: FlowStep[] = [
 			"Rework rate and most-reported places",
 		],
 		plan: "service_issues",
-		tint: "warn",
 		art: <Scene shot={feat.issues} zoom="115%" />,
 	},
 	{
@@ -275,7 +269,6 @@ const flow: FlowStep[] = [
 			"Report a problem with a visit",
 		],
 		plan: "customer_portal",
-		tint: "info",
 		art: <Phone shot={screens.portalVisits} />,
 	},
 ];
@@ -436,6 +429,7 @@ function Home() {
 			</section>
 
 			<section className="home-dark" data-theme="dark">
+				<GradientCanvas className="home-dark-canvas" />
 				<div className="home-frame">
 					<h2 className="home-title">
 						<strong>How it fits together.</strong> Office on the web, cleaners

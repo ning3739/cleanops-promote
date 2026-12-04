@@ -16,7 +16,6 @@ export type FlowStep = {
 	text: string;
 	facts: string[];
 	plan?: FeatureKey;
-	tint: "brand" | "ok" | "info" | "warn";
 	art: ReactNode;
 };
 
@@ -153,7 +152,7 @@ export function HomeFlow({ steps }: { steps: FlowStep[] }) {
 						role="tabpanel"
 						id={`flow-${step.id}`}
 						aria-labelledby={`flow-${step.id}-tab`}
-						className={`home-flow-panel home-tint-${step.tint}`}
+						className="home-flow-panel"
 						data-active={index === active || undefined}
 					>
 						<div className="home-flow-copy">

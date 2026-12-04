@@ -1,6 +1,6 @@
 import { type FeatureKey, plans } from "#/content/plans";
 
-// The plan a feature starts on, as a small tag: Pro in the brand colour, Business in blue. Taken from the catalogue
+// The plan a feature starts on, as a small tag in the brand colour: Pro soft, Business solid. Taken from the catalogue
 // (plans.json), so a feature that moves plan moves its tag. Nothing for a feature every plan has.
 export function PlanTag({
 	feature,

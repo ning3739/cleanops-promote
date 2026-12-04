@@ -4,12 +4,13 @@ import { useEffect, useRef } from "react";
 // theme's own colours (read from the tokens, so it follows light and dark) drift on looping paths. It is drawn small
 // and scaled up by the browser, which is what makes it soft, and it costs little: about 30 frames a second, only while
 // on screen and the tab is visible, and a single still frame for visitors who asked for reduced motion.
+// Two hues only, the brand teal and its neighbouring blue, so the field reads as the brand and nothing else.
 // Each blob takes its hue and chroma from a token and its own lightness, light or dark with the theme, so the field
 // stays bright on light pages and deep on dark ones.
 const blobs = [
 	{
 		token: "--brand",
-		light: 0.8,
+		light: 0.86,
 		dark: 0.42,
 		alpha: 0.9,
 		r: 0.8,
@@ -22,8 +23,8 @@ const blobs = [
 	},
 	{
 		token: "--info",
-		light: 0.78,
-		dark: 0.4,
+		light: 0.87,
+		dark: 0.36,
 		alpha: 0.75,
 		r: 0.75,
 		x: 0.8,
@@ -34,9 +35,9 @@ const blobs = [
 		sy: 0.12,
 	},
 	{
-		token: "--ok",
-		light: 0.88,
-		dark: 0.45,
+		token: "--info",
+		light: 0.93,
+		dark: 0.3,
 		alpha: 0.7,
 		r: 0.7,
 		x: 0.55,
@@ -66,7 +67,7 @@ const blobs = [
 function shade(value: string, lightness: number): [string, string] {
 	const match = value.match(/oklch\(\s*[\d.]+%?\s+([\d.]+)\s+([\d.]+)/);
 	if (!match) return [value, value];
-	const color = `${lightness} ${Math.max(Number(match[1]), 0.1)} ${match[2]}`;
+	const color = `${lightness} ${Math.min(Number(match[1]), 0.09)} ${match[2]}`;
 	return [`oklch(${color})`, `oklch(${color} / 0)`];
 }
 
