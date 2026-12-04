@@ -189,7 +189,6 @@ function FieldAppPage() {
 			</section>
 
 			<section className="home-section home-closing">
-				<GradientCanvas className="home-closing-canvas" />
 				<div className="home-frame home-closing-grid">
 					<div>
 						<h2>Got an invitation? Install the app.</h2>
@@ -210,6 +209,7 @@ function FieldAppPage() {
 						</p>
 						<MoreLink href="/help">Help and contact</MoreLink>
 					</div>
+					<GradientCanvas className="home-closing-canvas" />
 				</div>
 			</section>
 		</div>

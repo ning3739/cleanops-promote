@@ -486,10 +486,12 @@ img.xero-logo { display: block; width: 32px; height: 32px; flex-shrink: 0; objec
 .gradient-canvas canvas { display: block; width: 100%; height: 100%; }
 .home-stage .gradient-canvas { clip-path: polygon(0 22%, 100% 0, 100% 100%, 0 100%); }
 .home-closing { position: relative; overflow: hidden; }
-.home-closing > .home-frame { position: relative; z-index: 1; }
+/* A band's gradient sits inside its frame, between the guide lines, under the frame's content. */
+.home-closing > .home-frame, .page-plans > .home-frame, .page-hero-glow > .home-frame { isolation: isolate; }
+.home-frame > .gradient-canvas { z-index: -1; }
 /* A soft glow inside the band that fades before every edge, so it meets the sections above and the footer below
    without a seam. */
-.home-closing-canvas { opacity: .55; mask-image: radial-gradient(60% 70% at 60% 50%, var(--ink), transparent); }
+.home-closing-canvas { opacity: .55; mask-image: radial-gradient(55% 75% at 55% 50%, var(--ink), transparent); }
 .home-dark-canvas { opacity: .55; mask-image: radial-gradient(80% 60% at 50% 0%, var(--ink), transparent); }
 
 .home-columns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px 48px; margin-top: 64px; }
@@ -745,7 +747,7 @@ img.xero-logo { display: block; width: 32px; height: 32px; flex-shrink: 0; objec
 
 .page-hero-tight > .home-frame { padding-bottom: 56px; }
 .page-plans { position: relative; overflow: hidden; }
-.page-plans > .home-frame { position: relative; z-index: 1; padding-top: 64px; }
+.page-plans > .home-frame { padding-top: 64px; }
 .page-plans-canvas { opacity: .85; mask-image: linear-gradient(180deg, var(--ink), transparent 55%); }
 .page-lead { max-width: 720px; margin: -32px 0 40px; color: var(--ink-muted); font-size: 16px; line-height: 1.7; }
 .home .plan-column h2, .home .plan-column h3, .home .price-card h3 { color: var(--ink); }
@@ -769,8 +771,7 @@ img.xero-logo { display: block; width: 32px; height: 32px; flex-shrink: 0; objec
 .page-photo img { display: block; width: 100%; height: auto; }
 
 .page-hero-glow { position: relative; overflow: hidden; }
-.page-hero-glow > .home-frame { position: relative; z-index: 1; }
-.page-hero-canvas { opacity: .7; mask-image: radial-gradient(70% 90% at 100% 100%, var(--ink), transparent); }
+.page-hero-canvas { opacity: .7; mask-image: radial-gradient(50% 60% at 82% 40%, var(--ink), transparent); }
 .page-help-head { align-items: end; }
 .home .page-help-head h1 { max-width: none; }
 .page-legal { border-bottom: 1px solid var(--line); }

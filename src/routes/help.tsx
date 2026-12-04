@@ -45,7 +45,6 @@ function Help() {
 	return (
 		<div className="home">
 			<section className="home-hero page-hero page-hero-glow">
-				<GradientCanvas className="page-hero-canvas" />
 				<div className="home-frame home-trust-head page-help-head">
 					<h1>
 						<strong>Help and contact.</strong> Email the team who build
@@ -59,6 +58,7 @@ function Help() {
 							{site.company.name} · {site.company.city}
 						</span>
 					</div>
+					<GradientCanvas className="page-hero-canvas" />
 				</div>
 			</section>
 

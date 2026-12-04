@@ -91,7 +91,6 @@ function Pricing() {
 					</div>
 				</section>
 				<section className="home-section page-plans">
-					<GradientCanvas className="page-plans-canvas" />
 					<div className="home-frame">
 						<div className="billing-row">
 							<fieldset aria-label="Billing period" className="billing-switch">
@@ -247,6 +246,7 @@ function Pricing() {
 								/>
 							</a>
 						</div>
+						<GradientCanvas className="page-plans-canvas" />
 					</div>
 				</section>
 				<section id="compare" className="home-section comparison-section">

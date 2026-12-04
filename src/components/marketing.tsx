@@ -72,7 +72,6 @@ export function Closing({
 }) {
 	return (
 		<section className="home-section home-closing">
-			<GradientCanvas className="home-closing-canvas" />
 			<div className="home-frame home-closing-grid">
 				<div>
 					<h2>{title}</h2>
@@ -104,6 +103,7 @@ export function Closing({
 					</p>
 					<MoreLink href="/help">Getting started</MoreLink>
 				</div>
+				<GradientCanvas className="home-closing-canvas" />
 			</div>
 		</section>
 	);
