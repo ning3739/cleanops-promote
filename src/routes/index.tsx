@@ -300,11 +300,7 @@ function Home() {
 						on the app, customers on a link.
 					</h2>
 
-					<div
-						className="home-map"
-						role="img"
-						aria-label="The office web app, the cleaners’ app and the customer portal all work from CleanOps. CleanOps sends invoices and timesheets to Xero, and payments come back."
-					>
+					<div className="home-map">
 						<div className="home-map-side">
 							<div className="home-node">
 								<strong>Office</strong>
@@ -312,7 +308,10 @@ function Home() {
 							</div>
 							<div className="home-node">
 								<strong>Cleaners</strong>
-								<span>iPhone and Android app</span>
+								<span>
+									iPhone and Android app, free for cleaners you invite
+								</span>
+								<StoreBadges size="sm" className="home-node-badges" />
 							</div>
 							<div className="home-node">
 								<strong>Customers</strong>
@@ -352,8 +351,6 @@ function Home() {
 								<strong>Watch one job go through.</strong> {recording.seconds}{" "}
 								seconds, recorded in CleanOps.
 							</h3>
-							<StoreBadges size="sm" className="home-badges" />
-							<p className="home-dark-note">Free for cleaners you invite.</p>
 						</div>
 						<DemoVideo />
 					</div>

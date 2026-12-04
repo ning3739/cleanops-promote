@@ -676,6 +676,7 @@ img.xero-logo { display: block; width: 32px; height: 32px; flex-shrink: 0; objec
 .home-node { display: flex; flex-direction: column; gap: 2px; padding: 16px 18px; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: var(--surface); font-size: 13px; }
 .home-node strong { color: var(--ink); font-size: 15px; font-weight: 600; }
 .home-node span { color: var(--ink-muted); }
+.home-node-badges { margin-top: 12px; }
 .home-node-core { align-items: center; padding: 28px 32px; border-color: var(--brand); box-shadow: 0 0 0 4px color-mix(in oklab, var(--brand) 18%, transparent); text-align: center; }
 .home-node-core strong { font-size: 20px; }
 .home-node-xero { flex-direction: row; align-items: center; gap: 12px; }
@@ -687,8 +688,6 @@ img.xero-logo { display: block; width: 32px; height: 32px; flex-shrink: 0; objec
 .home-map-wire::after { right: -3px; }
 .home-film { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: center; gap: 48px; margin-top: 96px; padding-top: 64px; border-top: 1px solid var(--line); }
 .home-film h3 { font-size: 22px; line-height: 1.4; letter-spacing: -.015em; }
-.home-badges { margin-top: 28px; }
-.home-dark-note { margin-top: 14px; color: var(--ink-subtle); font-size: 13px; }
 
 .home-tint { background: var(--surface-sunken); }
 .home-tint .price-card { box-shadow: none; }
