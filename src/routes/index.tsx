@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import {
+	ArrowLeft,
 	ArrowRight,
 	ChevronRight,
 	DatabaseBackup,
@@ -134,21 +135,26 @@ const trust = [
 
 type Shot = { src: string; alt: string; width: number; height: number };
 
+type Tint = "brand" | "ok" | "info" | "warn";
+type Tone = "brand" | "ok" | "info" | "warn";
+
 function Card({
 	lead,
 	text,
 	plan,
+	tint = "brand",
 	className = "",
 	children,
 }: {
 	lead: string;
 	text: string;
 	plan?: string;
+	tint?: Tint;
 	className?: string;
 	children: React.ReactNode;
 }) {
 	return (
-		<article className={`home-card ${className}`}>
+		<article className={`home-card home-tint-${tint} ${className}`}>
 			<h3>
 				<strong>{lead}</strong> {text}
 				{plan && <span className="home-plan">{plan} plan</span>}
@@ -158,18 +164,91 @@ function Card({
 	);
 }
 
-// A screen laid into a card from the top left and cut off by its right and bottom edges.
-function Screen({ shot, className = "" }: { shot: Shot; className?: string }) {
+// The one detail a card is about, as the screen itself says it, floating over the screen.
+function Chip({ tone, children }: { tone: Tone; children: React.ReactNode }) {
 	return (
-		<img
-			className={`home-screen ${className}`}
-			src={shot.src}
-			alt={shot.alt}
-			width={shot.width}
-			height={shot.height}
-			loading="lazy"
-			decoding="async"
-		/>
+		<p className={`home-chip home-chip-${tone}`}>
+			<span className="home-chip-dot" aria-hidden="true" />
+			{children}
+		</p>
+	);
+}
+
+// A window onto the part of a screen that matters: the screen is drawn at `zoom` of the window's width and moved by
+// `x` and `y` (percentages of the window's width), and the window is cut off by the bottom of the card.
+function Scene({
+	shot,
+	zoom,
+	x = "0%",
+	y = "0%",
+}: {
+	shot: Shot;
+	zoom: string;
+	x?: string;
+	y?: string;
+}) {
+	return (
+		<div className="home-screen">
+			<img
+				className="home-screen-img"
+				src={shot.src}
+				alt={shot.alt}
+				width={shot.width}
+				height={shot.height}
+				loading="lazy"
+				decoding="async"
+				style={{ width: zoom, marginLeft: x, marginTop: y }}
+			/>
+		</div>
+	);
+}
+
+// One party in the map, with what it sends to the right and what comes back to it from the right.
+function MapNode({
+	name,
+	note,
+	right,
+	left,
+	xero = false,
+	children,
+}: {
+	name: string;
+	note: string;
+	right: string;
+	left?: string;
+	xero?: boolean;
+	children?: React.ReactNode;
+}) {
+	return (
+		<div className="home-node">
+			<span className="home-port" aria-hidden="true" />
+			<div className="home-node-name">
+				{xero && <XeroLogo />}
+				<span>
+					<strong>{name}</strong>
+					<span>{note}</span>
+				</span>
+			</div>
+			<ul className="home-node-flows">
+				<li>
+					<ArrowRight className="home-flow-icon" aria-hidden="true" />
+					<span className="sr-only">
+						{xero ? "From CleanOps:" : "To CleanOps:"}
+					</span>
+					{right}
+				</li>
+				{left && (
+					<li className="home-flow-back">
+						<ArrowLeft className="home-flow-icon" aria-hidden="true" />
+						<span className="sr-only">
+							{xero ? "To CleanOps:" : "From CleanOps:"}
+						</span>
+						{left}
+					</li>
+				)}
+			</ul>
+			{children}
+		</div>
 	);
 }
 
@@ -265,15 +344,18 @@ function Home() {
 							className="home-span-5"
 							lead="Quotes customers accept online."
 							text="Accepted quotes become jobs."
+							tint="info"
 						>
-							<Screen shot={feat.quotes} />
+							<Scene shot={feat.quotes} zoom="140%" y="-13%" />
+							<Chip tone="ok">Q-0003 accepted · NZ$345.00</Chip>
 						</Card>
 						<Card
 							className="home-span-7"
 							lead="Plan the week on one screen."
 							text="One row per cleaner."
 						>
-							<Screen shot={screens.cropSchedule} />
+							<Scene shot={screens.cropSchedule} zoom="150%" y="-3%" />
+							<Chip tone="warn">2 jobs nobody is going to yet</Chip>
 						</Card>
 
 						<Card
@@ -284,39 +366,48 @@ function Home() {
 							<div className="home-card-phone">
 								<PhoneShot {...screens.fieldJob} />
 							</div>
+							<Chip tone="info">Works without signal</Chip>
 						</Card>
 						<Card
 							className="home-span-4"
 							lead="Check every clean."
 							text="Photos and checklist, then approve."
+							tint="ok"
 						>
-							<Screen shot={screens.cropReview} className="home-screen-tall" />
+							<Scene shot={screens.cropReview} zoom="112%" x="-3%" />
+							<Chip tone="ok">Checklist 15 of 15</Chip>
 						</Card>
 						<Card
 							className="home-span-4 home-card-portal"
 							lead="A page for your customers."
 							text="No account needed."
 							plan="Business"
+							tint="info"
 						>
 							<div className="home-card-phone">
 								<PhoneShot {...screens.portalVisits} />
 							</div>
+							<Chip tone="brand">Opens from a link, no login</Chip>
 						</Card>
 
 						<Card
 							className="home-span-7"
 							lead="GST invoices through Xero."
 							text="Payments sync back."
+							tint="ok"
 						>
-							<Screen shot={screens.cropInvoice} />
+							<Scene shot={screens.cropInvoice} zoom="150%" x="-2%" y="-2%" />
+							<Chip tone="ok">INV-0033 paid · NZ$310.50</Chip>
 						</Card>
 						<Card
 							className="home-span-5"
 							lead="Complaints and rework."
 							text="Send someone back, track the rate."
 							plan="Pro"
+							tint="warn"
 						>
-							<Screen shot={feat.issues} />
+							<Scene shot={feat.issues} zoom="125%" />
+							<Chip tone="warn">SI-0003 · Rework needed</Chip>
 						</Card>
 					</div>
 
@@ -347,21 +438,26 @@ function Home() {
 
 					<div className="home-map">
 						<div className="home-map-side home-map-in">
-							<div className="home-node">
-								<strong>Office</strong>
-								<span>Quotes, schedule, review, invoices</span>
-							</div>
-							<div className="home-node">
-								<strong>Cleaners</strong>
-								<span>
-									iPhone and Android app, free for cleaners you invite
-								</span>
+							<MapNode
+								name="Office"
+								note="The web app"
+								right="Quotes, schedule, approvals"
+								left="Photos, hours, issues"
+							/>
+							<MapNode
+								name="Cleaners"
+								note="iPhone and Android app, free for cleaners you invite"
+								right="Checklists, photos, hours"
+								left="Two weeks of jobs"
+							>
 								<StoreBadges size="sm" className="home-node-badges" />
-							</div>
-							<div className="home-node">
-								<strong>Customers</strong>
-								<span>Portal from a link</span>
-							</div>
+							</MapNode>
+							<MapNode
+								name="Customers"
+								note="From a link, no login"
+								right="Quote replies, complaints"
+								left="Visits, photos, invoices"
+							/>
 						</div>
 						<div
 							className="home-map-wire home-map-wire-in"
@@ -370,28 +466,50 @@ function Home() {
 						<div className="home-node home-node-core">
 							<strong>CleanOps</strong>
 							<span>One record per job</span>
+							<ul className="home-core-records">
+								{[
+									"Quotes",
+									"Jobs",
+									"Checklists",
+									"Photos",
+									"Hours",
+									"Invoices",
+								].map((record) => (
+									<li key={record}>{record}</li>
+								))}
+							</ul>
 						</div>
 						<div
 							className="home-map-wire home-map-wire-out"
 							aria-hidden="true"
 						/>
 						<div className="home-map-side home-map-out">
-							<div className="home-node home-node-xero">
-								<XeroLogo />
-								<span>
-									<strong>Xero</strong>
-									<span>Invoices out, payments back</span>
-								</span>
-							</div>
-							<div className="home-node home-node-xero">
-								<XeroLogo />
-								<span>
-									<strong>Xero Payroll</strong>
-									<span>Timesheets, on Pro and Business</span>
-								</span>
-							</div>
+							<MapNode
+								name="Xero"
+								note="Accounting"
+								right="Invoices"
+								left="Payments"
+								xero
+							/>
+							<MapNode
+								name="Xero Payroll"
+								note="On Pro and Business"
+								right="Timesheets"
+								xero
+							/>
 						</div>
 					</div>
+
+					<ul className="home-map-legend">
+						<li>
+							<span className="home-legend-work" aria-hidden="true" />
+							Work, invoices and timesheets
+						</li>
+						<li>
+							<span className="home-legend-pay" aria-hidden="true" />
+							Payments coming back from Xero
+						</li>
+					</ul>
 
 					<div id="film" className="home-film">
 						<div className="home-film-copy">

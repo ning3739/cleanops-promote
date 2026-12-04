@@ -656,10 +656,19 @@ img.xero-logo { display: block; width: 32px; height: 32px; flex-shrink: 0; objec
 .home-span-7 { grid-column: span 7; }
 .home-card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
 .home-card h3 { padding: 28px 28px 24px; font-size: 19px; line-height: 1.4; letter-spacing: -.012em; }
-.home-card-art { position: relative; flex: 1; min-height: 300px; overflow: hidden; background: linear-gradient(180deg, var(--surface-sunken), var(--brand-surface)); }
-.home-screen { position: absolute; top: 28px; left: 28px; width: 150%; max-width: none; height: auto; border: 1px solid var(--line-strong); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-overlay); }
-.home-span-7 .home-screen { width: 118%; }
-.home-screen-tall { width: calc(100% - 56px); left: 28px; }
+.home-card-art { position: relative; flex: 1; min-height: 300px; overflow: hidden; background: radial-gradient(120% 100% at 0% 0%, var(--tint), transparent 70%), var(--surface-sunken); }
+.home-tint-brand { --tint: var(--brand-surface); }
+.home-tint-ok { --tint: var(--ok-surface); }
+.home-tint-info { --tint: var(--info-surface); }
+.home-tint-warn { --tint: var(--warn-surface); }
+/* A window onto the part of the screen that matters, cut off by the bottom of the card. */
+.home-screen { position: absolute; top: 28px; left: 28px; right: 28px; bottom: -16px; overflow: hidden; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-overlay); }
+.home-screen-img { display: block; max-width: none; height: auto; }
+.home-chip { position: absolute; z-index: 1; left: 20px; bottom: 20px; display: inline-flex; align-items: center; gap: 8px; max-width: calc(100% - 40px); padding: 8px 14px 8px 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-pill); background: var(--surface); box-shadow: var(--shadow-overlay); color: var(--ink); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.home-chip-dot { width: 8px; height: 8px; flex-shrink: 0; border-radius: 50%; background: var(--brand); box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand) 22%, transparent); }
+.home-chip-ok .home-chip-dot { background: var(--ok); box-shadow: 0 0 0 3px color-mix(in oklab, var(--ok) 22%, transparent); }
+.home-chip-warn .home-chip-dot { background: var(--warn); box-shadow: 0 0 0 3px color-mix(in oklab, var(--warn) 22%, transparent); }
+.home-chip-info .home-chip-dot { background: var(--info); box-shadow: 0 0 0 3px color-mix(in oklab, var(--info) 22%, transparent); }
 .home-card-phone { position: absolute; top: 28px; left: 50%; width: min(220px, 64%); transform: translateX(-50%); }
 
 .home-columns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px 48px; margin-top: 64px; }
@@ -671,7 +680,7 @@ img.xero-logo { display: block; width: 32px; height: 32px; flex-shrink: 0; objec
 /* The dark band: how the parts connect, and the film. Tokens flip with data-theme. */
 .home-dark { background: var(--bg); color: var(--ink); }
 .home-dark > .home-frame { padding-block: 112px; }
-.home-map { display: grid; grid-template-columns: minmax(0, 1fr) 112px auto 112px minmax(0, 1fr); align-items: center; }
+.home-map { --arm: 56px; display: grid; grid-template-columns: minmax(0, 1fr) calc(2 * var(--arm)) auto calc(2 * var(--arm)) minmax(0, 1fr); align-items: center; }
 .home-map-side { display: flex; flex-direction: column; gap: 12px; }
 .home-node { display: flex; flex-direction: column; gap: 2px; padding: 16px 18px; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: var(--surface); font-size: 13px; }
 .home-node strong { color: var(--ink); font-size: 15px; font-weight: 600; }
@@ -679,22 +688,30 @@ img.xero-logo { display: block; width: 32px; height: 32px; flex-shrink: 0; objec
 .home-node-badges { margin-top: 12px; }
 .home-node-core { align-items: center; padding: 28px 32px; border-color: var(--brand); box-shadow: 0 0 0 4px color-mix(in oklab, var(--brand) 18%, transparent); text-align: center; }
 .home-node-core strong { font-size: 20px; }
-.home-node-xero { flex-direction: row; align-items: center; gap: 12px; }
-.home-node-xero > span { display: flex; flex-direction: column; gap: 2px; }
-.home-node-xero img.xero-logo { width: 32px; height: 32px; flex-shrink: 0; }
+.home-node-name { display: flex; align-items: center; gap: 12px; }
+.home-node-name > span { display: flex; flex-direction: column; gap: 2px; }
+.home-node-name img.xero-logo { width: 30px; height: 30px; flex-shrink: 0; }
+/* What a party sends (→) and gets back (←), under a dashed rule. */
+.home-node-flows { display: grid; gap: 6px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line-strong); font-size: 12.5px; }
+.home-node-flows li { display: flex; align-items: center; gap: 8px; color: var(--ink-muted); }
+.home-flow-icon { width: 14px; height: 14px; flex-shrink: 0; color: var(--brand); }
+.home-flow-back .home-flow-icon { color: var(--ink-subtle); }
+.home-map-out .home-flow-back .home-flow-icon { color: var(--ok); }
+.home-core-records { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 200px; margin-top: 14px; }
+.home-core-records li { padding: 3px 9px; border: 1px solid var(--line-strong); border-radius: var(--radius-pill); color: var(--ink-muted); font-size: 11.5px; }
 .home-map-wire { position: relative; height: 2px; }
-.home-map-wire-in { margin-left: 56px; }
-.home-map-wire-out { margin-right: 56px; }
+.home-map-wire-in { margin-left: var(--arm); }
+.home-map-wire-out { margin-right: var(--arm); }
 /* Every node has its own stub to a bus line in the gap, and the bus meets the wire to CleanOps. A light runs along
    the stubs and wires, left to right: from the office, cleaners and customers into CleanOps, and on out to Xero. */
 .home-map-side .home-node { position: relative; }
 .home-map-side .home-node::before, .home-map-side .home-node::after { content: ""; position: absolute; pointer-events: none; }
-.home-map-side .home-node::after { top: calc(50% - 1px); width: 56px; height: 2px; }
+.home-map-side .home-node::after { top: calc(50% - 1px); width: var(--arm); height: 2px; }
 .home-map-side .home-node::before { top: -7px; bottom: -7px; width: 2px; background: color-mix(in oklab, var(--brand) 30%, transparent); }
 .home-map-side .home-node:first-child::before { top: 50%; }
 .home-map-side .home-node:last-child::before { bottom: 50%; }
-.home-map-in .home-node::after, .home-map-in .home-node::before { right: -57px; }
-.home-map-out .home-node::after, .home-map-out .home-node::before { left: -57px; }
+.home-map-in .home-node::after, .home-map-in .home-node::before { right: calc(-1 * var(--arm) - 1px); }
+.home-map-out .home-node::after, .home-map-out .home-node::before { left: calc(-1 * var(--arm) - 1px); }
 .home-map-wire, .home-map-side .home-node::after { background: linear-gradient(90deg, transparent, var(--brand) 40%, color-mix(in oklab, var(--brand) 40%, var(--ink)) 50%, var(--brand) 60%, transparent) no-repeat, color-mix(in oklab, var(--brand) 30%, transparent); background-size: 50% 100%, 100% 100%; background-position: -80% 0, 0 0; animation: home-flow-x 2.8s linear infinite; }
 .home-map-in .home-node:nth-child(2)::after { animation-delay: .25s; }
 .home-map-in .home-node:nth-child(3)::after { animation-delay: .5s; }
@@ -704,9 +721,22 @@ img.xero-logo { display: block; width: 32px; height: 32px; flex-shrink: 0; objec
 .home-map-out .home-node:nth-child(2)::after { animation-delay: 2.35s; }
 @keyframes home-flow-x { from { background-position: -80% 0, 0 0; } to { background-position: 180% 0, 0 0; } }
 @keyframes home-flow-y { from { background-position: 0 -80%, 0 0; } to { background-position: 0 180%, 0 0; } }
-.home-map-wire::before, .home-map-wire::after { content: ""; position: absolute; top: -2.5px; width: 7px; height: 7px; border-radius: 50%; background: var(--brand); }
-.home-map-wire::before { left: -3px; }
-.home-map-wire::after { right: -3px; }
+@keyframes home-flow-both-y { from { background-position: 0 -80%, 0 160%, 0 0; } to { background-position: 0 180%, 0 -60%, 0 0; } }
+/* Direction: a dot where a line leaves, an arrowhead where it arrives. */
+.home-map-wire::before, .home-map-wire::after, .home-port { content: ""; position: absolute; }
+.home-map-wire::before { top: -2.5px; left: -3px; width: 7px; height: 7px; border-radius: 50%; background: var(--brand); }
+.home-map-wire::after, .home-map-out .home-port { width: 8px; height: 10px; background: var(--brand); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.home-map-wire::after { top: -4px; right: -1px; }
+.home-map-in .home-port { top: calc(50% - 3.5px); right: -4px; width: 7px; height: 7px; border-radius: 50%; background: var(--brand); }
+.home-map-out .home-port { top: calc(50% - 5px); left: -8px; }
+/* Payments come back from Xero: a green light runs the other way on the Xero line. */
+.home-map-wire-out, .home-map-out .home-node:first-child::after { background: linear-gradient(90deg, transparent, var(--brand) 40%, color-mix(in oklab, var(--brand) 40%, var(--ink)) 50%, var(--brand) 60%, transparent) no-repeat, linear-gradient(90deg, transparent, var(--ok) 50%, transparent) no-repeat, color-mix(in oklab, var(--brand) 30%, transparent); background-size: 50% 100%, 35% 100%, 100% 100%; animation-name: home-flow-both; }
+@keyframes home-flow-both { from { background-position: -80% 0, 160% 0, 0 0; } to { background-position: 180% 0, -60% 0, 0 0; } }
+.home-map-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 28px; margin-top: 28px; color: var(--ink-muted); font-size: 13px; }
+.home-map-legend li { display: inline-flex; align-items: center; gap: 8px; }
+.home-map-legend span { width: 18px; height: 2px; border-radius: 1px; }
+.home-legend-work { background: var(--brand); }
+.home-legend-pay { background: var(--ok); }
 .home-film { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: center; gap: 48px; margin-top: 96px; padding-top: 64px; border-top: 1px solid var(--line); }
 .home-film h3 { font-size: 22px; line-height: 1.4; letter-spacing: -.015em; }
 
@@ -722,12 +752,14 @@ img.xero-logo { display: block; width: 32px; height: 32px; flex-shrink: 0; objec
 .home-closing-side .home-link { margin-top: 4px; }
 
 @media (max-width: 1100px) {
+ .home-map { --arm: 24px; }
+ .home-core-records { max-width: 150px; }
+ .home-node-core { padding: 22px 18px; }
  .home-hero h1 { font-size: 46px; }
  .home-stage { height: 460px; }
  .home-span-4 { grid-column: span 6; }
  .home-card-portal { grid-column: span 12; }
  .home-span-5, .home-span-7 { grid-column: span 6; }
- .home-span-7 .home-screen { width: 150%; }
  .home-closing-grid { grid-template-columns: 1fr 1fr; }
  .home-closing-grid > div:first-child { grid-column: 1 / -1; }
 }
@@ -742,8 +774,10 @@ img.xero-logo { display: block; width: 32px; height: 32px; flex-shrink: 0; objec
  .home-map-side .home-node::before, .home-map-in .home-node::before, .home-map-out .home-node::before { top: -13px; bottom: auto; left: calc(50% - 1px); right: auto; height: 12px; }
  .home-map-side .home-node:first-child::before { display: none; }
  .home-map-side .home-node:last-child::before { bottom: auto; }
- .home-map-wire::before { left: -3px; top: -3px; }
- .home-map-wire::after { left: -3px; right: auto; top: auto; bottom: -3px; }
+ .home-map-wire::before { left: -2.5px; top: -3px; }
+ .home-map-wire::after { left: -4px; right: auto; top: auto; bottom: -1px; width: 10px; height: 8px; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+ .home-port { display: none; }
+ .home-map-wire-out { background-image: linear-gradient(180deg, transparent, var(--brand) 40%, color-mix(in oklab, var(--brand) 40%, var(--ink)) 50%, var(--brand) 60%, transparent), linear-gradient(180deg, transparent, var(--ok) 50%, transparent), linear-gradient(color-mix(in oklab, var(--brand) 30%, transparent), color-mix(in oklab, var(--brand) 30%, transparent)); background-size: 100% 50%, 100% 35%, 100% 100%; animation-name: home-flow-both-y; }
  .home-film { grid-template-columns: 1fr; }
  .home-columns { grid-template-columns: 1fr; gap: 24px; }
 }
@@ -767,8 +801,8 @@ img.xero-logo { display: block; width: 32px; height: 32px; flex-shrink: 0; objec
  .home-span-4, .home-card-portal, .home-span-5, .home-span-7 { grid-column: span 12; }
  .home-card h3 { padding: 22px 20px 20px; font-size: 17px; }
  .home-card-art { min-height: 240px; }
- .home-screen, .home-span-7 .home-screen { top: 20px; left: 20px; width: 170%; }
- .home-screen-tall { width: calc(100% - 40px); }
+ .home-screen { top: 20px; left: 20px; right: 20px; }
+ .home-chip { left: 14px; bottom: 14px; font-size: 12px; }
  .home-card-phone { top: 20px; width: 56%; }
  .home-film { margin-top: 64px; padding-top: 48px; gap: 28px; }
  .home-film h3 { font-size: 19px; }
@@ -830,6 +864,16 @@ img.xero-logo { display: block; width: 32px; height: 32px; flex-shrink: 0; objec
 .home-cards > :nth-child(6) :is(.home-screen, .home-card-phone) { transition-delay: .4s; }
 .home-cards > :nth-child(7) :is(.home-screen, .home-card-phone) { transition-delay: .48s; }
 .home-card:hover :is(.home-screen, .home-card-phone) { transition-delay: 0s; transition-duration: .5s; }
+.home-chip { transition: opacity .4s ease, translate .5s cubic-bezier(.34,1.4,.64,1); }
+.motion-ready .home-cards.reveal .home-chip { opacity: 0; translate: 0 10px; }
+.motion-ready .home-cards.reveal.is-in .home-chip { opacity: 1; translate: none; }
+.home-cards > :nth-child(1) .home-chip { transition-delay: .45s; }
+.home-cards > :nth-child(2) .home-chip { transition-delay: .53s; }
+.home-cards > :nth-child(3) .home-chip { transition-delay: .61s; }
+.home-cards > :nth-child(4) .home-chip { transition-delay: .69s; }
+.home-cards > :nth-child(5) .home-chip { transition-delay: .77s; }
+.home-cards > :nth-child(6) .home-chip { transition-delay: .85s; }
+.home-cards > :nth-child(7) .home-chip { transition-delay: .93s; }
 .motion-ready .home-map.reveal .home-map-wire { clip-path: inset(0 100% 0 0); transition: clip-path .6s cubic-bezier(.65,0,.35,1); }
 .motion-ready .home-map.reveal.is-in .home-map-wire { clip-path: inset(-4px -4px -4px -4px); }
 .motion-ready .home-map.reveal.is-in .home-map-wire-out { transition-delay: .5s; }
