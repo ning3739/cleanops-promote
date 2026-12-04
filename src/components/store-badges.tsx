@@ -1,11 +1,21 @@
 import { site } from "#/site";
 
 // The stores' own badges, unaltered: Apple's from developer.apple.com, Google's from play.google.com. Google's PNG
-// carries its required clear space (41px of 250 on each side), so it is drawn taller inside a box that hides the top
-// and bottom padding; its visible badge matches Apple’s height and its side padding stays as clear space.
+// carries its required clear space as transparent padding (41px of 250 on every side). It is drawn larger inside a box
+// the size of the visible badge, which hides that padding, so its visible badge matches Apple's height and its left
+// edge lines up with Apple's when the two stack. The clear space is kept by the gap between the badges, which is at
+// least as wide as the padding it replaces (12px against 11.7px, and 12px against 9.75px).
 const sizes = {
-	md: { box: "h-12", apple: "h-12", google: "-mt-[11.7px] h-[71.4px]" },
-	sm: { box: "h-10", apple: "h-10", google: "-mt-[9.75px] h-[59.5px]" },
+	md: {
+		box: "h-12 w-[161.1px]",
+		apple: "h-12",
+		google: "-mt-[11.7px] -ml-[11.7px] h-[71.4px]",
+	},
+	sm: {
+		box: "h-10 w-[134.2px]",
+		apple: "h-10",
+		google: "-mt-[9.75px] -ml-[9.75px] h-[59.5px]",
+	},
 };
 
 export function StoreBadges({

@@ -21,7 +21,10 @@ function Privacy() {
 	const { legalName, city } = site.company;
 	const email = site.contact.email;
 	return (
-		<LegalPage title="Privacy policy">
+		<LegalPage
+			title="Privacy policy"
+			lead="How CleanOps collects, uses, shares and looks after personal information."
+		>
 			<p>
 				This policy explains how {legalName} (“we”, “us”), the company behind
 				CleanOps, handles personal information. It covers the CleanOps website,

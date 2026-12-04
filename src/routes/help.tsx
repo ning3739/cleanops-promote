@@ -1,4 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { Database, KeyRound, UserPlus } from "lucide-react";
+import { GradientCanvas } from "#/components/gradient-canvas";
+import { MoreLink } from "#/components/marketing";
 import { Faq } from "#/components/section";
 import { XeroLogo } from "#/components/xero-logo";
 import { homeFaq } from "#/content/faq";
@@ -15,82 +18,92 @@ export const Route = createFileRoute("/help")({
 	component: Help,
 });
 
+const topics = [
+	{
+		icon: KeyRound,
+		lead: "Signing in.",
+		text: "Office staff use the web app; cleaners use the CleanOps app. Reset your password or get an email sign-in link.",
+	},
+	{
+		icon: UserPlus,
+		lead: "Adding cleaners.",
+		text: "Employees → Invite. The cleaner installs the app and opens the email.",
+	},
+	{
+		icon: XeroLogo,
+		lead: "Connecting Xero.",
+		text: "Settings → Xero. Invoices go to Xero; payments sync back.",
+	},
+	{
+		icon: Database,
+		lead: "Plan and data.",
+		text: "Settings → Plan and usage. Export your records from Data export.",
+	},
+];
+
 function Help() {
 	return (
-		<>
-			<section className="page-intro help-intro marketing-container">
-				<div>
-					<p className="section-label">Support</p>
-					<h1>Help & contact</h1>
-					<p>
-						Email the team who build CleanOps, in {site.company.city}, New
-						Zealand.
-					</p>
-				</div>
-				<div className="contact-details">
-					<a className="contact-email" href={`mailto:${site.contact.email}`}>
-						{site.contact.email}
-					</a>
-					<p>{site.contact.hours}</p>
-					<span>
-						{site.company.name} · {site.company.city}
-					</span>
+		<div className="home">
+			<section className="home-hero page-hero page-hero-glow">
+				<div className="home-frame home-trust-head page-help-head">
+					<h1>
+						<strong>Help and contact.</strong> Email the team who build
+						CleanOps, in {site.company.city}, New Zealand.
+					</h1>
+					<div className="home-contact">
+						<p>Talk to the people who build it</p>
+						<a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
+						<span>{site.contact.hours}</span>
+						<span>
+							{site.company.name} · {site.company.city}
+						</span>
+					</div>
+					<GradientCanvas className="page-hero-canvas" />
 				</div>
 			</section>
-			<section className="site-section help-start-section">
-				<div className="marketing-container help-start-layout">
-					<h2>Where to start</h2>
-					<dl className="help-topics">
-						<div>
-							<dt>Signing in</dt>
-							<dd>
-								Office staff use the web app; cleaners use the CleanOps app.
-								Reset your password or get an email sign-in link.
-							</dd>
-						</div>
-						<div>
-							<dt>Adding cleaners</dt>
-							<dd>
-								Employees → Invite. The cleaner installs the app and opens the
-								email.
-							</dd>
-						</div>
-						<div>
-							<dt className="xero-heading">
-								<XeroLogo />
-								Connecting Xero
-							</dt>
-							<dd>Settings → Xero. Invoices go to Xero; payments sync back.</dd>
-						</div>
-						<div>
-							<dt>Plan & data</dt>
-							<dd>
-								Settings → Plan and usage. Export your records from Data export.
-							</dd>
-						</div>
-					</dl>
+
+			<section className="home-section">
+				<div className="home-frame">
+					<h2 className="home-title">
+						<strong>Where to start.</strong> What people ask first.
+					</h2>
+					<ul className="home-trust page-trust-4">
+						{topics.map(({ icon: Icon, lead, text }) => (
+							<li key={lead}>
+								{Icon === XeroLogo ? (
+									<XeroLogo />
+								) : (
+									<Icon className="home-trust-icon" aria-hidden="true" />
+								)}
+								<p>
+									<strong>{lead}</strong> {text}
+								</p>
+							</li>
+						))}
+					</ul>
 				</div>
 			</section>
-			<section className="site-section questions-section">
-				<div className="marketing-container questions-layout">
+
+			<section className="home-section">
+				<div className="home-frame home-faq">
 					<div>
-						<h2>Common questions</h2>
-						<p className="questions-contact">
-							Still need help?
-							<br />
-							<a href={`mailto:${site.contact.email}`}>
-								Email the CleanOps team
-							</a>
-							.
-						</p>
+						<h2 className="home-title">
+							<strong>Common questions.</strong> Still stuck? Email us.
+						</h2>
+						<MoreLink href={`mailto:${site.contact.email}`}>
+							Email the CleanOps team
+						</MoreLink>
 					</div>
 					<Faq items={homeFaq} />
 				</div>
 			</section>
-			<div className="marketing-container help-legal-links">
-				<a href="/privacy">Privacy policy</a>
-				<a href="/terms">Terms of service</a>
-			</div>
-		</>
+
+			<section className="page-legal">
+				<div className="home-frame">
+					<a href="/privacy">Privacy policy</a>
+					<a href="/terms">Terms of service</a>
+				</div>
+			</section>
+		</div>
 	);
 }

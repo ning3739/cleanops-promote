@@ -1,15 +1,19 @@
 import { useEffect } from "react";
 
 // What fades in as it scrolls into view (styles.css, "Motion"). The top level of a section only — never item by item,
-// and never the hero, which must paint at once.
+// and never the hero, which must paint at once. Inside a revealed block, CSS may play its parts in turn (the screens
+// in the home cards, the wires of the home map), once.
 export const REVEAL_SELECTOR = [
-	".section-head",
-	".feature-explorer",
-	".facts-strip ul",
-	".feature-grid",
-	".bento",
-	".overview-player",
 	".price-cards",
+	".home-title",
+	".home-stats dl",
+	".home-flow",
+	".home-columns",
+	".home-map",
+	".home-film",
+	".home-trust",
+	".home-faq",
+	".page-row-grid",
 ].join(",");
 
 // Content is visible by default. Only when this runs, and the visitor has not asked for reduced motion, does <html> get

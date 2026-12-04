@@ -62,18 +62,20 @@ export function SiteHeader() {
 			</div>
 			<nav
 				aria-label="Main (mobile)"
-				className="grid grid-cols-4 border-t border-line lg:hidden"
+				className="border-t border-line lg:hidden"
 			>
-				{nav.map((item) => (
-					<a
-						key={item.label}
-						href={item.href}
-						aria-current={item.path === pathname ? "page" : undefined}
-						className="flex min-h-11 items-center justify-center text-[14px] text-ink-muted no-underline hover:text-ink aria-[current=page]:font-medium aria-[current=page]:text-ink"
-					>
-						{"short" in item ? item.short : item.label}
-					</a>
-				))}
+				<div className="site-nav-row grid grid-cols-4">
+					{nav.map((item) => (
+						<a
+							key={item.label}
+							href={item.href}
+							aria-current={item.path === pathname ? "page" : undefined}
+							className="flex min-h-11 items-center justify-center text-[14px] text-ink-muted no-underline hover:text-ink aria-[current=page]:font-medium aria-[current=page]:text-ink"
+						>
+							{"short" in item ? item.short : item.label}
+						</a>
+					))}
+				</div>
 			</nav>
 		</header>
 	);
