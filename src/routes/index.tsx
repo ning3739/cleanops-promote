@@ -310,7 +310,12 @@ function Home() {
 				</div>
 			</section>
 
-			<section id="demo" className="site-section overview-section">
+			{/* A dark band whatever the theme: data-theme flips every token inside it (tokens.css). */}
+			<section
+				id="demo"
+				className="site-section overview-section"
+				data-theme="dark"
+			>
 				<div className="marketing-container">
 					<SectionHead
 						label="Product overview"

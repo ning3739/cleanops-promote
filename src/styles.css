@@ -750,3 +750,167 @@ img.xero-logo { display: block; width: 32px; height: 32px; flex-shrink: 0; objec
 	.shot-demo { display: none; }
 	details::details-content { transition: none; }
 }
+
+/* ---- Depth (2026-12) ----------------------------------------------------------------------------------------------
+   The page used to be one white sheet cut by hairlines, every section the same centred title over the same flat grid.
+   Each section now sits on its own ground, so scrolling reads as a sequence of bands: a tinted hero that fades to
+   white, the facts on white, how it works on grey, the features on white as separate cards, the apps on a brand tint,
+   the film on a dark band (data-theme="dark" on the section flips its tokens), the company on white, pricing on grey,
+   then the trial call-out. Labels become small brand pills and section titles step up a size. */
+
+.hero {
+	isolation: isolate;
+	border-bottom: 0;
+	background:
+		radial-gradient(70% 55% at 50% 0%, color-mix(in oklab, var(--brand) 16%, transparent), transparent 72%),
+		linear-gradient(to bottom, color-mix(in oklab, var(--brand-surface) 75%, var(--surface)), var(--surface) 78%);
+}
+/* A faint dot grid behind the headline, fading out before the screenshot. */
+.hero::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+	background-image: radial-gradient(color-mix(in oklab, var(--brand) 24%, transparent) 1px, transparent 1.3px);
+	background-size: 22px 22px;
+	mask-image: radial-gradient(75% 55% at 50% 0%, black 25%, transparent 75%);
+}
+.hero-stage {
+	isolation: isolate;
+}
+/* A soft brand glow under the product shot, so it sits on a stage instead of on the page. */
+.hero-stage::before {
+	content: "";
+	position: absolute;
+	inset: 8% 6% -6%;
+	z-index: -1;
+	border-radius: 48px;
+	background: radial-gradient(closest-side, color-mix(in oklab, var(--brand) 32%, transparent), transparent);
+	filter: blur(48px);
+}
+.hero .browser-frame {
+	box-shadow:
+		0 40px 80px -40px rgb(10 20 30 / 0.35),
+		0 16px 32px -16px rgb(10 20 30 / 0.18);
+}
+
+.section-label {
+	display: inline-flex;
+	align-items: center;
+	padding: 5px 12px;
+	border-radius: var(--radius-pill);
+	background: var(--brand-surface);
+	font-size: 12.5px;
+	letter-spacing: 0.02em;
+}
+.section-head-start .section-label {
+	align-self: flex-start;
+}
+@media (min-width: 768px) {
+	.site-section h2 {
+		font-size: 46px;
+		line-height: 1.08;
+		letter-spacing: -0.035em;
+	}
+	.section-lead {
+		font-size: 19px;
+	}
+}
+
+.fact-icon,
+.feature-icon {
+	border-color: transparent;
+	background: var(--brand-surface);
+	box-shadow: none;
+}
+
+/* Features and the company's promises: separate cards that lift on hover, not cells of one flat table. */
+.feature-grid,
+.trust-grid {
+	gap: 20px;
+	overflow: visible;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+}
+.feature-grid > li,
+.trust-grid > li {
+	border: 1px solid var(--line);
+	border-radius: 16px;
+	box-shadow: var(--shadow-control);
+	transition:
+		transform 0.2s ease,
+		box-shadow 0.2s ease,
+		border-color 0.2s ease;
+}
+.feature-grid > li:hover,
+.trust-grid > li:hover {
+	transform: translateY(-3px);
+	border-color: color-mix(in oklab, var(--brand) 35%, var(--line));
+	box-shadow: 0 20px 40px -28px rgb(10 20 30 / 0.35);
+}
+
+.workflow-section {
+	border-bottom: 0;
+}
+.surfaces-section {
+	background: color-mix(in oklab, var(--brand-surface) 60%, var(--bg));
+}
+.bento-card {
+	box-shadow: 0 24px 48px -32px rgb(10 20 30 / 0.3);
+}
+
+/* The film on a dark band, lit from above in brand colour: the one dark moment before the company and the prices. */
+.overview-section {
+	border-top: 0;
+	background:
+		radial-gradient(60% 50% at 50% 0%, color-mix(in oklab, var(--brand) 22%, transparent), transparent 70%),
+		var(--bg);
+}
+.overview-player .demo-player {
+	box-shadow:
+		0 0 0 1px var(--line),
+		0 40px 90px -40px rgb(0 0 0 / 0.7);
+}
+
+.home-pricing {
+	background: var(--bg);
+}
+.price-card.is-featured {
+	box-shadow:
+		0 0 0 1px var(--brand),
+		0 28px 56px -32px color-mix(in oklab, var(--brand) 70%, transparent);
+}
+@media (min-width: 768px) {
+	.price-card.is-featured {
+		transform: translateY(-10px);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.feature-grid > li:hover,
+	.trust-grid > li:hover {
+		transform: none;
+	}
+}
+@media (max-width: 767px) {
+	/* The hero's label is the longest; on a phone it fits one line at 12px, and if a narrow screen still wraps it, a
+	   rounded rectangle reads better than a two-line pill. */
+	.section-label {
+		border-radius: 14px;
+		font-size: 12px;
+		text-align: center;
+	}
+	.hero .section-label {
+		padding-inline: 10px;
+		letter-spacing: 0;
+	}
+}
+
+/* The other pages open on the same tint as the home hero. The intro is a centred container, so the tint is painted
+   with a border-image outset that reaches both edges of the window (ink overflow: it adds no scrollbar). */
+.page-intro {
+	border-image: linear-gradient(to bottom, color-mix(in oklab, var(--brand-surface) 75%, var(--surface)), var(--surface))
+		fill 0 / / 0 100vmax;
+}
