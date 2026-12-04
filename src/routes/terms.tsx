@@ -26,7 +26,10 @@ function Terms() {
 	const { legalName, city, nzbn } = site.company;
 	const email = site.contact.email;
 	return (
-		<LegalPage title="Terms of service">
+		<LegalPage
+			title="Terms of service"
+			lead="The agreement between the business that uses CleanOps and us."
+		>
 			<p>
 				These terms are an agreement between {legalName} (“we”, “us”) and the
 				business that signs up for CleanOps (“you”). By starting a trial,
