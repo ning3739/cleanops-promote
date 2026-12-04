@@ -1,30 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import {
-	ArrowRight,
-	CalendarDays,
-	Camera,
-	Check,
-	Clock,
-	Download,
-	FileSignature,
-	LifeBuoy,
-	MapPin,
-	MessageSquareWarning,
-	Play,
-	ReceiptText,
-	Repeat,
-	Smartphone,
-	Users,
-} from "lucide-react";
-import { BrowserFrame } from "#/components/browser-frame";
+import { ArrowRight } from "lucide-react";
 import { ButtonLink } from "#/components/button";
 import { DemoVideo } from "#/components/demo-video";
-import { FeatureExplorer } from "#/components/feature-explorer";
 import { PhoneShot } from "#/components/screens";
-import { SectionHead } from "#/components/section-head";
-import { ShotDemo } from "#/components/shot-demo";
 import { StoreBadges } from "#/components/store-badges";
-import { TrialCallout } from "#/components/trial-callout";
 import { XeroLogo } from "#/components/xero-logo";
 import { money, planAudience, plans, trialPlan } from "#/content/plans";
 import { recording, screens } from "#/content/screens";
@@ -45,342 +24,303 @@ export const Route = createFileRoute("/")({
 	component: Home,
 });
 
-const workflow = [
-	{
-		id: "home-schedule",
-		href: "/product#plan",
-		link: "Scheduling & recurring jobs",
-		step: "Scheduling",
-		title: "",
-		lead: "Assign one-off and recurring jobs, and see the week by cleaner.",
-		visual: <ShotDemo shot={screens.officeSchedule} demo="schedule" />,
-	},
-	{
-		id: "home-review",
-		href: "/product#check",
-		link: "Checklists & job review",
-		step: "Checklists & job review",
-		title: "",
-		lead: "Check the checklist, photos and hours, then approve.",
-		visual: (
-			<ShotDemo
-				shot={screens.cropReview}
-				demo="review"
-				className="review-preview"
-			/>
-		),
-	},
-	{
-		id: "home-invoices",
-		href: "/product#bill",
-		link: "Invoicing & Xero",
-		step: "Invoicing & Xero",
-		title: "",
-		lead: "Approval creates a draft GST invoice. Send it and sync to Xero.",
-		visual: <ShotDemo shot={screens.cropInvoice} demo="invoice" />,
-	},
-];
+// The home page tells one job's way through CleanOps with the real screens, in plain sentences: who does what, and
+// what they see. No icon grids, glows or stock people: the product and the specifics carry the page. Every detail in
+// the copy is on the screen beside it (demo company Sparkle Cleaning, content/screens.ts).
 
-// What every customer gets, stated plainly: no logos or numbers we cannot back up.
+const cheapest = plans.reduce((low, plan) =>
+	Number(plan.monthly) < Number(low.monthly) ? plan : low,
+);
+
+// The plain facts a New Zealand owner checks first, in one line.
 const facts = [
-	{ icon: ReceiptText, title: "GST invoices", text: "15% GST, in NZD" },
-	{ icon: XeroLogo, title: "Connected to Xero", text: "Invoices and payroll" },
-	{ icon: Smartphone, title: "iPhone & Android", text: "Works offline" },
-	{ icon: Users, title: "Unlimited office logins", text: "On every plan" },
+	"GST at 15%, in NZD",
+	"NZ public holidays on the schedule",
+	"Invoices and payroll to Xero",
+	"iPhone and Android, works without signal",
+	"Unlimited office logins",
 ];
 
-const features = [
+// What else is in the product, said in a sentence each; the product page has the rest.
+const more = [
 	{
-		icon: FileSignature,
 		title: "Quotes",
-		text: "Fixed price or hourly. Customers accept online, and the quote becomes a job.",
+		text: "Fixed price or hourly. The customer accepts online and the quote becomes a job.",
 	},
 	{
-		icon: Repeat,
 		title: "Recurring jobs",
-		text: "Weekly, fortnightly or monthly visits, booked automatically. Pause or skip any visit.",
+		text: "Weekly, fortnightly or monthly visits that book themselves. Skip or pause one without touching the rest.",
 	},
 	{
-		icon: CalendarDays,
-		title: "Scheduling",
-		text: "The week by cleaner, with confirmations and public holidays.",
-	},
-	{
-		icon: Camera,
-		title: "Checklists & photos",
-		text: "Required photos and checklist items, checked before approval.",
-	},
-	{
-		icon: Clock,
-		title: "Hours & payroll",
-		text: "Hours from the app, exported for payroll or sent to Xero Payroll.",
+		title: "Hours and payroll",
+		text: "Hours come from the app. Export them for payroll or send them to Xero Payroll.",
 		plan: "Pro",
 	},
 	{
-		icon: MessageSquareWarning,
-		title: "Complaints & rework",
-		text: "Log complaints and track rework to completion.",
+		title: "Complaints and rework",
+		text: "Log what the customer raised, send someone back, and keep the record with the job.",
 		plan: "Pro",
 	},
 ];
 
-// Promises the product already keeps (content/faq.ts and the pricing page), said in a sentence each.
-const trust = [
-	{
-		icon: LifeBuoy,
-		title: "Support from the team",
-		text: "Questions go straight to the people who build CleanOps.",
-	},
-	{
-		icon: Download,
-		title: "Your data stays yours",
-		text: "Export any time. If you stop paying, the account goes read-only and we email before deleting anything.",
-	},
-	{
-		icon: ReceiptText,
-		title: "Prices you can see",
-		text: "All prices are public, in NZD excluding GST. Change plan any time.",
-	},
-	{
-		icon: MapPin,
-		title: "Made for New Zealand",
-		text: "15% GST, NZ public holidays, and invoices and hours sent to Xero.",
-	},
-];
+function Shot({
+	shot,
+	caption,
+	className = "",
+	priority = false,
+}: {
+	shot: { src: string; alt: string; width: number; height: number };
+	caption?: string;
+	className?: string;
+	priority?: boolean;
+}) {
+	return (
+		<figure className={`home-shot ${className}`}>
+			<div className="home-shot-frame">
+				<img
+					src={shot.src}
+					alt={shot.alt}
+					width={shot.width}
+					height={shot.height}
+					loading={priority ? "eager" : "lazy"}
+					fetchPriority={priority ? "high" : undefined}
+					decoding="async"
+				/>
+			</div>
+			{caption && <figcaption>{caption}</figcaption>}
+		</figure>
+	);
+}
 
 function Home() {
 	return (
-		<>
-			<section className="hero">
-				<div className="marketing-container hero-copy">
-					<p className="section-label">
-						Job management for New Zealand cleaning companies
-					</p>
-					<h1>
-						Schedule, check and invoice <em>every cleaning job.</em>
-					</h1>
-					<p className="hero-description">
-						Jobs, checklists, photos and hours in one place, with GST invoices
-						sent to Xero. For the office and your cleaners.
-					</p>
-					<div className="hero-actions">
-						<ButtonLink href={site.app.register} size="lg" data-cta="hero">
-							Start free trial
-							<ArrowRight className="size-4" aria-hidden="true" />
-						</ButtonLink>
-						<ButtonLink href="#demo" size="lg" intent="secondary">
-							<Play className="size-4" aria-hidden="true" />
-							Watch the demo
-						</ButtonLink>
+		<div className="home">
+			<section className="home-hero">
+				<div className="marketing-container home-hero-grid">
+					<div className="home-hero-copy">
+						<p className="home-kicker">
+							Job management for New Zealand cleaning companies
+						</p>
+						<h1>See every clean done before you send the invoice.</h1>
+						<p className="home-hero-lead">
+							Your cleaners tick the checklist and take the photos on their
+							phones. You look it over, approve it, and the GST invoice is ready
+							to send to Xero.
+						</p>
+						<div className="home-hero-actions">
+							<ButtonLink href={site.app.register} size="lg" data-cta="hero">
+								Start a {site.trialDays}-day free trial
+							</ButtonLink>
+							<a href="#film" className="home-link">
+								Watch a job go through ({recording.seconds}s)
+								<ArrowRight className="size-4" aria-hidden="true" />
+							</a>
+						</div>
+						<p className="home-hero-note">
+							No credit card. Plans from {money(cheapest.monthly)} a month +
+							GST.
+						</p>
 					</div>
-					<p className="trial-note">
-						{site.trialDays} days free on {trialPlan.name}. No credit card
-						required.
-					</p>
-					{/* Things a visitor can check for themselves: the Xero connection and the live store listings. */}
-					<div className="hero-proof">
-						<span className="hero-proof-xero">
-							<XeroLogo />
-							<span>
-								Connected to Xero
-								<span>Invoices, payments and payroll</span>
-							</span>
-						</span>
-						<StoreBadges size="sm" />
+					<div className="home-hero-visual">
+						<figure className="home-hero-phone">
+							<PhoneShot {...screens.fieldChecklist} priority />
+							<figcaption>
+								The cleaner’s checklist. A camera marks the items that need a
+								photo.
+							</figcaption>
+						</figure>
+						<Shot
+							shot={screens.cropReview}
+							priority
+							className="home-hero-review"
+							caption="The office’s review: time on site, the photo and all 15 items."
+						/>
 					</div>
-				</div>
-				<div className="marketing-container hero-stage">
-					<BrowserFrame {...screens.officeToday} priority />
-					<PhoneShot {...screens.fieldToday} priority className="hero-phone" />
 				</div>
 			</section>
 
-			<section className="facts-strip" aria-label="At a glance">
+			<section className="home-facts" aria-label="At a glance">
 				<ul className="marketing-container">
 					{facts.map((fact) => (
-						<li key={fact.title}>
-							<span className="fact-icon">
-								{fact.icon === XeroLogo ? (
-									<XeroLogo />
-								) : (
-									<fact.icon className="size-5" aria-hidden="true" />
-								)}
-							</span>
-							<span>
-								<strong>{fact.title}</strong>
-								{fact.text}
-							</span>
+						<li key={fact}>
+							{fact === "Invoices and payroll to Xero" && <XeroLogo />}
+							{fact}
 						</li>
 					))}
 				</ul>
 			</section>
 
-			<section id="product" className="site-section workflow-section">
+			<section id="product" className="home-section">
 				<div className="marketing-container">
-					<SectionHead
-						label="How it works"
-						title="From schedule to invoice."
-						lead="One job record from booking to payment."
-					/>
-					<FeatureExplorer items={workflow} />
-				</div>
-			</section>
+					<header className="home-head">
+						<h2>How a job goes through CleanOps</h2>
+						<p>
+							The office books it, the cleaner does it, the office checks it and
+							bills it. One record the whole way, so nothing is typed twice.
+						</p>
+					</header>
 
-			<section className="site-section features-section">
-				<div className="marketing-container">
-					<SectionHead label="Features" title="Everything the office needs.">
-						<a href="/product" className="text-link">
-							Explore the product
+					<article className="home-step">
+						<div className="home-step-copy">
+							<p className="home-step-label">Book</p>
+							<h3>Put the week together on one screen.</h3>
+							<p>
+								Each cleaner is a row. You can see who has confirmed and which
+								jobs nobody is going to yet. Recurring visits book themselves,
+								and public holidays are marked before you plan over them.
+							</p>
+						</div>
+						<Shot shot={screens.cropSchedule} className="home-step-visual" />
+					</article>
+
+					<article className="home-step home-step-flip">
+						<div className="home-step-copy">
+							<p className="home-step-label">Clean</p>
+							<h3>The job, and its checklist, go with the cleaner.</h3>
+							<p>
+								The address, the access notes and the checklist are on their
+								phone. Items that need a photo ask for one. No signal in the
+								basement? It saves on the phone and catches up later.
+							</p>
+						</div>
+						<div className="home-step-visual home-step-phones">
+							<PhoneShot {...screens.fieldJob} />
+						</div>
+					</article>
+
+					<article className="home-step">
+						<div className="home-step-copy">
+							<p className="home-step-label">Check and bill</p>
+							<h3>Approve the job, and the invoice is already drafted.</h3>
+							<p>
+								An approved job goes to billing and its hours go to payroll. The
+								invoice has a line per job and GST at 15%. It goes to Xero with
+								a Pay now link, and the payment syncs back.
+							</p>
+							<p className="home-step-aside">
+								<XeroLogo />
+								Invoices, payments and payroll, connected to Xero.
+							</p>
+						</div>
+						<Shot shot={screens.cropInvoice} className="home-step-visual" />
+					</article>
+
+					<div className="home-more">
+						<h3>Also in CleanOps</h3>
+						<dl>
+							{more.map((item) => (
+								<div key={item.title}>
+									<dt>
+										{item.title}
+										{item.plan && (
+											<span className="home-plan">{item.plan} plan</span>
+										)}
+									</dt>
+									<dd>{item.text}</dd>
+								</div>
+							))}
+						</dl>
+						<a href="/product" className="home-link">
+							Everything CleanOps does
 							<ArrowRight className="size-4" aria-hidden="true" />
 						</a>
-					</SectionHead>
-					<ul className="feature-grid">
-						{features.map((feature) => (
-							<li key={feature.title}>
-								<span className="feature-icon">
-									<feature.icon className="size-5" aria-hidden="true" />
-								</span>
-								<h3>
-									{feature.title}
-									{feature.plan && (
-										<span className="plan-tag">{feature.plan}</span>
-									)}
-								</h3>
-								<p>{feature.text}</p>
-							</li>
-						))}
-					</ul>
-				</div>
-			</section>
-
-			<section className="site-section surfaces-section">
-				<div className="marketing-container">
-					<SectionHead
-						label="Beyond the office"
-						title="For your cleaners and customers."
-					/>
-					<div className="bento">
-						<article className="bento-card">
-							<div className="bento-copy">
-								<h3>The CleanOps app</h3>
-								<p>
-									Job details, checklists and hours on iPhone and Android. Works
-									offline.
-								</p>
-								<ul className="check-list">
-									<li>
-										<Check aria-hidden="true" />
-										Confirm or decline jobs
-									</li>
-									<li>
-										<Check aria-hidden="true" />
-										No customer prices shown
-									</li>
-								</ul>
-								<a href="/app" className="text-link">
-									See the CleanOps app
-									<ArrowRight className="size-4" aria-hidden="true" />
-								</a>
-							</div>
-							<div className="bento-phones">
-								<PhoneShot {...screens.fieldJob} />
-								<PhoneShot {...screens.fieldChecklist} />
-							</div>
-						</article>
-						<article className="bento-card">
-							<div className="bento-copy">
-								<h3>
-									Customer portal <span className="plan-tag">Business</span>
-								</h3>
-								<p>
-									Customers see visits, reports, photos and invoices from a
-									link. No account needed.
-								</p>
-								<a href="/pricing" className="text-link">
-									Compare Business features
-									<ArrowRight className="size-4" aria-hidden="true" />
-								</a>
-							</div>
-							<div className="bento-phones">
-								<PhoneShot {...screens.portalVisits} />
-								<PhoneShot {...screens.portalInvoices} />
-							</div>
-						</article>
 					</div>
 				</div>
 			</section>
 
-			<section id="demo" className="site-section overview-section">
+			<section className="home-section home-band">
+				<div className="marketing-container home-app">
+					<div className="home-app-copy">
+						<h2>The CleanOps app is free for your cleaners.</h2>
+						<p>
+							Two weeks of jobs, each one to confirm or decline. The checklist,
+							the photos and their hours. It keeps working where there is no
+							signal.
+						</p>
+						<StoreBadges size="sm" className="home-app-badges" />
+						<a href="/app" className="home-link">
+							More about the app
+							<ArrowRight className="size-4" aria-hidden="true" />
+						</a>
+						<div className="home-portal">
+							<h3>
+								And a page for your customers{" "}
+								<span className="home-plan">Business plan</span>
+							</h3>
+							<p>
+								They open a link to see their visits, reports, photos and
+								invoices. No account needed.
+							</p>
+						</div>
+					</div>
+					<div className="home-app-phones">
+						<PhoneShot {...screens.fieldSchedule} />
+						<PhoneShot {...screens.portalVisits} />
+					</div>
+				</div>
+			</section>
+
+			<section id="film" className="home-section">
 				<div className="marketing-container">
-					<SectionHead
-						label="Product overview"
-						title="See a job in CleanOps."
-						lead={`${recording.seconds} seconds: the office, the app and the invoice.`}
-					/>
-					<div className="overview-player">
+					<header className="home-head">
+						<h2>Watch one job go through</h2>
+						<p>
+							{recording.seconds} seconds, recorded in CleanOps: the schedule,
+							the cleaner’s phone, the review and the paid invoice.
+						</p>
+					</header>
+					<div className="home-film">
 						<DemoVideo />
 					</div>
 				</div>
 			</section>
 
-			<section className="site-section about-section">
-				<div className="marketing-container about-layout">
-					{/* The company itself, not a stock portrait: a person beside this heading would read as our team. */}
-					<div className="about-intro">
-						<SectionHead
-							align="start"
-							label="Who makes CleanOps"
-							title="A New Zealand company you can talk to."
-							lead={`Built and supported by ${site.company.name} in ${site.company.city}.`}
-						/>
-						<dl className="company-facts">
-							<div>
-								<dt>Company</dt>
-								<dd>{site.company.legalName}</dd>
-							</div>
-							<div>
-								<dt>Based in</dt>
-								<dd>
-									{site.company.city}, {site.company.region},{" "}
-									{site.company.country}
-								</dd>
-							</div>
-							<div>
-								<dt>Support</dt>
-								<dd>
-									<a href={`mailto:${site.contact.email}`}>
-										{site.contact.email}
-									</a>
-									<span>{site.contact.hours}</span>
-								</dd>
-							</div>
-						</dl>
-						<p className="about-links">
-							<a href="/help">Help & contact</a>
-							<a href="/privacy">Privacy policy</a>
-							<a href="/terms">Terms of service</a>
+			<section className="home-section home-company">
+				<div className="marketing-container home-company-grid">
+					<div>
+						<h2>
+							Made in {site.company.city} by {site.company.name}.
+						</h2>
+						<p>
+							We’re a small New Zealand company. When you email support, the
+							people who build CleanOps read it and reply.
+						</p>
+						<p className="home-contact">
+							<a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
+							<span>{site.contact.hours}</span>
 						</p>
 					</div>
-					<ul className="trust-grid">
-						{trust.map((point) => (
-							<li key={point.title}>
-								<span className="feature-icon">
-									<point.icon className="size-5" aria-hidden="true" />
-								</span>
-								<h3>{point.title}</h3>
-								<p>{point.text}</p>
-							</li>
-						))}
+					<ul className="home-promises">
+						<li>
+							<strong>The prices are on this website.</strong> NZD, excluding
+							GST. Change plan whenever you like.
+						</li>
+						<li>
+							<strong>Your data is yours.</strong> Export it any time. If you
+							stop paying, the account goes read-only, and we email before
+							anything is deleted.
+						</li>
+						<li>
+							<strong>Built for how it works here.</strong> 15% GST, New Zealand
+							public holidays, and Xero for invoices and payroll.
+						</li>
+						<li className="home-promises-legal">
+							{site.company.legalName} · <a href="/privacy">Privacy policy</a> ·{" "}
+							<a href="/terms">Terms of service</a>
+						</li>
 					</ul>
 				</div>
 			</section>
-			<section className="site-section home-pricing">
+
+			<section className="home-section home-band home-pricing-band">
 				<div className="marketing-container">
-					<SectionHead
-						label="Pricing"
-						title="Simple, public pricing."
-						lead="Pay per cleaner. Office logins are unlimited. NZD, excluding GST."
-					/>
+					<header className="home-head">
+						<h2>Prices</h2>
+						<p>
+							You pay for the cleaners who use the app. Office logins are
+							unlimited. NZD, excluding GST.
+						</p>
+					</header>
 					<div className="price-cards">
 						{plans.map((plan) => (
 							<article
@@ -389,7 +329,7 @@ function Home() {
 							>
 								{plan.code === trialPlan.code && (
 									<span className="price-card-badge">
-										{site.trialDays}-day free trial
+										The {site.trialDays}-day trial is on {plan.name}
 									</span>
 								)}
 								<h3>{plan.name}</h3>
@@ -414,15 +354,33 @@ function Home() {
 							</article>
 						))}
 					</div>
-					<p className="price-cards-more">
-						<a href="/pricing" className="text-link">
+					<p className="home-pricing-more">
+						<a href="/pricing" className="home-link">
 							Compare every feature
 							<ArrowRight className="size-4" aria-hidden="true" />
 						</a>
 					</p>
 				</div>
 			</section>
-			<TrialCallout />
-		</>
+
+			<section className="home-section home-closing">
+				<div className="marketing-container">
+					<h2>Try it with next week’s jobs.</h2>
+					<p>
+						{site.trialDays} days on {trialPlan.name}, no credit card. If you
+						get stuck, email us and a person replies.
+					</p>
+					<div className="home-hero-actions">
+						<ButtonLink href={site.app.register} size="lg" data-cta="closing">
+							Start a {site.trialDays}-day free trial
+						</ButtonLink>
+						<a href={`mailto:${site.contact.email}`} className="home-link">
+							Ask us a question first
+							<ArrowRight className="size-4" aria-hidden="true" />
+						</a>
+					</div>
+				</div>
+			</section>
+		</div>
 	);
 }

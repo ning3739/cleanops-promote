@@ -2,15 +2,7 @@ import { useEffect } from "react";
 
 // What fades in as it scrolls into view (styles.css, "Motion"). The top level of a section only — never item by item,
 // and never the hero, which must paint at once.
-export const REVEAL_SELECTOR = [
-	".section-head",
-	".feature-explorer",
-	".facts-strip ul",
-	".feature-grid",
-	".bento",
-	".overview-player",
-	".price-cards",
-].join(",");
+export const REVEAL_SELECTOR = [".feature-explorer", ".price-cards"].join(",");
 
 // Content is visible by default. Only when this runs, and the visitor has not asked for reduced motion, does <html> get
 // `motion-ready`, which hides the reveal targets until they are on screen. No script, no hidden content.
