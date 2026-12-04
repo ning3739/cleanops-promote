@@ -312,7 +312,7 @@ function Home() {
 						</li>
 						<li>
 							<LockKeyhole className="size-4" aria-hidden="true" />
-							Encrypted, hosted in Australia
+							Encrypted, hosted on AWS in Sydney
 						</li>
 						<li>
 							<MapPin className="size-4" aria-hidden="true" />
@@ -494,9 +494,39 @@ function Home() {
 							</li>
 						))}
 					</ul>
-					<p className="home-more-link">
+					<div className="home-trust-foot">
 						<MoreLink href="/privacy">Read the privacy policy</MoreLink>
-					</p>
+						{/* AWS's own logo, unaltered, from aws.amazon.com/co-marketing: AWS customers may show it to say their
+						    service runs on AWS (aws.amazon.com/trademark-guidelines, sections 3a and 9). It stands alone with
+						    space around it. Dark type on light, white type on dark. */}
+						<div className="aws-badge-group">
+							<a
+								href="https://aws.amazon.com/what-is-cloud-computing"
+								className="aws-badge"
+							>
+								<img
+									src="/badges/powered-by-aws.png"
+									alt="Powered by AWS"
+									width={100}
+									height={36}
+									loading="lazy"
+									className="aws-badge-light"
+								/>
+								<img
+									src="/badges/powered-by-aws-white.png"
+									alt="Powered by AWS"
+									width={100}
+									height={36}
+									loading="lazy"
+									className="aws-badge-dark"
+								/>
+							</a>
+							<p>
+								Amazon Web Services, AWS and the Powered by AWS logo are
+								trademarks of Amazon.com, Inc. or its affiliates.
+							</p>
+						</div>
+					</div>
 				</div>
 			</section>
 

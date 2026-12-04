@@ -647,6 +647,21 @@ img.xero-logo { display: block; width: 32px; height: 32px; flex-shrink: 0; objec
 .home-contact span { color: var(--ink-muted); }
 .home-trust { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
 .home-trust li { padding: 28px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.home-trust-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px 48px; margin-top: 28px; }
+.aws-badge-group { display: flex; align-items: center; gap: 28px; }
+.aws-badge { display: inline-flex; flex-shrink: 0; padding: 8px; }
+.aws-badge img { display: block; width: 100px; height: auto; }
+.aws-badge-group p { max-width: 300px; color: var(--ink-subtle); font-size: 12px; line-height: 1.5; }
+@media (max-width: 767px) {
+ .aws-badge-group { flex-direction: column; align-items: flex-start; gap: 8px; }
+}
+.aws-badge-dark { display: none !important; }
+:root[data-theme="dark"] .aws-badge-light { display: none !important; }
+:root[data-theme="dark"] .aws-badge-dark { display: block !important; }
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme="light"]) .aws-badge-light { display: none !important; }
+	:root:not([data-theme="light"]) .aws-badge-dark { display: block !important; }
+}
 .home-trust-icon { width: 20px; height: 20px; margin-bottom: 18px; color: var(--brand); }
 .home-trust p { color: var(--ink-muted); font-size: 15px; line-height: 1.6; }
 .home-trust strong { font-weight: 600; }
