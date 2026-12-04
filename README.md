@@ -157,7 +157,7 @@ there is no spoken dialogue.
 
 Every screen on the site is the real product, captured from the development seed (Sparkle Cleaning,
 `cleanops/scripts/seed_development.py`): the office web app with Playwright, and the field app from the iOS Simulator.
-The invoice, quote, schedule, recurring job, hours exports, issues and live map screens, and the customer's phone
+The invoice, quote, schedule, recurring job, billing periods, hours exports, profit report, issues and live map screens, and the customer's phone
 screens (the quote page, the invoice email, Xero's page for paying by card and the customer portal), come from the same
 Xero-connected demo as the film (see "The film"). The customer's phone screens are the page at 402 points wide under a
 drawn status bar and Dynamic Island, so they sit in the site's phone frame like the simulator captures. Captures remove

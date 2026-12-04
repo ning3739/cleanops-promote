@@ -1,5 +1,6 @@
 import { Check, Pause, Play } from "lucide-react";
 import {
+	type CSSProperties,
 	type KeyboardEvent,
 	type ReactNode,
 	useEffect,
@@ -92,6 +93,7 @@ export function HomeFlow({ steps }: { steps: FlowStep[] }) {
 					role="tablist"
 					aria-label="From the quote to the payment"
 					className="home-flow-rail"
+					style={{ "--steps": steps.length } as CSSProperties}
 					onKeyDown={onKeyDown}
 				>
 					{steps.map((step, index) => (

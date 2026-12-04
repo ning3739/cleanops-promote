@@ -62,6 +62,12 @@ const shot = (src: string, alt: string, width: number, height: number) => ({
 });
 
 const feat = {
+	profit: shot(
+		"/screens/feat-profit.webp",
+		"Labour and profit for the last 30 days: billable revenue, labour, materials, profit and cost per job, then profit by job, with the jobs that lost money in red.",
+		1400,
+		970,
+	),
 	issues: shot(
 		"/screens/feat-issues.webp",
 		"Service issues: complaints from the portal and the office, who is handling each, rework needed, and the rework rate.",
@@ -87,8 +93,9 @@ const stats = [
 // The parts of CleanOps that are not a step above, each a bold lead and a plain sentence.
 const more: { lead: string; text: string; plan?: FeatureKey }[] = [
 	{
-		lead: "Recurring jobs.",
-		text: "They book themselves weeks ahead.",
+		lead: "Billing periods.",
+		text: "One invoice per customer per week, fortnight or month.",
+		plan: "periodic_billing",
 	},
 	{
 		lead: "Hours for payroll.",
@@ -198,6 +205,19 @@ const flow: FlowStep[] = [
 			"Void and reissue to correct an invoice",
 		],
 		art: <Phone shot={screens.xeroPay} />,
+	},
+	{
+		id: "profit",
+		label: "Profit",
+		lead: "See which jobs make money.",
+		text: "Revenue, labour and materials for every job.",
+		facts: [
+			"Profit and cost per job, excluding GST",
+			"Rework counted as cost, never as revenue",
+			"Invoicing, labour, profit and quality reports",
+		],
+		plan: "reports",
+		art: <Scene shot={feat.profit} zoom="118%" />,
 	},
 	{
 		id: "rework",

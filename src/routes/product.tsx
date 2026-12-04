@@ -23,6 +23,7 @@ import {
 	Repeat,
 	ShieldCheck,
 	Smartphone,
+	TrendingUp,
 	Undo2,
 	Users,
 	WifiOff,
@@ -211,12 +212,20 @@ const stages: Stage[] = [
 			},
 		],
 		visual: (
-			<div className="relative pr-[22%] pb-10">
-				{shot(screens.cropInvoice)}
-				<PhoneShot
-					{...screens.invoiceEmail}
-					className="absolute right-0 -bottom-4 w-[34%] max-w-[230px]"
-				/>
+			<div className="grid gap-5">
+				<div className="relative pr-[22%] pb-10">
+					{shot(screens.cropInvoice)}
+					<PhoneShot
+						{...screens.invoiceEmail}
+						className="absolute right-0 -bottom-4 w-[34%] max-w-[230px]"
+					/>
+				</div>
+				{shot({
+					src: "/screens/feat-billing.webp",
+					width: 1400,
+					height: 400,
+					alt: "Billing periods: Ponsonby Apartments billed weekly, this week’s period open and closing by itself on Monday, last week’s invoiced as INV-0013.",
+				})}
 			</div>
 		),
 	},
@@ -255,6 +264,33 @@ const stages: Stage[] = [
 		),
 	},
 	{
+		id: "profit",
+		step: "Profit & reports",
+		icon: TrendingUp,
+		title: "See which jobs make money.",
+		lead: "Revenue, labour and materials for every approved job, excluding GST.",
+		points: [
+			{
+				icon: TrendingUp,
+				text: "Profit and cost per job, from approved hours and job costs",
+				plan: "reports",
+			},
+			{ icon: Undo2, text: "Rework counted as cost, never as revenue" },
+			{
+				icon: BarChart3,
+				text: "Invoicing, jobs, people and quality reports",
+				plan: "reports",
+			},
+			{ icon: FileText, text: "Any date range, with the data to export" },
+		],
+		visual: shot({
+			src: "/screens/feat-profit.webp",
+			width: 1400,
+			height: 970,
+			alt: "Labour and profit for the last 30 days: billable revenue, labour, materials, profit and cost per job, then profit by job, with the jobs that lost money in red.",
+		}),
+	},
+	{
 		id: "fix",
 		step: "Complaints & rework",
 		icon: MessageSquareWarning,
@@ -282,10 +318,10 @@ const stages: Stage[] = [
 	},
 	{
 		id: "run",
-		step: "Vehicles & reports",
-		icon: BarChart3,
-		title: "Vehicles, equipment and reports.",
-		lead: "WOF and service reminders, and reports on revenue and labour.",
+		step: "Vehicles & live map",
+		icon: Car,
+		title: "Vans and equipment, tracked.",
+		lead: "WOF and service reminders, and an optional live map of who is on duty.",
 		points: [
 			{
 				icon: Car,
@@ -296,11 +332,6 @@ const stages: Stage[] = [
 				icon: Wrench,
 				text: "Reminders before anything expires",
 				plan: "assets",
-			},
-			{
-				icon: BarChart3,
-				text: "Invoicing, labour, profit and quality reports",
-				plan: "reports",
 			},
 			{
 				icon: MapPin,
