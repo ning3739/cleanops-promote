@@ -81,7 +81,7 @@ const feat = {
 
 // True of every plan or of the product itself, so they can be said as figures.
 const stats = [
-	{ value: "15%", label: "GST on every invoice" },
+	{ value: "15%", label: "GST if registered" },
 	{
 		value: money(cheapest.monthly),
 		label: "a month, smallest plan",
@@ -285,7 +285,7 @@ function Home() {
 						</li>
 						<li>
 							<MapPin className="size-4" aria-hidden="true" />
-							Made in {site.company.city}, New Zealand
+							New Zealand–based support
 						</li>
 					</ul>
 
@@ -304,6 +304,28 @@ function Home() {
 							<PhoneShot {...screens.fieldChecklist} priority />
 						</div>
 					</div>
+					<figure className="home-customer">
+						<blockquote>
+							<p>
+								“If I need to check a clean, I just open the job and look at the
+								photos. Saves me chasing them up.”
+							</p>
+						</blockquote>
+						<span className="home-customer-logo">
+							<img
+								src="/brands/five-stars-cleaning.webp"
+								alt=""
+								width={1536}
+								height={1024}
+								loading="lazy"
+								decoding="async"
+							/>
+						</span>
+						<figcaption>
+							Used by{" "}
+							<a href="https://fivestarscleaning.co.nz/">Five Stars Cleaning</a>
+						</figcaption>
+					</figure>
 				</div>
 			</section>
 
@@ -368,12 +390,45 @@ function Home() {
 			<section className="home-section">
 				<div className="home-frame">
 					<div className="home-trust-head">
-						<h2 className="home-title">
-							<strong>
-								Made in {site.company.city} by {site.company.name}.
-							</strong>{" "}
-							Here is how your customers’ information is looked after.
-						</h2>
+						<div>
+							<h2 className="home-title">
+								<strong>Made and supported by {site.company.name}.</strong>{" "}
+								Here is how your customers’ information is looked after.
+							</h2>
+							<figure className="home-founder-note">
+								<blockquote>
+									<p>
+										“I built CleanOps because I wanted checking a finished clean
+										to be as simple as opening the job. When the office is ready
+										to invoice, the hours and photos should already be there.”
+									</p>
+								</blockquote>
+								<figcaption>
+									<img
+										className="home-founder-signature"
+										src="/brands/cleanops-founder-signature.svg"
+										alt=""
+										width={515}
+										height={252}
+										loading="lazy"
+										decoding="async"
+									/>
+									<span className="home-founder-author">
+										<span className="home-founder-avatar">
+											<img
+												src="/brands/cleanops-founder-avatar.webp"
+												alt=""
+												width={576}
+												height={768}
+												loading="lazy"
+												decoding="async"
+											/>
+										</span>
+										Founder, CleanOps
+									</span>
+								</figcaption>
+							</figure>
+						</div>
 						<div className="home-contact">
 							<p>Talk to the people who build it</p>
 							<a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
@@ -465,7 +520,7 @@ function Home() {
 									className="w-full"
 									data-cta={`home-${plan.code.toLowerCase()}`}
 								>
-									Start free trial
+									Try {trialPlan.name} free
 								</ButtonLink>
 							</article>
 						))}

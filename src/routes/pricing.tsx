@@ -75,12 +75,12 @@ function Pricing() {
 				<section className="home-hero page-hero page-hero-tight">
 					<div className="home-frame">
 						<h1>
-							<strong>Choose a plan for your team.</strong> Pay per cleaner.
-							Office logins are free and unlimited.
+							<strong>Compare plans for your team.</strong> Field seats
+							included. Unlimited free office logins.
 						</h1>
 						<p className="home-note">
-							Try {trialPlan.name} free for {site.trialDays} days. No credit
-							card required. NZD, excluding GST.
+							{site.trialDays}-day free {trialPlan.name} trial. Pick a paid
+							plan later. No card needed. NZD excl. GST.
 						</p>
 					</div>
 				</section>
@@ -165,7 +165,7 @@ function Pricing() {
 											className="plan-button"
 											data-cta={`pricing-${plan.code.toLowerCase()}`}
 										>
-											Start free trial
+											Try {trialPlan.name} free
 										</ButtonLink>
 										<dl className="plan-capacity">
 											<div>
@@ -211,10 +211,11 @@ function Pricing() {
 						</div>
 						<div className="seat-note">
 							<p>
-								One seat = one cleaner using the app, contractors included.
-								Extra storage is {money(storageOveragePerGb)} per GB.
+								Active field staff, contractors and new field invites count.
+								Extra storage is {money(storageOveragePerGb)} per extra GB per
+								month.
 							</p>
-							<a href="#compare">Compare every feature ↓</a>
+							<a href="#compare">Compare plan differences ↓</a>
 						</div>
 						{/* Stripe's own badge, unaltered (stripe.com/newsroom/information), shown only here: its mark terms allow it on
 				    the part of a site about payments. Blurple on light, white on dark. */}

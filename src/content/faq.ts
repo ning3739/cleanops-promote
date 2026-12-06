@@ -46,7 +46,7 @@ export const pricingFaq = [
 	{
 		question: "What counts as a seat?",
 		answer:
-			"One cleaner using the app, contractors included. Office logins are free.",
+			"A seat covers an active field worker, including contractors, or a pending invitation for a new field worker. Office logins are free.",
 	},
 	{
 		question: "Can I change plan later?",
@@ -55,7 +55,7 @@ export const pricingFaq = [
 	{
 		question: "What happens when the trial ends?",
 		answer:
-			"Nothing is deleted. The account is read-only for 30 days until you pick a plan, and export still works.",
+			"Without a paid plan, you have 30 days of read-only access to export your data before it’s deleted.",
 	},
 	{
 		question: "Is there an annual price?",

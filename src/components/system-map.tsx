@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { FeatureKey } from "#/content/plans";
+import { LogoMark } from "./logo";
 import { PlanTag } from "./plan-tag";
 import { StoreBadges } from "./store-badges";
 import { XeroLogo } from "./xero-logo";
@@ -277,7 +278,10 @@ export function SystemMap() {
 					className="home-node home-node-core"
 					data-state={now.at === "core" ? "now" : "on"}
 				>
-					<strong>CleanOps</strong>
+					<strong className="inline-flex items-center gap-2">
+						<LogoMark className="size-5 shrink-0 text-brand" />
+						CleanOps
+					</strong>
 					<span>One record per job</span>
 					<ul className="home-core-records">
 						{records.map((record) => (

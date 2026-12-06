@@ -169,7 +169,7 @@ const stages: Stage[] = [
 		step: "Job review",
 		icon: BookCheck,
 		title: "Review the job, then approve.",
-		lead: "Hours, photos and checklist on one screen. Approving sends hours to payroll and the job to billing.",
+		lead: "Hours, photos and the checklist on one screen. Approval clears jobs for billing and hours for export.",
 		points: [
 			{ icon: CircleCheck, text: "Approve or send back with a reason" },
 			{
@@ -204,7 +204,7 @@ const stages: Stage[] = [
 			},
 			{
 				icon: XeroLogo,
-				text: "Sent to Xero with a Pay now link; payments sync back",
+				text: "Connect Xero to send invoices and sync payments",
 			},
 			{
 				icon: CalendarClock,
