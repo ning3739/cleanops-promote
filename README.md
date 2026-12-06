@@ -45,9 +45,9 @@ The Cloudflare Worker is `cleanops-promote`, in account `5ba1ad835c592acfaf24023
 `wrangler.jsonc` binds only `cleanops.nz`; `app.cleanops.nz` and mail DNS records are managed separately.
 
 - Pull requests and pushes to `main` run `.github/workflows/ci.yml`: Node 24, `npm ci`, type checking, lint,
-  production build, and a Wrangler deployment dry run.
+  production build, a smoke test of the built Worker in local preview, and a Wrangler deployment dry run.
 - A successful CI run for a push to `main` starts `.github/workflows/deploy.yml`. It checks out that exact commit,
-  runs the checks again, deploys to Cloudflare, then checks all seven public pages and key assets over HTTPS.
+  builds it, checks all seven pages and key assets in local Worker preview, then deploys it to Cloudflare.
 - Production runs are serialized. A superseded commit is skipped before deployment. Pull requests never deploy.
 - The **Deploy to Cloudflare** workflow also supports manual runs on `main`, including the same checks.
 - Revert a bad commit on `main` to trigger a checked deployment of the reverted code.
@@ -65,7 +65,10 @@ token cannot publish Workers. Store the token in GitHub Actions secrets, not a w
 See [Cloudflare's GitHub Actions guide](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/)
 and [custom domain guide](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/).
 
-For a local deployment with a suitable token already in the environment:
+The public domain only serves traffic from New Zealand. From a New Zealand network, run
+`npm run smoke -- https://cleanops.nz` to verify the live domain after a release.
+
+For a local deployment from a New Zealand network with a suitable token already in the environment:
 
 ```bash
 npm run typecheck

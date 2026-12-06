@@ -28,5 +28,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run build
+      - name: Smoke test the built Worker
+        run: npm run smoke:preview
       - name: Validate Worker deployment bundle
         run: npx wrangler deploy --dry-run
