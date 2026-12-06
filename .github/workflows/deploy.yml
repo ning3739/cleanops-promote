@@ -50,6 +50,8 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run build
+      - name: Smoke test the built Worker
+        run: npm run smoke:preview
       - name: Skip superseded commits
         id: current
         env:
@@ -68,6 +70,3 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-      - name: Check the live website
-        if: steps.current.outputs.deploy == 'true'
-        run: npm run smoke -- https://cleanops.nz

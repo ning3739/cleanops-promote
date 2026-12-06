@@ -17,6 +17,7 @@
     "sync-plans": "node scripts/sync-plans.mjs",
     "check-plans": "node scripts/sync-plans.mjs --check",
     "smoke": "node scripts/smoke.mjs",
+    "smoke:preview": "node scripts/smoke-preview.mjs",
     "deploy": "npm run build && wrangler deploy",
     "generate-routes": "tsr generate"
   },
