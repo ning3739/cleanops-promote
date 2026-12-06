@@ -441,6 +441,31 @@ img.xero-logo { display: block; width: 32px; height: 32px; flex-shrink: 0; objec
 .home-stage { position: relative; height: 560px; margin: 64px calc(-1 * var(--frame-pad)) 0; overflow: hidden; border-top: 1px solid var(--line); background: var(--surface); }
 .home-stage-office { position: absolute; top: 56px; left: 6%; width: 74%; height: auto; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-overlay); }
 .home-stage-phone { position: absolute; top: 36px; right: 6%; width: 21%; max-width: 250px; filter: drop-shadow(0 20px 30px rgba(20, 24, 33, .18)); }
+.home-customer {
+	display: grid;
+	grid-template-areas: "logo quote" "logo credit";
+	grid-template-columns: auto minmax(0, 680px);
+	justify-content: center;
+	align-items: center;
+	gap: 8px 28px;
+	margin-inline: calc(-1 * var(--frame-pad));
+	padding: 32px var(--frame-pad);
+	border-top: 1px solid var(--line);
+	background: var(--surface-sunken);
+}
+.home-customer blockquote {
+	grid-area: quote;
+	color: var(--ink);
+	font-size: clamp(20px, 2.4vw, 24px);
+	font-weight: 500;
+	line-height: 1.4;
+	letter-spacing: -.015em;
+}
+.home-customer-logo { grid-area: logo; position: relative; width: 84px; aspect-ratio: 21 / 19; overflow: hidden; border-radius: var(--radius-sm); background: #fff; }
+/* The supplied artwork sits inside a large white margin. */
+.home-customer-logo img { position: absolute; top: 50%; left: 50%; width: 188%; max-width: none; height: auto; transform: translate(-50%, -50%); }
+.home-customer figcaption { grid-area: credit; color: var(--ink-muted); font-size: 14px; }
+.home-customer a { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 
 /* Figures, between hairlines, like a ledger. */
 .home-stats dl { display: grid; grid-template-columns: repeat(4, 1fr); padding-inline: 0; }
@@ -678,6 +703,8 @@ img.xero-logo { display: block; width: 32px; height: 32px; flex-shrink: 0; objec
  .home-stage { height: 340px; margin-top: 44px; }
  .home-stage-office { top: 32px; left: 20px; width: 150%; }
  .home-stage-phone { top: 64px; right: 16px; width: 36%; }
+ .home-customer { grid-template-areas: "quote quote" "logo credit"; grid-template-columns: auto minmax(0, 1fr); gap: 12px; padding-block: 24px; }
+ .home-customer-logo { width: 56px; }
  .home-stats dl > div { padding: 24px var(--frame-pad); }
  .home-stats dd { font-size: 28px; }
  .home-stats dt { font-size: 13px; }
@@ -702,6 +729,17 @@ img.xero-logo { display: block; width: 32px; height: 32px; flex-shrink: 0; objec
 
 .home-trust-head { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); align-items: end; gap: 48px; margin-bottom: 56px; }
 .home-trust-head .home-title { margin-bottom: 0; }
+.home-founder-note { max-width: 600px; margin-top: 24px; }
+.home-founder-note figcaption { margin-top: 8px; color: var(--ink-muted); font-size: 14px; }
+.home-founder-signature { display: block; width: min(208px, 100%); height: auto; margin-bottom: 4px; }
+:root[data-theme="dark"] .home-founder-signature { filter: invert(1); }
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme="light"]) .home-founder-signature { filter: invert(1); }
+}
+.home-founder-author { display: flex; align-items: center; gap: 10px; }
+.home-founder-avatar { position: relative; flex: none; width: 48px; aspect-ratio: 1; overflow: hidden; border-radius: var(--radius-pill); }
+/* Centre the face from the original portrait within the avatar. */
+.home-founder-avatar img { position: absolute; top: 50%; left: 50%; width: 260%; max-width: none; height: auto; transform: translate(-51.5%, -44%); }
 .home-contact { display: flex; flex-direction: column; gap: 4px; padding-left: 24px; border-left: 1px solid var(--line); font-size: 14px; }
 .home-contact p { color: var(--ink-subtle); }
 .home-contact a { color: var(--ink); font-size: 16px; font-weight: 600; text-decoration: none; }
