@@ -130,7 +130,7 @@ export const filmJsonLd: JsonLd = {
 	"@type": "VideoObject",
 	name: "From quote to paid, in CleanOps",
 	description:
-		"One cleaning job in CleanOps and Xero: a quote the customer accepts on their phone, a recurring job, the field app, review, a GST invoice paid by card, timesheets to Xero Payroll, and rework after a complaint.",
+		"One cleaning job in CleanOps and Xero: a quote the customer accepts on their phone, a recurring job, the schedule, the field app on iPhone and Android, review, a GST invoice paid by card, hours to payroll, and rework after a complaint.",
 	thumbnailUrl: `${site.origin}${recording.poster}`,
 	contentUrl: `${site.origin}${recording.src}`,
 	uploadDate: recording.published,

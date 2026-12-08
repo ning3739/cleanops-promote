@@ -15,9 +15,9 @@ import {
 	useRef,
 	useState,
 } from "react";
-import { recording, screens } from "#/content/screens";
+import { recording } from "#/content/screens";
 
-// The total rounds, like the "111s" on the start button; the position counts whole seconds gone.
+// The total rounds, like the "102s" on the start button; the position counts whole seconds gone.
 const clock = (seconds: number, round = Math.floor) => {
 	const s = Math.max(0, round(seconds));
 	return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
@@ -143,9 +143,8 @@ export function DemoVideo() {
 				ref={ref}
 				playsInline
 				preload="none"
-				poster={screens.officeToday.src}
+				poster={recording.poster}
 				aria-label="CleanOps product walkthrough"
-				className="block aspect-video w-full bg-surface object-cover"
 				onClick={started ? toggle : start}
 				onPlay={() => {
 					setPlaying(true);
@@ -195,7 +194,7 @@ export function DemoVideo() {
 					aria-label={`Play the ${recording.seconds}-second CleanOps product walkthrough with sound`}
 				>
 					<span>
-						<Play className="size-5" aria-hidden="true" />
+						<Play aria-hidden="true" />
 						Watch the overview
 						<span className="demo-duration">{recording.seconds}s</span>
 					</span>

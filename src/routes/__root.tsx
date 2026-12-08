@@ -1,5 +1,4 @@
 import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
-import { MotionRoot } from "#/components/motion-root";
 import { NotFound } from "#/components/not-found";
 import { RouteFocus } from "#/components/route-focus";
 import { SiteFooter } from "#/components/site-footer";
@@ -18,7 +17,17 @@ export const Route = createRootRoute({
 		meta: [
 			{ charSet: "utf-8" },
 			{ name: "viewport", content: "width=device-width, initial-scale=1" },
-			{ name: "theme-color", content: "#006d87" },
+			// The wall behind the board (the bg token), light and dark.
+			{
+				name: "theme-color",
+				content: "#e6e8eb",
+				media: "(prefers-color-scheme: light)",
+			},
+			{
+				name: "theme-color",
+				content: "#090a0c",
+				media: "(prefers-color-scheme: dark)",
+			},
 			{ property: "og:site_name", content: site.name },
 			{ property: "og:locale", content: "en_NZ" },
 			{ property: "og:type", content: "website" },
@@ -71,16 +80,16 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 			<body>
 				<a
 					href="#main"
-					className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-surface focus:px-4 focus:py-2"
+					className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-ink focus:px-4 focus:py-2 focus:font-bold focus:text-ink-inverse"
 				>
 					Skip to content
 				</a>
 				<SiteHeader />
 				<main id="main" tabIndex={-1} className="outline-none">
-					{children}
+					{/* One framed board per page (DESIGN.md): every route draws inside it. */}
+					<div className="board">{children}</div>
 				</main>
 				<SiteFooter />
-				<MotionRoot />
 				<RouteFocus />
 				<Scripts />
 			</body>

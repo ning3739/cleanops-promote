@@ -1,5 +1,5 @@
-// The CleanOps mark (cleanops/docs/assets/cleanops-mark.svg): a ring with one square corner.
-export function LogoMark({ className = "size-7" }: { className?: string }) {
+// The CleanOps mark (cleanops/docs/assets/cleanops-mark.svg): a ring with one square corner, in the board's ink.
+export function LogoMark({ className = "" }: { className?: string }) {
 	return (
 		<svg viewBox="0 0 26 26" className={className} aria-hidden="true">
 			<path
@@ -13,9 +13,9 @@ export function LogoMark({ className = "size-7" }: { className?: string }) {
 
 export function Logo() {
 	return (
-		<span className="inline-flex items-center gap-2.5 text-ink">
-			<LogoMark className="size-7 text-brand" />
-			<span className="text-[19px] font-semibold tracking-tight">CleanOps</span>
+		<span className="logo">
+			<LogoMark />
+			<span className="logo-word">CleanOps</span>
 		</span>
 	);
 }

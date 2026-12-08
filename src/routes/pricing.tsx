@@ -8,10 +8,8 @@ import {
 } from "motion/react";
 import { useEffect, useState } from "react";
 import { ButtonLink } from "#/components/button";
-import { GradientCanvas } from "#/components/gradient-canvas";
-import { Closing, MoreLink } from "#/components/marketing";
+import { Closing, Faq, MoreLink, Tick } from "#/components/marketing";
 import { MotionProvider } from "#/components/motion-provider";
-import { Faq } from "#/components/section";
 import { pricingFaq } from "#/content/faq";
 import {
 	everyPlan,
@@ -49,8 +47,8 @@ function Price({ amount }: { amount: string }) {
 			return;
 		}
 		const controls = animate(value, Number(amount), {
-			duration: 0.45,
-			ease: [0.25, 0.1, 0.25, 1],
+			duration: 0.2,
+			ease: [0.2, 0, 0, 1],
 		});
 		return () => controls.stop();
 	}, [amount, reduceMotion, value]);
@@ -67,266 +65,251 @@ const billingOptions = [
 	{ value: "annual", label: "Yearly" },
 ] as const;
 
+// The plans as three columns between rules on the board, under one strip of tape: no cards. The plan the trial is on
+// is flagged in tape and carries the black button.
 function Pricing() {
 	const [billing, setBilling] = useState<"monthly" | "annual">("monthly");
 	return (
 		<MotionProvider>
-			<div className="home">
-				<section className="home-hero page-hero page-hero-tight">
-					<div className="home-frame">
-						<h1>
-							<strong>Compare plans for your team.</strong> Field seats
-							included. Unlimited free office logins.
-						</h1>
-						<p className="home-note">
-							{site.trialDays}-day free {trialPlan.name} trial. Pick a paid
-							plan later. No card needed. NZD excl. GST.
-						</p>
-					</div>
-				</section>
-				<section className="home-section page-plans">
-					<div className="home-frame">
-						<div className="billing-row">
-							<fieldset aria-label="Billing period" className="billing-switch">
-								{billingOptions.map((option) => (
-									<button
-										key={option.value}
-										type="button"
-										aria-pressed={billing === option.value}
-										onClick={() => setBilling(option.value)}
-									>
-										{billing === option.value && (
-											<m.span
-												layoutId="billing-pill"
-												className="billing-pill"
-												aria-hidden="true"
-												transition={{
-													type: "spring",
-													stiffness: 500,
-													damping: 38,
-												}}
-											/>
-										)}
-										<span>{option.label}</span>
-									</button>
-								))}
-							</fieldset>
-							<p>Two months free with yearly billing.</p>
-						</div>
-						<div className="plans-grid">
-							{plans.map((plan, index) => {
-								const previous = plans[index - 1];
-								const added = featureLabels.filter(
-									(f) =>
-										hasFeature(plan, f.key) &&
-										(!previous || !hasFeature(previous, f.key)),
-								);
-								return (
-									<article
-										key={plan.code}
-										className={`plan-column ${plan.code === trialPlan.code ? "is-featured" : ""}`}
-									>
-										{plan.code === trialPlan.code && (
-											<span className="plan-badge">
-												{site.trialDays}-day free trial
-											</span>
-										)}
-										{plan.features.includes("customer_portal") && (
-											<span className="plan-badge price-card-badge-quiet">
-												Adds the customer page
-											</span>
-										)}
-										<header>
-											<h2>{plan.name}</h2>
-											<p>{planAudience[plan.code]}</p>
-										</header>
-										<div className="plan-price" aria-live="polite">
-											<strong>
-												<Price
-													amount={
-														billing === "monthly" ? plan.monthly : plan.annual
-													}
-												/>
-											</strong>
-											<span>
-												/ {billing === "monthly" ? "month" : "year"} + GST
-											</span>
-										</div>
-										<p className="plan-billing-note">
-											{billing === "monthly"
-												? `${money(plan.annual)} / year with yearly billing`
-												: "Billed yearly. Extra cleaners and storage billed monthly."}
-										</p>
-										<ButtonLink
-											href={site.app.register}
-											intent={
-												plan.code === trialPlan.code ? "primary" : "secondary"
+			<section className="page-hero">
+				<h1>Compare plans for your team.</h1>
+				<p className="page-lead">
+					Cleaners included in every plan. Unlimited free office logins.
+				</p>
+				<p className="note">
+					{site.trialDays}-day free {trialPlan.name} trial. Pick a paid plan
+					later. No card needed. NZD excl. GST.
+				</p>
+			</section>
+			<section className="sec">
+				<div className="billing-row">
+					<fieldset aria-label="Billing period" className="billing-switch">
+						{billingOptions.map((option) => (
+							<button
+								key={option.value}
+								type="button"
+								aria-pressed={billing === option.value}
+								onClick={() => setBilling(option.value)}
+							>
+								{billing === option.value && (
+									<m.span
+										layoutId="billing-pill"
+										className="billing-pill"
+										aria-hidden="true"
+										transition={{ duration: 0.16, ease: [0.2, 0, 0, 1] }}
+									/>
+								)}
+								<span>{option.label}</span>
+							</button>
+						))}
+					</fieldset>
+					<p>Two months free with yearly billing.</p>
+				</div>
+				<div className="plans">
+					{plans.map((plan, index) => {
+						const previous = plans[index - 1];
+						const added = featureLabels.filter(
+							(f) =>
+								hasFeature(plan, f.key) &&
+								(!previous || !hasFeature(previous, f.key)),
+						);
+						return (
+							<article key={plan.code} className="plan">
+								<p className="plan-flags">
+									{plan.code === trialPlan.code && (
+										<span className="tag tag-tape">
+											{site.trialDays}-day free trial
+										</span>
+									)}
+									{plan.features.includes("customer_portal") && (
+										<span className="tag tag-brand">
+											Adds the customer page
+										</span>
+									)}
+								</p>
+								<header>
+									<h2>{plan.name}</h2>
+									<p>{planAudience[plan.code]}</p>
+								</header>
+								<div className="plan-price" aria-live="polite">
+									<strong>
+										<Price
+											amount={
+												billing === "monthly" ? plan.monthly : plan.annual
 											}
-											className="plan-button"
-											data-cta={`pricing-${plan.code.toLowerCase()}`}
-										>
-											Try {trialPlan.name} free
-										</ButtonLink>
-										<dl className="plan-capacity">
-											<div>
-												<dt>Cleaners included</dt>
-												<dd>{plan.seats}</dd>
-											</div>
-											<div>
-												<dt>Extra cleaner / month</dt>
-												<dd>{money(plan.extraSeat)}</dd>
-											</div>
-											<div>
-												<dt>Storage</dt>
-												<dd>{plan.storageGb} GB</dd>
-											</div>
-											<div>
-												<dt>Office logins</dt>
-												<dd>Unlimited</dd>
-											</div>
-										</dl>
-										<div className="plan-features">
-											<h3>
-												{previous
-													? `Everything in ${previous.name}, plus`
-													: "Included in Starter"}
-											</h3>
-											<ul>
-												{(previous
-													? added.map((f) => f.label)
-													: [
-															"Jobs, schedule and the CleanOps app",
-															"Checklists and photos",
-															"GST invoices and Xero",
-															"Hours export",
-														]
-												).map((label) => (
-													<li key={label}>{label}</li>
-												))}
-											</ul>
-										</div>
-									</article>
-								);
-							})}
-						</div>
-						<div className="seat-note">
-							<p>
-								Active field staff, contractors and new field invites count.
-								Extra storage is {money(storageOveragePerGb)} per extra GB per
-								month.
-							</p>
-							<a href="#compare">Compare plan differences ↓</a>
-						</div>
-						{/* Stripe's own badge, unaltered (stripe.com/newsroom/information), shown only here: its mark terms allow it on
+										/>
+									</strong>
+									<span>
+										/ {billing === "monthly" ? "month" : "year"} + GST
+									</span>
+								</div>
+								<p className="plan-billing-note">
+									{billing === "monthly"
+										? `${money(plan.annual)} / year with yearly billing`
+										: "Billed yearly. Extra cleaners and storage billed monthly."}
+								</p>
+								<ButtonLink
+									href={site.app.register}
+									intent={
+										plan.code === trialPlan.code ? "primary" : "secondary"
+									}
+									className="plan-button"
+									data-cta={`pricing-${plan.code.toLowerCase()}`}
+								>
+									Start free trial
+								</ButtonLink>
+								<dl className="plan-capacity">
+									<div>
+										<dt>Cleaners included</dt>
+										<dd>{plan.seats}</dd>
+									</div>
+									<div>
+										<dt>Extra cleaner / month</dt>
+										<dd>{money(plan.extraSeat)}</dd>
+									</div>
+									<div>
+										<dt>Storage</dt>
+										<dd>{plan.storageGb} GB</dd>
+									</div>
+									<div>
+										<dt>Office logins</dt>
+										<dd>Unlimited</dd>
+									</div>
+								</dl>
+								<div className="plan-features">
+									<h3>
+										{previous
+											? `Everything in ${previous.name}, plus`
+											: "Included in Starter"}
+									</h3>
+									<ul>
+										{(previous
+											? added.map((f) => f.label)
+											: [
+													"Jobs, schedule and the CleanOps app",
+													"Checklists and photos",
+													"GST invoices and Xero",
+													"Hours export",
+												]
+										).map((label) => (
+											<li key={label}>
+												<Tick />
+												{label}
+											</li>
+										))}
+									</ul>
+								</div>
+							</article>
+						);
+					})}
+				</div>
+				<div className="plan-notes">
+					<p>
+						Active field staff, contractors and new field invites count. Extra
+						storage is {money(storageOveragePerGb)} per extra GB per month.
+					</p>
+					<a href="#compare">Compare plan differences ↓</a>
+				</div>
+				{/* Stripe's own badge, unaltered (stripe.com/newsroom/information), shown only here: its mark terms allow it on
 				    the part of a site about payments. Blurple on light, white on dark. */}
-						<div className="payment-note">
-							<p>
-								Card payments for your subscription are handled by Stripe. We
-								never see or store your card number.
-							</p>
-							<a href="https://stripe.com" className="stripe-badge">
-								<img
-									src="/badges/powered-by-stripe-blurple.svg"
-									alt="Powered by Stripe"
-									width={150}
-									height={34}
-									className="stripe-badge-light"
-								/>
-								<img
-									src="/badges/powered-by-stripe-white.svg"
-									alt="Powered by Stripe"
-									width={150}
-									height={34}
-									className="stripe-badge-dark"
-								/>
-							</a>
-						</div>
-						<GradientCanvas className="page-plans-canvas" />
-					</div>
-				</section>
-				<section id="compare" className="home-section comparison-section">
-					<div className="home-frame">
-						<h2 className="home-title">
-							<strong>Compare plans.</strong> Only what differs is listed.
-						</h2>
-						<p className="page-lead">Every plan includes {everyPlan}</p>
-						<p className="table-scroll-note">
-							Scroll across to compare all three plans.
-						</p>
-						<section
-							className="comparison-scroll"
-							// biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard users need to scroll the wide comparison table.
-							tabIndex={0}
-							aria-label="Plan comparison. Scroll horizontally on smaller screens."
-						>
-							<table className="comparison-table">
-								<caption className="sr-only">CleanOps plan features</caption>
-								<thead>
-									<tr>
-										<th scope="col">Features</th>
-										{plans.map((plan) => (
-											<th key={plan.code} scope="col">
-												{plan.name}
-											</th>
-										))}
-									</tr>
-								</thead>
-								<tbody>
-									<tr>
-										<th scope="row">Field staff included</th>
-										{plans.map((plan) => (
-											<td key={plan.code}>{plan.seats}</td>
-										))}
-									</tr>
-									<tr>
-										<th scope="row">Storage included</th>
-										{plans.map((plan) => (
-											<td key={plan.code}>{plan.storageGb} GB</td>
-										))}
-									</tr>
-									{featureLabels.map((feature) => (
-										<tr key={feature.key}>
-											<th scope="row">{feature.label}</th>
-											{plans.map((plan) => (
-												<td key={plan.code}>
-													{hasFeature(plan, feature.key) ? (
-														<>
-															<span
-																aria-hidden="true"
-																className="included-mark"
-															>
-																✓
-															</span>
-															<span className="sr-only">Included</span>
-														</>
-													) : (
-														<>
-															<span aria-hidden="true">—</span>
-															<span className="sr-only">Not included</span>
-														</>
-													)}
-												</td>
-											))}
-										</tr>
+				<div className="plan-notes">
+					<p>
+						Card payments for your subscription are handled by Stripe. We never
+						see or store your card number.
+					</p>
+					<a href="https://stripe.com" className="stripe-badge">
+						<img
+							src="/badges/powered-by-stripe-blurple.svg"
+							alt="Powered by Stripe"
+							width={150}
+							height={34}
+							className="stripe-badge-light"
+						/>
+						<img
+							src="/badges/powered-by-stripe-white.svg"
+							alt="Powered by Stripe"
+							width={150}
+							height={34}
+							className="stripe-badge-dark"
+						/>
+					</a>
+				</div>
+			</section>
+			<section id="compare" className="sec sec-row">
+				<div>
+					<h2>Compare plans.</h2>
+					<p className="sec-lead">Only what differs is listed.</p>
+				</div>
+				<div>
+					<p className="sec-lead">Every plan includes {everyPlan}</p>
+					<p className="table-scroll-note">
+						Scroll across to compare all three plans.
+					</p>
+					<section
+						className="comparison-scroll mt-6"
+						// biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard users need to scroll the wide comparison table.
+						tabIndex={0}
+						aria-label="Plan comparison. Scroll horizontally on smaller screens."
+					>
+						<table className="comparison-table">
+							<caption className="sr-only">CleanOps plan features</caption>
+							<thead>
+								<tr>
+									<th scope="col">Features</th>
+									{plans.map((plan) => (
+										<th key={plan.code} scope="col">
+											{plan.name}
+										</th>
 									))}
-								</tbody>
-							</table>
-						</section>
-					</div>
-				</section>
-				<section className="home-section">
-					<div className="home-frame home-faq">
-						<div>
-							<h2 className="home-title">
-								<strong>Pricing questions.</strong> Anything else, email us.
-							</h2>
-							<MoreLink href="/help">Help and setup</MoreLink>
-						</div>
-						<Faq items={pricingFaq} />
-					</div>
-				</section>
-				<Closing />
-			</div>
+								</tr>
+							</thead>
+							<tbody>
+								<tr>
+									<th scope="row">Cleaners included</th>
+									{plans.map((plan) => (
+										<td key={plan.code}>{plan.seats}</td>
+									))}
+								</tr>
+								<tr>
+									<th scope="row">Storage included</th>
+									{plans.map((plan) => (
+										<td key={plan.code}>{plan.storageGb} GB</td>
+									))}
+								</tr>
+								{featureLabels.map((feature) => (
+									<tr key={feature.key}>
+										<th scope="row">{feature.label}</th>
+										{plans.map((plan) => (
+											<td key={plan.code}>
+												{hasFeature(plan, feature.key) ? (
+													<>
+														<Tick />
+														<span className="sr-only">Included</span>
+													</>
+												) : (
+													<>
+														<span aria-hidden="true" className="none" />
+														<span className="sr-only">Not included</span>
+													</>
+												)}
+											</td>
+										))}
+									</tr>
+								))}
+							</tbody>
+						</table>
+					</section>
+				</div>
+			</section>
+			<section className="sec sec-row">
+				<div>
+					<h2>Pricing questions.</h2>
+					<p className="sec-lead">Anything else, email us.</p>
+					<MoreLink href="/help">Help and setup</MoreLink>
+				</div>
+				<Faq items={pricingFaq} />
+			</section>
+			<Closing />
 		</MotionProvider>
 	);
 }

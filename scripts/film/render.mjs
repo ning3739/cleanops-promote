@@ -4,8 +4,9 @@
 //   node scripts/film/render.mjs path/to/soundtrack.wav --mixed   (a soundtrack already cut, faded and levelled, such as
 //                                                                  the audio of the current film, used as it is)
 // PLAYWRIGHT_CHANNEL=chrome uses the installed Chrome when Playwright's own browser is not downloaded.
-// story.html reads the screen recordings (rec-*.mp4, 1440×900) and phone captures (1206×2622) from scripts/film/a/; they
-// are not in git. Record and capture them as the README describes.
+// story.html reads the screen recordings (rec-*.mp4, 1440×900) and the field app's recordings (phone-ios-*.mp4 and
+// phone-android-*.mp4, cut by phone-clips.sh) from scripts/film/a/; they are not in git. Record them as the README
+// describes.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -37,8 +38,8 @@ for (let i = 0; i < total; i++) {
 await browser.close();
 
 // The track's beat drops 17 s in and breaks down at 49 s. Starting the track 1.8 s in lands the drop on the cut to the
-// recurring job (story 15.2 s) and the breakdown inside the customer's online invoice. The soundtrack is mixed once, then
-// each encode reuses it.
+// recurring job (story 15.2 s) and the breakdown on the cut to the office's review (story 47.2 s). The soundtrack is
+// mixed once, then each encode reuses it.
 const seconds = total / fps;
 const media = `${here}../../public/media`;
 const audio = join(tmpdir(), "cleanops-film-audio.wav");

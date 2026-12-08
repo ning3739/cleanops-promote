@@ -7,7 +7,7 @@ export const screens = {
 	officeToday: {
 		src: "/screens/office-today.webp",
 		...desktop,
-		alt: "The office Today page: three jobs today, unpaid and overdue invoices, open service issues, who is on duty, and Xero connected.",
+		alt: "The office Today page: today’s board, what needs the office, who is on duty and the money still to collect.",
 	},
 	officeSchedule: {
 		src: "/screens/office-schedule.webp",
@@ -47,7 +47,7 @@ export const screens = {
 	fieldSchedule: {
 		src: "/screens/field-schedule.webp",
 		...phone,
-		alt: "The next fortnight of jobs in the CleanOps app, each waiting for the cleaner to confirm.",
+		alt: "The coming jobs in the CleanOps app: confirmed, declined and those still waiting for the cleaner’s answer.",
 	},
 	portalVisits: {
 		src: "/screens/portal-visits.webp",
@@ -77,36 +77,82 @@ export const screens = {
 	// Close-ups cut from the desktop captures, for feature cards.
 	cropSchedule: {
 		src: "/screens/crop-schedule.webp",
-		width: 1400,
-		height: 851,
+		width: 1362,
+		height: 743,
 		alt: "The week by person: who is going where, who confirmed, and the jobs nobody has yet.",
 	},
 	cropReview: {
 		src: "/screens/crop-review.webp",
-		width: 800,
-		height: 1200,
-		alt: "Reviewing a finished job: time on site, the photo and the completed checklist.",
+		width: 900,
+		height: 1800,
+		alt: "Reviewing a finished job: time on site, the photos and the completed checklist.",
 	},
 	cropInvoice: {
 		src: "/screens/crop-invoice.webp",
-		width: 1400,
-		height: 770,
-		alt: "A paid invoice: one line per job, GST at 15%, and the payment from Xero.",
+		width: 1362,
+		height: 903,
+		alt: "A paid invoice: its lines, GST at 15%, and the payment from Xero.",
 	},
 } as const;
 
-// The product film: screen recordings of one job going from quote to paid through CleanOps and Xero, with music ("Upbeat Happy Corporate" by
-// kornevmusic, Pixabay Content License, free for commercial use; pixabay.com/music/corporate-upbeat-happy-corporate-487426).
-// README, "The film".
+// The field app's recordings (scripts/film/phone-clips.sh; README, "The field app's recordings"): the same six
+// moments on the iPhone simulator and on the Android emulator, each a few seconds that loop.
+const iosClip = { width: 600, height: 1304 };
+const androidClip = { width: 540, height: 1212 };
+const clip = (name: string, alt: string) => ({
+	ios: {
+		src: `/media/app/ios-${name}.mp4`,
+		poster: `/media/app/ios-${name}.webp`,
+		...iosClip,
+		alt: `${alt} Recorded on an iPhone.`,
+	},
+	android: {
+		src: `/media/app/android-${name}.mp4`,
+		poster: `/media/app/android-${name}.webp`,
+		...androidClip,
+		alt: `${alt} Recorded on an Android phone.`,
+	},
+});
+export const fieldClips = {
+	today: clip(
+		"today",
+		"The CleanOps app’s Today screen: the day’s jobs, the one under way boxed in blue.",
+	),
+	job: clip(
+		"job",
+		"A job in the CleanOps app: the address, time on site, its checklist, photos, notes and extras.",
+	),
+	checklist: clip(
+		"checklist",
+		"The job’s checklist in the CleanOps app: two items ticked, the count going from 7 to 9 of 15.",
+	),
+	photos: clip(
+		"photos",
+		"The job’s photos in the CleanOps app, opened one by one.",
+	),
+	schedule: clip(
+		"schedule",
+		"The coming days in the CleanOps app, with jobs still waiting for the cleaner’s answer.",
+	),
+	hours: clip(
+		"hours",
+		"The CleanOps app’s Hours screen: the running timer, this pay period and each day’s records.",
+	),
+} as const;
+
+// The product film: what CleanOps is in its first six seconds, then one job from quote to paid in screen recordings of
+// the office and of the field app on an iPhone and an Android phone, then the plans' extras. With music ("Upbeat Happy
+// Corporate" by kornevmusic, Pixabay Content License, free for commercial use;
+// pixabay.com/music/corporate-upbeat-happy-corporate-487426). README, "The film".
 // Rendered by scripts/film/render.mjs in four versions; the player lists them in this order and the browser takes the
 // first it can play: 720p on narrow screens, AV1 WebM where supported (about two-thirds the size), H.264 MP4 otherwise.
 const PHONE = "(max-width: 767px)";
 export const recording = {
 	src: "/media/how-it-works.mp4",
 	poster: "/media/how-it-works-poster.webp",
-	seconds: 111,
+	seconds: 102,
 	// When this cut went up, for search engines' video results (content/seo.ts). Change it when the film is re-rendered.
-	published: "2026-12-05",
+	published: "2026-12-08",
 	sources: [
 		{
 			src: "/media/how-it-works-720.webm",
