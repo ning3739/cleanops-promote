@@ -9,12 +9,11 @@ import {
 	Sun,
 	WifiOff,
 } from "lucide-react";
-import { GradientCanvas } from "#/components/gradient-canvas";
 import { MoreLink } from "#/components/marketing";
-import { PhoneShot } from "#/components/screens";
+import { PhoneClip } from "#/components/screens";
 import { StoreBadges } from "#/components/store-badges";
 import { photos } from "#/content/photos";
-import { screens } from "#/content/screens";
+import { fieldClips } from "#/content/screens";
 import { pageHead } from "#/content/seo";
 import { site } from "#/site";
 
@@ -97,122 +96,159 @@ const setup = [
 
 function FieldAppPage() {
 	return (
-		<div className="home">
-			<section className="home-hero page-hero">
-				<div className="home-frame">
-					<h1>
-						<strong>The CleanOps app.</strong> Jobs, checklists, photos and
-						hours on your phone. Free for invited cleaners.
-					</h1>
-					<div className="page-app-badges">
+		<>
+			<section className="app-hero">
+				<div className="app-hero-copy">
+					<h1>The CleanOps app.</h1>
+					<p className="page-lead">
+						Jobs, checklists, photos and hours on your phone. Free for invited
+						cleaners.
+					</p>
+					<div className="badges">
 						<StoreBadges />
 					</div>
 					{!site.stores.live && (
-						<p className="home-note">
+						<p className="note">
 							Coming soon to the App Store and Google Play.
 						</p>
 					)}
-					<p className="home-note">
+					<p className="note">
 						Office staff? <a href={site.app.signIn}>Sign in on the web</a>.
 					</p>
-					<div className="home-stage page-stage page-stage-phones">
-						<GradientCanvas />
-						<PhoneShot {...screens.fieldToday} priority />
-						<PhoneShot {...screens.fieldChecklist} priority />
-					</div>
+				</div>
+				<div className="phones">
+					<PhoneClip clip={fieldClips.today.ios} device="iphone" priority />
+					<PhoneClip
+						clip={fieldClips.checklist.android}
+						device="android"
+						priority
+					/>
 				</div>
 			</section>
 
-			<section className="home-section">
-				<div className="home-frame">
-					<h2 className="home-title">
-						<strong>Getting started.</strong> Three steps from your invitation.
-					</h2>
-					<ol className="home-trust page-numbered">
-						{setup.map((step, index) => (
-							<li key={step.lead}>
-								<span className="page-number" aria-hidden="true">
-									{String(index + 1).padStart(2, "0")}
+			<section className="sec sec-row">
+				<div>
+					<h2>Getting started.</h2>
+					<p className="sec-lead">Three steps from your invitation.</p>
+				</div>
+				<ol className="rows rows-1 rows-steps">
+					{setup.map((step, index) => (
+						<li key={step.lead}>
+							<span className="n" aria-hidden="true">
+								{index + 1}
+							</span>
+							<p>
+								<strong>{step.lead}</strong> {step.text}
+							</p>
+						</li>
+					))}
+				</ol>
+			</section>
+
+			<section className="sec sec-row">
+				<div>
+					<h2>What’s in the app.</h2>
+					<p className="sec-lead">Your own jobs and nothing else.</p>
+				</div>
+				<ul className="rows">
+					{features.map(({ icon: Icon, lead, text }) => (
+						<li key={lead}>
+							<span className="glyph" aria-hidden="true">
+								<Icon />
+							</span>
+							<p>
+								<strong>{lead}</strong> {text}
+							</p>
+						</li>
+					))}
+				</ul>
+			</section>
+
+			<section className="sec">
+				<div className="sec-head">
+					<h2>The same app on iPhone and Android.</h2>
+					<p className="sec-lead">
+						Recorded on both phones, with the demo company’s jobs.
+					</p>
+				</div>
+				<div className="phone-row">
+					<PhoneClip
+						clip={fieldClips.job.ios}
+						device="iphone"
+						label="The job · iPhone"
+					/>
+					<PhoneClip
+						clip={fieldClips.photos.android}
+						device="android"
+						label="Photos · Android"
+					/>
+					<PhoneClip
+						clip={fieldClips.schedule.ios}
+						device="iphone"
+						label="The week · iPhone"
+					/>
+					<PhoneClip
+						clip={fieldClips.hours.android}
+						device="android"
+						label="Hours · Android"
+					/>
+				</div>
+			</section>
+
+			<section className="sec split">
+				<div>
+					<h2>Works without signal.</h2>
+					<p className="sec-lead">Syncs when you reconnect.</p>
+					<ul className="facts mt-7">
+						{offline.map(({ icon: Icon, text }) => (
+							<li key={text}>
+								<span className="glyph" aria-hidden="true">
+									<Icon />
 								</span>
-								<p>
-									<strong>{step.lead}</strong> {step.text}
-								</p>
-							</li>
-						))}
-					</ol>
-				</div>
-			</section>
-
-			<section className="home-section">
-				<div className="home-frame">
-					<h2 className="home-title">
-						<strong>What’s in the app.</strong> Your own jobs and nothing else.
-					</h2>
-					<ul className="home-trust">
-						{features.map(({ icon: Icon, lead, text }) => (
-							<li key={lead}>
-								<Icon className="home-trust-icon" aria-hidden="true" />
-								<p>
-									<strong>{lead}</strong> {text}
-								</p>
+								<span>{text}</span>
 							</li>
 						))}
 					</ul>
 				</div>
+				<figure className="photo">
+					<img
+						src={photos.basementChecklist.src}
+						alt={photos.basementChecklist.alt}
+						width={photos.basementChecklist.width}
+						height={photos.basementChecklist.height}
+						loading="lazy"
+						decoding="async"
+					/>
+				</figure>
 			</section>
 
-			<section className="home-section home-tint">
-				<div className="home-frame page-split page-split-photo">
-					<div>
-						<h2 className="home-title">
-							<strong>Works without signal.</strong> Syncs when you reconnect.
-						</h2>
-						<ul className="page-facts page-facts-lg">
-							{offline.map(({ icon: Icon, text }) => (
-								<li key={text}>
-									<Icon className="size-4" aria-hidden="true" />
-									<span>{text}</span>
-								</li>
-							))}
-						</ul>
+			<section className="sec sec-row">
+				<div>
+					<h2>Got an invitation? Install the app.</h2>
+					<p className="sec-lead">
+						Then open the link in the email to sign in.
+					</p>
+					<div className="badges">
+						<StoreBadges />
 					</div>
-					<figure className="page-photo">
-						<img
-							src={photos.basementChecklist.src}
-							alt={photos.basementChecklist.alt}
-							width={photos.basementChecklist.width}
-							height={photos.basementChecklist.height}
-							loading="lazy"
-							decoding="async"
-						/>
-					</figure>
 				</div>
-			</section>
-
-			<section className="home-section home-closing">
-				<div className="home-frame home-closing-grid">
-					<div>
-						<h2>Got an invitation? Install the app.</h2>
-						<p>Then open the link in the email to sign in.</p>
-						<div className="page-app-badges">
-							<StoreBadges />
-						</div>
-					</div>
-					<div className="home-closing-side">
+				<ul className="rows">
+					<li>
 						<p>
 							<strong>Office staff?</strong> Plan and approve on the web.
+							<br />
+							<MoreLink href={site.app.signIn}>Sign in</MoreLink>
 						</p>
-						<MoreLink href={site.app.signIn}>Sign in</MoreLink>
-					</div>
-					<div className="home-closing-side">
+					</li>
+					<li>
 						<p>
 							<strong>Stuck?</strong> Ask the people who build it.
+							<br />
+							<MoreLink href="/help">Help and contact</MoreLink>
 						</p>
-						<MoreLink href="/help">Help and contact</MoreLink>
-					</div>
-					<GradientCanvas className="home-closing-canvas" />
-				</div>
+					</li>
+				</ul>
 			</section>
-		</div>
+		</>
 	);
 }

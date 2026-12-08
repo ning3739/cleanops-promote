@@ -1,8 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Database, KeyRound, UserPlus } from "lucide-react";
-import { GradientCanvas } from "#/components/gradient-canvas";
-import { MoreLink } from "#/components/marketing";
-import { Faq } from "#/components/section";
+import { Faq, MoreLink } from "#/components/marketing";
 import { SiteLink } from "#/components/site-link";
 import { XeroLogo } from "#/components/xero-logo";
 import { homeFaq } from "#/content/faq";
@@ -46,67 +44,59 @@ const topics = [
 
 function Help() {
 	return (
-		<div className="home">
-			<section className="home-hero page-hero page-hero-glow">
-				<div className="home-frame home-trust-head page-help-head">
-					<h1>
-						<strong>Help and contact.</strong> Email the team who build
-						CleanOps, in {site.company.city}, New Zealand.
-					</h1>
-					<div className="home-contact">
-						<p>Talk to the people who build it</p>
-						<a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
-						<span>{site.contact.hours}</span>
-						<span>
-							{site.company.name} · {site.company.city}
-						</span>
-					</div>
-					<GradientCanvas className="page-hero-canvas" />
+		<>
+			<section className="page-hero page-hero-split">
+				<div>
+					<h1>Help and contact.</h1>
+					<p className="page-lead">
+						Email the team who build CleanOps, in {site.company.city}, New
+						Zealand.
+					</p>
+				</div>
+				<div className="contact">
+					<p>Talk to the people who build it</p>
+					<a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
+					<span>{site.contact.hours}</span>
+					<span>
+						{site.company.name} · {site.company.city}
+					</span>
 				</div>
 			</section>
 
-			<section className="home-section">
-				<div className="home-frame">
-					<h2 className="home-title">
-						<strong>Where to start.</strong> What people ask first.
-					</h2>
-					<ul className="home-trust page-trust-4">
-						{topics.map(({ icon: Icon, lead, text }) => (
-							<li key={lead}>
-								{Icon === XeroLogo ? (
-									<XeroLogo />
-								) : (
-									<Icon className="home-trust-icon" aria-hidden="true" />
-								)}
-								<p>
-									<strong>{lead}</strong> {text}
-								</p>
-							</li>
-						))}
-					</ul>
+			<section className="sec sec-row">
+				<div>
+					<h2>Where to start.</h2>
+					<p className="sec-lead">What people ask first.</p>
 				</div>
+				<ul className="rows">
+					{topics.map(({ icon: Icon, lead, text }) => (
+						<li key={lead}>
+							<span className="glyph" aria-hidden="true">
+								{Icon === XeroLogo ? <XeroLogo /> : <Icon />}
+							</span>
+							<p>
+								<strong>{lead}</strong> {text}
+							</p>
+						</li>
+					))}
+				</ul>
 			</section>
 
-			<section className="home-section">
-				<div className="home-frame home-faq">
-					<div>
-						<h2 className="home-title">
-							<strong>Common questions.</strong> Still stuck? Email us.
-						</h2>
-						<MoreLink href={`mailto:${site.contact.email}`}>
-							Email the CleanOps team
-						</MoreLink>
-					</div>
-					<Faq items={homeFaq} />
+			<section className="sec sec-row">
+				<div>
+					<h2>Common questions.</h2>
+					<p className="sec-lead">Still stuck? Email us.</p>
+					<MoreLink href={`mailto:${site.contact.email}`}>
+						Email the CleanOps team
+					</MoreLink>
 				</div>
+				<Faq items={homeFaq} />
 			</section>
 
-			<section className="page-legal">
-				<div className="home-frame">
-					<SiteLink href="/privacy">Privacy policy</SiteLink>
-					<SiteLink href="/terms">Terms of service</SiteLink>
-				</div>
-			</section>
-		</div>
+			<nav className="legal-links" aria-label="Legal">
+				<SiteLink href="/privacy">Privacy policy</SiteLink>
+				<SiteLink href="/terms">Terms of service</SiteLink>
+			</nav>
+		</>
 	);
 }

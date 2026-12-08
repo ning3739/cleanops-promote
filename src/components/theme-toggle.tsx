@@ -29,7 +29,7 @@ function apply(theme: Theme) {
 
 export function ThemeToggle() {
 	return (
-		<div className="theme-toggle relative size-11 shrink-0 sm:size-10">
+		<div className="theme-toggle">
 			{/* CSS reads the theme applied before paint, including before hydration.
 			    Only the current control is displayed or exposed to keyboard users. */}
 			{order.map((theme, index) => {
@@ -51,9 +51,9 @@ export function ThemeToggle() {
 						}}
 						aria-label={`${labels[theme]}. Switch to ${labels[next].toLowerCase()}`}
 						title={labels[theme]}
-						className="theme-toggle-control absolute inset-0 size-full cursor-pointer items-center justify-center rounded-md text-ink-muted hover:bg-surface-sunken hover:text-ink"
+						className="theme-toggle-control"
 					>
-						<Icon className="size-[18px]" aria-hidden="true" />
+						<Icon aria-hidden="true" />
 					</button>
 				);
 			})}

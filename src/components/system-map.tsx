@@ -6,9 +6,10 @@ import { PlanTag } from "./plan-tag";
 import { StoreBadges } from "./store-badges";
 import { XeroLogo } from "./xero-logo";
 
-// How the parts connect, as four stories a visitor can follow: each step lights the party it happens at, runs a light
-// along that party's line in the direction the work goes (green for a payment coming back from Xero), and marks the
-// records it touches in CleanOps. The stories play through on their own while on screen; hovering pauses them,
+// How the parts connect, as four stories a visitor can follow. Each party is a tile and reads by its edge, like a job
+// on the roster: dashed until the story reaches it, boxed in marker blue while the step is there, in tape once passed.
+// The line in use is dashed and its dashes walk the way the work goes (green, and the other way, for a payment coming
+// back from Xero), and the records the step touches are marked in CleanOps. The stories play through on their own while on screen; hovering pauses them,
 // choosing a story or a step or the pause button stops them, and they never play for visitors who asked for reduced
 // motion. Every claim is one /product makes.
 
@@ -203,14 +204,14 @@ export function SystemMap() {
 		// biome-ignore lint/a11y/noStaticElementInteractions: hovering only pauses the autoplay; the pause button does the same for keyboard users.
 		<div
 			ref={root}
-			className="home-map-play"
+			className="map-play"
 			data-playing={playing || undefined}
 			data-running={running || undefined}
 			onMouseEnter={() => setHover(true)}
 			onMouseLeave={() => setHover(false)}
 		>
-			<div className="home-map-bar">
-				<fieldset className="home-map-stories">
+			<div className="map-bar">
+				<fieldset className="map-stories">
 					<legend className="sr-only">Follow one piece of work</legend>
 					{stories.map((s, index) => (
 						<button
@@ -227,21 +228,21 @@ export function SystemMap() {
 				{canPlay && (
 					<button
 						type="button"
-						className="home-flow-toggle"
+						className="flow-toggle"
 						aria-label={stopped ? "Play the stories" : "Pause the stories"}
 						onClick={() => setStopped(!stopped)}
 					>
 						{stopped ? (
-							<Play className="size-3.5" aria-hidden="true" />
+							<Play aria-hidden="true" />
 						) : (
-							<Pause className="size-3.5" aria-hidden="true" />
+							<Pause aria-hidden="true" />
 						)}
 					</button>
 				)}
 			</div>
 
-			<div className="home-map" data-story={stories[story].id}>
-				<div className="home-map-side home-map-in">
+			<div className="map" data-story={stories[story].id}>
+				<div className="map-side map-in">
 					<MapNode
 						{...node("office")}
 						dir={now.at === "office" ? now.dir : undefined}
@@ -258,7 +259,7 @@ export function SystemMap() {
 						go="Checklists, photos, hours"
 						back="Two weeks of jobs"
 					>
-						<StoreBadges size="sm" className="home-node-badges" />
+						<StoreBadges size="sm" className="node-badges" />
 					</MapNode>
 					<MapNode
 						{...node("customers")}
@@ -270,20 +271,20 @@ export function SystemMap() {
 					/>
 				</div>
 				<div
-					className="home-map-wire home-map-wire-in"
+					className="map-wire map-wire-in"
 					data-live={side === "in" ? live : undefined}
 					aria-hidden="true"
 				/>
 				<div
-					className="home-node home-node-core"
+					className="node node-core"
 					data-state={now.at === "core" ? "now" : "on"}
 				>
-					<strong className="inline-flex items-center gap-2">
-						<LogoMark className="size-5 shrink-0 text-brand" />
+					<strong>
+						<LogoMark />
 						CleanOps
 					</strong>
 					<span>One record per job</span>
-					<ul className="home-core-records">
+					<ul className="core-records">
 						{records.map((record) => (
 							<li key={record} data-on={lit.has(record) || undefined}>
 								{record}
@@ -292,11 +293,11 @@ export function SystemMap() {
 					</ul>
 				</div>
 				<div
-					className="home-map-wire home-map-wire-out"
+					className="map-wire map-wire-out"
 					data-live={side === "out" ? live : undefined}
 					aria-hidden="true"
 				/>
-				<div className="home-map-side home-map-out">
+				<div className="map-side map-out">
 					<MapNode
 						{...node("xero")}
 						dir={now.at === "xero" ? now.dir : undefined}
@@ -318,7 +319,7 @@ export function SystemMap() {
 			</div>
 
 			<ol
-				className="home-map-steps"
+				className="map-steps"
 				style={{ "--steps": steps.length } as React.CSSProperties}
 			>
 				{steps.map((s, index) => (
@@ -329,18 +330,18 @@ export function SystemMap() {
 							data-done={index < step || undefined}
 							onClick={() => chooseStep(index)}
 						>
-							<span className="home-flow-track" aria-hidden="true">
+							<span className="map-track" aria-hidden="true">
 								{index === step && (
 									<span
 										key={`${story}-${step}`}
-										className="home-map-fill"
+										className="map-fill"
 										onAnimationEnd={(event) => {
 											if (event.target === event.currentTarget) next();
 										}}
 									/>
 								)}
 							</span>
-							<span className="home-flow-num" aria-hidden="true">
+							<span className="flow-num" aria-hidden="true">
 								{String(index + 1).padStart(2, "0")}
 							</span>
 							<span>{s.text}</span>
@@ -349,13 +350,13 @@ export function SystemMap() {
 				))}
 			</ol>
 
-			<ul className="home-map-legend">
+			<ul className="map-legend">
 				<li>
-					<span className="home-legend-work" aria-hidden="true" />
+					<i className="work" aria-hidden="true" />
 					Work, invoices and timesheets
 				</li>
 				<li>
-					<span className="home-legend-pay" aria-hidden="true" />
+					<i className="pay" aria-hidden="true" />
 					Payments coming back from Xero
 				</li>
 			</ul>
@@ -385,26 +386,25 @@ function MapNode({
 	children?: React.ReactNode;
 }) {
 	return (
-		<div className="home-node" data-state={state} data-live={live}>
-			<span className="home-port" aria-hidden="true" />
-			<div className="home-node-name">
+		<div className="node" data-state={state} data-live={live}>
+			<div className="node-name">
 				{xero && <XeroLogo />}
 				<span>
 					<strong>{name}</strong>
 					<span>{note}</span>
 				</span>
 			</div>
-			<ul className="home-node-flows">
+			<ul className="node-flows">
 				<li data-now={dir === "go" || undefined}>
-					<ArrowRight className="home-flow-icon" aria-hidden="true" />
+					<ArrowRight aria-hidden="true" />
 					<span className="sr-only">
 						{xero ? "From CleanOps:" : "To CleanOps:"}
 					</span>
 					{go}
 				</li>
 				{back && (
-					<li className="home-flow-back" data-now={dir === "back" || undefined}>
-						<ArrowLeft className="home-flow-icon" aria-hidden="true" />
+					<li data-now={dir === "back" || undefined}>
+						<ArrowLeft aria-hidden="true" />
 						<span className="sr-only">
 							{xero ? "To CleanOps:" : "From CleanOps:"}
 						</span>

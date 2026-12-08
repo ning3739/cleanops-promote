@@ -3,19 +3,20 @@ import { Logo } from "./logo";
 import { SiteLink } from "./site-link";
 import { StoreBadges } from "./store-badges";
 
+// Below the board, on the wall: who makes it, where everything is, and the stores.
 export function SiteFooter() {
 	return (
-		<footer className="site-footer">
-			<div className="marketing-container footer-main">
+		<footer className="footer">
+			<div className="footer-main">
 				<div className="footer-about">
-					<SiteLink href="/" aria-label="CleanOps home">
+					<SiteLink href="/" aria-label="CleanOps home" className="rail-logo">
 						<Logo />
 					</SiteLink>
 					<p>Job management for New Zealand cleaning companies.</p>
 					<a className="footer-email" href={`mailto:${site.contact.email}`}>
 						{site.contact.email}
 					</a>
-					<StoreBadges size="sm" className="mt-5" />
+					<StoreBadges size="sm" className="mt-4" />
 				</div>
 				<nav aria-label="Footer product links">
 					<h2>CleanOps</h2>
@@ -32,13 +33,10 @@ export function SiteFooter() {
 					<SiteLink href="/terms">Terms of service</SiteLink>
 				</nav>
 			</div>
-			<div className="marketing-container footer-bottom">
+			<div className="footer-bottom">
 				<p>
-					Made by{" "}
-					<a href={site.company.url}>
-						<strong>{site.company.name}</strong>
-					</a>{" "}
-					in {site.company.city}, New Zealand.
+					Made by <a href={site.company.url}>{site.company.name}</a> in{" "}
+					{site.company.city}, New Zealand.
 					{/^\d{13}$/.test(site.company.nzbn) && ` NZBN ${site.company.nzbn}.`}
 				</p>
 			</div>
