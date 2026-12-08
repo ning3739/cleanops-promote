@@ -3,196 +3,201 @@
 <head>
 <meta charset="utf-8">
 <title>CleanOps — how it works</title>
-<link rel="stylesheet" href="../../node_modules/@fontsource-variable/inter/index.css">
+<link rel="stylesheet" href="../../node_modules/@fontsource-variable/hanken-grotesk/index.css">
+<link rel="stylesheet" href="../../src/styles/tokens.css">
+<link rel="stylesheet" href="../../src/styles/device.css">
 <style>
+  /* The film is drawn in the site's own look (DESIGN.md): the board, ink, tape rules, square corners, one blue. It is
+     always the light theme, like the captures in it. */
   * { box-sizing: border-box; }
-  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #edf0f3; font-family: "Inter Variable", Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; color: #16202a; }
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); font-family: "Hanken Grotesk Variable", "Hanken Grotesk", system-ui, sans-serif; -webkit-font-smoothing: antialiased; color: var(--ink); color-scheme: light; }
   #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
-  .scene { position: absolute; inset: 0; opacity: 0; overflow: hidden; }
-  .dark { background: #0d1218; color: #f1f4f7; }
+  .scene { position: absolute; inset: 0; opacity: 0; overflow: hidden; background: var(--bg); }
+  .dark { background: var(--brand-panel); color: var(--brand-panel-ink); }
 
-  /* A screen recording at its own size (1440×900) in a plain browser window. */
-  .win { position: absolute; left: 240px; top: 30px; width: 1440px; border-radius: 12px; overflow: hidden; background: #fff; box-shadow: 0 30px 80px -30px rgba(10,20,30,.35), 0 0 0 1px rgba(20,30,40,.1); }
-  .bar { height: 34px; background: #f4f6f8; display: flex; align-items: center; gap: 8px; padding: 0 14px; border-bottom: 1px solid #e1e5ea; }
-  .bar i { width: 11px; height: 11px; border-radius: 50%; background: #cfd5db; }
-  .bar b { margin-left: 18px; flex: 0 0 420px; height: 22px; border-radius: 6px; background: #fff; border: 1px solid #e1e5ea; font: 500 13px/20px "Inter Variable", Inter, sans-serif; color: #5b6773; padding-left: 10px; }
-  .vp { position: relative; width: 1440px; height: 900px; overflow: hidden; background: #f3f5f7; }
+  /* A screen recording at its own size (1440×900) in a plain browser window pinned to the board. */
+  .win { position: absolute; left: 240px; top: 30px; width: 1440px; background: var(--surface); outline: 1px solid var(--line-strong); box-shadow: 0 34px 70px -40px rgb(12 16 22 / 0.5); }
+  .bar { height: 34px; background: var(--surface-sunken); display: flex; align-items: center; gap: 8px; padding: 0 14px; border-bottom: 1px solid var(--line-strong); }
+  .bar i { width: 11px; height: 11px; border-radius: 50%; background: var(--frame); }
+  .bar b { margin-left: 18px; flex: 0 0 420px; height: 22px; background: var(--surface); border: 1px solid var(--line); font: 500 13px/20px "Hanken Grotesk Variable", sans-serif; color: var(--ink-muted); padding-left: 10px; }
+  .vp { position: relative; width: 1440px; height: 900px; overflow: hidden; background: var(--bg); }
   .cam { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; transform-origin: 0 0; }
   .cam video { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; display: block; }
   /* The pointer, drawn from the take's log (track.js): its tip is the logged point. */
   .ptr { position: absolute; left: 0; top: 0; width: 22px; height: 28px; margin: -1.6px 0 0 -1.6px; transform-origin: 1.6px 1.6px; filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.35)); will-change: transform; }
-  .tap { position: absolute; left: 0; top: 0; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: rgba(20,30,40,.18); opacity: 0; }
+  .tap { position: absolute; left: 0; top: 0; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: rgba(20,30,40,.2); opacity: 0; }
 
-  /* One plain sentence under the picture. */
-  .say { position: absolute; left: 240px; top: 990px; width: 1440px; font-size: 32px; line-height: 1.3; font-weight: 550; letter-spacing: -0.01em; opacity: 0; }
+  /* One plain sentence under the picture, after the step it belongs to. */
+  .say { position: absolute; left: 240px; top: 984px; width: 1440px; display: flex; align-items: center; gap: 18px; font-size: 33px; line-height: 1.25; font-weight: 600; letter-spacing: -0.012em; opacity: 0; }
+  .step { flex: none; padding: 5px 14px 6px; background: var(--tape); color: var(--ink-inverse); font-size: 22px; font-weight: 700; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+  .step b { margin-right: 10px; font-weight: 700; opacity: 0.6; }
+  .tag { flex: none; padding: 5px 12px 6px; background: var(--brand-surface); color: var(--brand); font-size: 22px; font-weight: 700; }
+  .tag.biz { background: var(--tape); color: var(--ink-inverse); }
 
-  /* A phone drawn to iPhone 17 proportions: the screen is 402×874 points at 357 px wide (1 pt = 0.888 px), inside an
-     8 px black border and a 3.5 px metal band, with the buttons on both sides, the Dynamic Island and the status bar.
-     Drawn here, not taken from Apple's bezel files, whose licence covers only apps that run on Apple systems alone. */
-  .iphone { position: absolute; top: 70px; width: 380px; padding: 3.5px; border-radius: 60.5px; opacity: 0;
-    background: linear-gradient(90deg,#5d6168 0%,#d4d7db 1.2%,#9a9ea5 2.6%,#4a4d53 5.5%,#33363b 30%,#2b2e33 50%,#33363b 70%,#4a4d53 94.5%,#9a9ea5 97.4%,#d4d7db 98.8%,#5d6168 100%);
-    box-shadow: inset 0 1.5px 0 rgba(255,255,255,.35), inset 0 -1.5px 0 rgba(0,0,0,.45), 0 0 0 .8px rgba(0,0,0,.55), 0 3px 6px -2px rgba(10,20,30,.35), 0 46px 90px -34px rgba(10,20,30,.55); }
-  .iphone > .b { position: absolute; width: 4px; border-radius: 2px; background: linear-gradient(90deg,#2a2d31,#8e9298 45%,#3d4045); }
-  .iphone > .b.l { left: -3px; } .iphone > .b.r { right: -3px; }
-  .iphone > .b.act { top: 19.5%; height: 4.2%; } .iphone > .b.vup { top: 27%; height: 7.4%; } .iphone > .b.vdn { top: 36%; height: 7.4%; }
-  .iphone > .b.pwr { top: 29.5%; height: 11%; } .iphone > .b.cam { top: 61%; height: 7.5%; width: 3px; right: -2px; background: linear-gradient(90deg,#1c1e21,#5a5e64 50%,#1c1e21); }
-  .iphone .glass { position: relative; padding: 8px; border-radius: 57px; background: #030405; box-shadow: inset 0 0 0 1px #000, inset 0 0 0 2px rgba(255,255,255,.05); }
-  .iphone .screen { position: relative; border-radius: 49px; overflow: hidden; aspect-ratio: 1206 / 2622; background: #fff; }
-  .iphone .screen img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  /* The Dynamic Island: 126×37 pt, 11 pt from the top, where the simulator draws it in the captures. */
-  .iphone .island { position: absolute; z-index: 4; top: 9.8px; left: 50%; width: 111.9px; height: 32.9px; transform: translateX(-50%); border-radius: 999px; background: #000; }
-  /* A faint reflection across the glass. */
-  .iphone .screen::after { content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none; border-radius: inherit; background: linear-gradient(118deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,.04) 26%,rgba(255,255,255,0) 40%); }
-  /* A phone recording (402×874 CSS pixels) under the status bar (54 pt); the page's bottom edge is cut, as Safari's own
-     bars would cut it. */
-  .iphone .sb { position: absolute; left: 0; right: 0; top: 0; height: 48px; z-index: 3; color: #111; }
-  .iphone .sb .time { position: absolute; left: 0; width: 118px; top: 15px; text-align: center; font: 600 15.5px/22px "Inter Variable", Inter, sans-serif; letter-spacing: -0.01em; }
-  .iphone .sb svg { position: absolute; right: 22px; top: 19px; height: 12px; }
-  .iphone .pcam { position: absolute; left: 0; top: 48px; width: 402px; height: 874px; transform-origin: 0 0; transform: scale(0.8881); }
-  .iphone .pcam video { position: absolute; left: 0; top: 0; width: 402px; height: 874px; display: block; }
-  .iphone .pcam .tap { background: rgba(20,30,40,.22); }
+  /* The phones (src/styles/device.css): placed by hand, each as wide as its inline width says. */
+  .phone { position: absolute; margin: 0; opacity: 0; }
+  .phone .device-label { margin-top: 18px; font-size: 24px; line-height: 30px; font-weight: 650; color: var(--ink-muted); }
+  .device-screen > video.cut { position: absolute; inset: 0; opacity: 0; }
+  /* A page recorded at a phone's width (402×874 CSS pixels) under a status bar (54 pt); the page's bottom edge is cut,
+     as the browser's own bars would cut it. Scaled to the phone's screen by the script. */
+  .web { position: absolute; left: 0; top: 0; width: 402px; height: 874px; transform-origin: 0 0; background: var(--web-bg, #fff); }
+  .web .sb { position: absolute; left: 0; right: 0; top: 0; height: 54px; z-index: 3; color: #111; background: var(--web-bg, #fff); }
+  .web .sb .time { position: absolute; left: 0; width: 132px; top: 20px; text-align: center; font: 600 17px/24px "Hanken Grotesk Variable", sans-serif; }
+  .web .sb svg { position: absolute; right: 26px; top: 24px; height: 13.5px; }
+  .web .pcam { position: absolute; left: 0; top: 54px; width: 402px; height: 874px; }
+  .web .pcam video { position: absolute; left: 0; top: 0; width: 402px; height: 874px; display: block; }
 
-  .say .tag { display: inline-block; margin-right: 14px; padding: 2px 12px; border-radius: 8px; background: #d8eef3; color: #0b5d6e; font-size: 24px; font-weight: 650; vertical-align: 3px; }
+  /* The opening: what it is, in one line, over the office board and the two phones. */
+  .kicker { position: absolute; left: 120px; top: 78px; display: flex; gap: 12px; opacity: 0; }
+  .kicker span { padding: 6px 14px 7px; border: 2px solid var(--tape); font-size: 22px; font-weight: 700; }
+  .kicker span:first-child { background: var(--tape); color: var(--ink-inverse); }
+  .hook { position: absolute; left: 120px; top: 150px; width: 1040px; margin: 0; font-size: 78px; line-height: 0.98; font-weight: 750; letter-spacing: -0.035em; opacity: 0; }
+  .hook-sub { position: absolute; left: 120px; top: 324px; width: 940px; margin: 0; font-size: 30px; line-height: 1.3; font-weight: 500; color: var(--ink-muted); opacity: 0; }
+  .mini { position: absolute; left: 120px; top: 436px; width: 1440px; height: 934px; transform-origin: 0 0; transform: scale(0.66); opacity: 0; }
+  .mini .win { left: 0; top: 0; }
+
+  /* On site: the words on the left, the two phones beside them. */
+  .side { position: absolute; left: 120px; top: 150px; width: 540px; }
+  .side .step { display: inline-block; opacity: 0; }
+  .side h2 { margin: 26px 0 0; font-size: 64px; line-height: 1.02; font-weight: 750; letter-spacing: -0.03em; opacity: 0; }
+  .side p { margin: 22px 0 0; font-size: 28px; line-height: 1.3; font-weight: 500; color: var(--ink-muted); opacity: 0; }
+  .side ul { margin: 48px 0 0; padding: 0; list-style: none; border-top: 2px solid var(--tape); opacity: 0; }
+  .side li { position: relative; padding: 18px 0 18px 46px; border-bottom: 1px solid var(--line-strong); font-size: 28px; line-height: 1.25; font-weight: 600; color: var(--ink-subtle); }
+  .side li i { position: absolute; left: 0; top: 20px; width: 28px; height: 28px; border: 2px solid var(--line-strong); }
+  .side li .on { position: absolute; inset: 0; padding: inherit; background: var(--bg); color: var(--ink); opacity: 0; }
+  .side li .on i { border-color: var(--tape); background: var(--tape) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 20px no-repeat; }
+
   .center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-  .logo { width: 96px; height: 96px; color: #3db6cf; opacity: 0; }
-  .title { margin-top: 36px; font-size: 76px; line-height: 1.05; font-weight: 700; letter-spacing: -0.035em; opacity: 0; }
-  .note { margin-top: 22px; font-size: 30px; color: #a9b5c1; opacity: 0; }
-  .cta { margin-top: 44px; padding: 22px 38px; border-radius: 12px; background: #3db6cf; color: #0b121a; font-size: 32px; font-weight: 650; opacity: 0; }
+  .logo { width: 92px; height: 92px; color: var(--brand-panel-ink); opacity: 0; }
+  .title { margin-top: 30px; font-size: 96px; line-height: 1; font-weight: 750; letter-spacing: -0.035em; opacity: 0; }
+  .note { margin-top: 20px; font-size: 32px; font-weight: 500; color: color-mix(in oklch, var(--brand-panel-ink) 68%, var(--brand-panel)); opacity: 0; }
+  .cta { margin-top: 48px; padding: 20px 36px 22px; background: var(--brand-panel-ink); color: var(--brand-panel); font-size: 34px; font-weight: 700; opacity: 0; }
 </style>
 </head>
 <body>
 <div id="stage">
 
-  <!-- Opening card -->
-  <section class="scene dark" id="intro">
-    <div class="center">
-      <svg class="logo" id="introLogo" viewBox="0 0 26 26"><path fill="currentColor" fill-rule="evenodd" d="M13 0h11.4Q26 0 26 1.6V13A13 13 0 1 1 13 0Zm0 5.4a7.6 7.6 0 1 0 0 15.2 7.6 7.6 0 1 0 0-15.2Z"/></svg>
-      <div class="title" id="introTitle">From quote to paid, in CleanOps</div>
-      <div class="note" id="introNote">Recorded in the app with a demo company, Sparkle Cleaning in Auckland, connected to Xero</div>
-    </div>
+  <!-- What it is: one line, the office board, and the app on both phones -->
+  <section class="scene" id="intro">
+    <div class="kicker" id="introKicker"><span>CleanOps</span><span>For New Zealand cleaning companies</span><span>Works with Xero</span></div>
+    <h1 class="hook" id="introTitle">Run your cleaning company from one board.</h1>
+    <p class="hook-sub" id="introSub">Quotes, the roster, the cleaners’ app, GST invoices and payroll hours, in one place.</p>
+    <div class="mini" id="introWin"><div class="win"><div class="bar"><i></i><i></i><i></i><b>app.cleanops.nz/schedule</b></div>
+      <div class="vp"><div class="cam"><video id="vIntro" src="a/rec-schedule.mp4" data-track="schedule" muted preload="auto"></video><div class="tap"></div><svg class="ptr" viewBox="0 0 26 32"><path d="M2 2v24l6.2-5.8 4.1 9.4 4.2-1.8-4-9.2H21z" fill="#111" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></div></div></div></div>
+    <figure class="phone" data-kind="iphone" data-label="iPhone" id="introIos" style="left:1180px;top:296px;width:330px"><video id="vIntroIos" src="a/phone-ios-job.mp4" muted preload="auto"></video></figure>
+    <figure class="phone" data-kind="android" data-label="Android" id="introAndroid" style="left:1546px;top:306px;width:318px"><video id="vIntroAndroid" src="a/phone-android-schedule.mp4" muted preload="auto"></video></figure>
   </section>
 
-  <!-- The quote goes out -->
+  <!-- 01 Quote: sent from the office, accepted on the customer's phone -->
   <section class="scene" id="quote">
     <div class="win"><div class="bar"><i></i><i></i><i></i><b>app.cleanops.nz/quotes</b></div>
-      <div class="vp"><div class="cam" id="cQuote"><video id="vQuote" src="a/rec-quote.mp4" muted preload="auto"></video><div class="tap"></div><svg class="ptr" viewBox="0 0 26 32"><path d="M2 2v24l6.2-5.8 4.1 9.4 4.2-1.8-4-9.2H21z" fill="#111" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></div></div></div>
-    <div class="say" id="sQuote">Mere sends Harbour View a quote for a weekly clean.</div>
+      <div class="vp"><div class="cam" id="cQuote"><video id="vQuote" src="a/rec-quote.mp4" data-track="quote" muted preload="auto"></video><div class="tap"></div><svg class="ptr" viewBox="0 0 26 32"><path d="M2 2v24l6.2-5.8 4.1 9.4 4.2-1.8-4-9.2H21z" fill="#111" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></div></div></div>
+    <figure class="phone" data-kind="iphone" id="pAccept" style="left:1404px;top:96px;width:372px;--web-bg:#e4e7e9"><div class="web"><div class="sb"></div><div class="pcam"><video id="vAccept" src="a/rec-accept.mp4" data-track="accept" muted preload="auto"></video><div class="tap"></div></div></div></figure>
+    <div class="say" id="sQuote"><span class="step"><b>01</b>Quote</span>Send a quote for a weekly clean.</div>
+    <div class="say" id="sAccept"><span class="step"><b>01</b>Quote</span>The customer accepts it on their phone, from a link. No login.</div>
   </section>
 
-  <!-- The customer accepts it on their phone -->
-  <section class="scene" id="accept">
-    <div class="iphone" id="pAccept" style="left:770px"><div class="glass"><div class="screen" style="background:#eff2f4"><div class="sb" style="background:#eff2f4">9:41</div><div class="pcam" id="cAccept"><video id="vAccept" src="a/rec-accept.mp4" muted preload="auto"></video><div class="tap"></div></div></div></div></div>
-    <div class="say" id="sAccept" style="text-align:center">The customer accepts it on their phone, from the link. No login.</div>
-  </section>
-
-  <!-- It is a recurring job, booked ahead -->
+  <!-- The accepted quote is a recurring job, booked ahead -->
   <section class="scene" id="booked">
     <div class="win"><div class="bar"><i></i><i></i><i></i><b>app.cleanops.nz/recurring</b></div>
-      <div class="vp"><div class="cam" id="cBooked"><video id="vBooked" src="a/rec-booked.mp4" muted preload="auto"></video><div class="tap"></div><svg class="ptr" viewBox="0 0 26 32"><path d="M2 2v24l6.2-5.8 4.1 9.4 4.2-1.8-4-9.2H21z" fill="#111" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></div></div></div>
-    <div class="say" id="sBooked">The quote becomes a recurring job, booked four weeks ahead.</div>
+      <div class="vp"><div class="cam" id="cBooked"><video id="vBooked" src="a/rec-booked.mp4" data-track="booked" muted preload="auto"></video><div class="tap"></div><svg class="ptr" viewBox="0 0 26 32"><path d="M2 2v24l6.2-5.8 4.1 9.4 4.2-1.8-4-9.2H21z" fill="#111" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></div></div></div>
+    <div class="say" id="sBooked"><span class="step"><b>01</b>Quote</span>It becomes a recurring job, with every Friday booked four weeks ahead.</div>
   </section>
 
-  <!-- Onto Ana's schedule -->
+  <!-- 02 Schedule: dragged onto a person, confirmed in the app -->
   <section class="scene" id="schedule">
     <div class="win"><div class="bar"><i></i><i></i><i></i><b>app.cleanops.nz/schedule</b></div>
-      <div class="vp"><div class="cam" id="cSchedule"><video id="vSchedule" src="a/rec-schedule.mp4" muted preload="auto"></video><div class="tap"></div><svg class="ptr" viewBox="0 0 26 32"><path d="M2 2v24l6.2-5.8 4.1 9.4 4.2-1.8-4-9.2H21z" fill="#111" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></div></div></div>
-    <div class="say" id="sSchedule">Two weeks out, Mere drags a Friday clean onto Ana, who is asked to confirm it.</div>
+      <div class="vp"><div class="cam" id="cSchedule"><video id="vSchedule" src="a/rec-schedule.mp4" data-track="schedule" muted preload="auto"></video><div class="tap"></div><svg class="ptr" viewBox="0 0 26 32"><path d="M2 2v24l6.2-5.8 4.1 9.4 4.2-1.8-4-9.2H21z" fill="#111" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></div></div></div>
+    <figure class="phone" data-kind="android" id="pConfirm" style="left:1420px;top:100px;width:352px"><video id="vConfirm" src="a/phone-android-schedule.mp4" muted preload="auto"></video></figure>
+    <div class="say" id="sSchedule"><span class="step"><b>02</b>Schedule</span>Plan the week on one board: drag a job onto a person.</div>
+    <div class="say" id="sConfirm"><span class="step"><b>02</b>Schedule</span>Cleaners confirm or decline each job in the app.</div>
   </section>
 
-  <!-- On site, in the field app -->
+  <!-- 03 Clean: the field app, the same moments on an iPhone and on an Android phone -->
   <section class="scene" id="site">
-    <div class="iphone" id="sitePhone1" style="left:140px"><div class="glass"><div class="screen"><img src="../../public/screens/field-schedule.webp" alt=""></div></div></div>
-    <div class="iphone" id="sitePhone2" style="left:580px"><div class="glass"><div class="screen"><img src="a/field-job.png" alt=""></div></div></div>
-    <div class="iphone" id="sitePhone3" style="left:1020px"><div class="glass"><div class="screen"><img src="a/field-checklist.png" alt=""></div></div></div>
-    <div class="iphone" id="sitePhone4" style="left:1460px"><div class="glass"><div class="screen"><img src="a/field-hours.png" alt=""></div></div></div>
-    <div class="say" id="sSite" style="text-align:center">In the app, Ana sees her jobs, works through the checklist with photos and records her hours.</div>
+    <div class="side">
+      <span class="step" id="siteStep"><b>03</b>Clean</span>
+      <h2 id="siteTitle">The job goes with the cleaner.</h2>
+      <p id="siteSub">One app for iPhone and Android. It keeps working with no signal.</p>
+      <ul id="siteList">
+        <li><i></i>Today’s jobs, in order<span class="on" id="fact1"><i></i>Today’s jobs, in order</span></li>
+        <li><i></i>Checklists with required photos<span class="on" id="fact2"><i></i>Checklists with required photos</span></li>
+        <li><i></i>Before and after photos<span class="on" id="fact3"><i></i>Before and after photos</span></li>
+        <li><i></i>Hours clocked on site<span class="on" id="fact4"><i></i>Hours clocked on site</span></li>
+      </ul>
+    </div>
+    <figure class="phone" data-kind="iphone" data-label="iPhone" id="siteIos" style="left:770px;top:96px;width:398px">
+      <video class="cut" id="vIosToday" src="a/phone-ios-today.mp4" muted preload="auto"></video>
+      <video class="cut" id="vIosChecklist" src="a/phone-ios-checklist.mp4" muted preload="auto"></video>
+      <video class="cut" id="vIosPhotos" src="a/phone-ios-photos.mp4" muted preload="auto"></video>
+      <video class="cut" id="vIosHours" src="a/phone-ios-hours.mp4" muted preload="auto"></video>
+    </figure>
+    <figure class="phone" data-kind="android" data-label="Android" id="siteAndroid" style="left:1320px;top:96px;width:390px">
+      <video class="cut" id="vAndroidToday" src="a/phone-android-today.mp4" muted preload="auto"></video>
+      <video class="cut" id="vAndroidChecklist" src="a/phone-android-checklist.mp4" muted preload="auto"></video>
+      <video class="cut" id="vAndroidPhotos" src="a/phone-android-photos.mp4" muted preload="auto"></video>
+      <video class="cut" id="vAndroidHours" src="a/phone-android-hours.mp4" muted preload="auto"></video>
+    </figure>
   </section>
 
-  <!-- Review and approval -->
+  <!-- 04 Check: hours, photos and the checklist on one screen, then Approve -->
   <section class="scene" id="review">
     <div class="win"><div class="bar"><i></i><i></i><i></i><b>app.cleanops.nz/jobs</b></div>
-      <div class="vp"><div class="cam" id="cReview"><video id="vReview" src="a/rec-review.mp4" muted preload="auto"></video><div class="tap"></div><svg class="ptr" viewBox="0 0 26 32"><path d="M2 2v24l6.2-5.8 4.1 9.4 4.2-1.8-4-9.2H21z" fill="#111" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></div></div></div>
-    <div class="say" id="sReview">Back at the office, Mere checks it all on one screen and approves it.</div>
+      <div class="vp"><div class="cam" id="cReview"><video id="vReview" src="a/rec-review.mp4" data-track="review" muted preload="auto"></video><div class="tap"></div><svg class="ptr" viewBox="0 0 26 32"><path d="M2 2v24l6.2-5.8 4.1 9.4 4.2-1.8-4-9.2H21z" fill="#111" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></div></div></div>
+    <div class="say" id="sReview"><span class="step"><b>04</b>Check</span>Hours, photos and the checklist on one screen. Then approve.</div>
   </section>
 
-  <!-- The invoice -->
-  <section class="scene" id="invoice">
-    <div class="win"><div class="bar"><i></i><i></i><i></i><b>app.cleanops.nz/invoices</b></div>
-      <div class="vp"><div class="cam" id="cInvoice"><video id="vInvoice" src="a/rec-invoice.mp4" muted preload="auto"></video><div class="tap"></div><svg class="ptr" viewBox="0 0 26 32"><path d="M2 2v24l6.2-5.8 4.1 9.4 4.2-1.8-4-9.2H21z" fill="#111" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></div></div></div>
-    <div class="say" id="sInvoice">The job and the extra Ana added go on one GST invoice.</div>
+  <!-- 05 Get paid: the invoice email, Xero's page for paying it, and the payment back in CleanOps -->
+  <section class="scene" id="pay">
+    <figure class="phone" data-kind="iphone" id="pEmail" style="left:500px;top:52px;width:420px;--web-bg:#ffffff"><div class="web"><div class="sb"></div><div class="pcam"><video id="vEmail" src="a/rec-email.mp4" data-track="email" muted preload="auto"></video><div class="tap"></div></div></div></figure>
+    <figure class="phone" data-kind="iphone" id="pOnline" style="left:1000px;top:52px;width:420px;--web-bg:#f2f3f4"><div class="web"><div class="sb"></div><div class="pcam"><video id="vOnline" src="a/rec-online.mp4" data-track="online" muted preload="auto"></video><div class="tap"></div></div></div></figure>
+    <div class="say" id="sEmail"><span class="step"><b>05</b>Get paid</span>The GST invoice goes out through Xero, with a Pay now button.</div>
+    <div class="say" id="sOnline"><span class="step"><b>05</b>Get paid</span>Pay now opens the invoice in Xero, to pay by card.</div>
   </section>
-
-  <!-- In Xero, with the Pay now link -->
-  <section class="scene" id="inxero">
-    <div class="win"><div class="bar"><i></i><i></i><i></i><b>app.cleanops.nz/invoices</b></div>
-      <div class="vp"><div class="cam" id="cInXero"><video id="vInXero" src="a/rec-inxero.mp4" muted preload="auto"></video><div class="tap"></div><svg class="ptr" viewBox="0 0 26 32"><path d="M2 2v24l6.2-5.8 4.1 9.4 4.2-1.8-4-9.2H21z" fill="#111" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></div></div></div>
-    <div class="say" id="sInXero">Issued, it goes to Xero, which gives it a Pay now link.</div>
-  </section>
-
-  <!-- The invoice email -->
-  <section class="scene" id="email">
-    <div class="iphone" id="pEmail" style="left:770px"><div class="glass"><div class="screen" style="background:#ffffff"><div class="sb" style="background:#ffffff"></div><div class="pcam" id="cEmail"><video id="vEmail" src="a/rec-email.mp4" muted preload="auto"></video><div class="tap"></div></div></div></div></div>
-    <div class="say" id="sEmail" style="text-align:center">The customer gets it by email, with the PDF attached and a Pay now button.</div>
-  </section>
-
-  <!-- The customer's view of it in Xero -->
-  <section class="scene" id="online">
-    <div class="iphone" id="pOnline" style="left:770px"><div class="glass"><div class="screen" style="background:#f2f3f4"><div class="sb" style="background:#f2f3f4">9:41</div><div class="pcam" id="cOnline"><video id="vOnline" src="a/rec-online.mp4" muted preload="auto"></video><div class="tap"></div></div></div></div></div>
-    <div class="say" id="sOnline" style="text-align:center">Pay now opens the invoice in Xero, where they can pay by card.</div>
-  </section>
-
-  <!-- Paid -->
   <section class="scene" id="paid">
     <div class="win"><div class="bar"><i></i><i></i><i></i><b>app.cleanops.nz/invoices</b></div>
-      <div class="vp"><div class="cam" id="cPaid"><video id="vPaid" src="a/rec-paid.mp4" muted preload="auto"></video><div class="tap"></div><svg class="ptr" viewBox="0 0 26 32"><path d="M2 2v24l6.2-5.8 4.1 9.4 4.2-1.8-4-9.2H21z" fill="#111" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></div></div></div>
-    <div class="say" id="sPaid">When it is paid in Xero, CleanOps shows it as paid.</div>
+      <div class="vp"><div class="cam" id="cPaid"><video id="vPaid" src="a/rec-paid.mp4" data-track="paid" muted preload="auto"></video><div class="tap"></div><svg class="ptr" viewBox="0 0 26 32"><path d="M2 2v24l6.2-5.8 4.1 9.4 4.2-1.8-4-9.2H21z" fill="#111" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></div></div></div>
+    <div class="say" id="sPaid"><span class="step"><b>05</b>Get paid</span>Paid in Xero shows as paid in CleanOps.</div>
   </section>
 
-  <!-- Hours to Xero Payroll -->
+  <!-- 06 Hours: approved hours to payroll -->
   <section class="scene" id="payroll">
     <div class="win"><div class="bar"><i></i><i></i><i></i><b>app.cleanops.nz/hours</b></div>
-      <div class="vp"><div class="cam" id="cPayroll"><video id="vPayroll" src="a/rec-payroll.mp4" muted preload="auto"></video><div class="tap"></div><svg class="ptr" viewBox="0 0 26 32"><path d="M2 2v24l6.2-5.8 4.1 9.4 4.2-1.8-4-9.2H21z" fill="#111" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></div></div></div>
-    <div class="say" id="sPayroll">Approved hours are checked, then sent to Xero Payroll as timesheets.</div>
+      <div class="vp"><div class="cam" id="cPayroll"><video id="vPayroll" src="a/rec-payroll.mp4" data-track="payroll" muted preload="auto"></video><div class="tap"></div><svg class="ptr" viewBox="0 0 26 32"><path d="M2 2v24l6.2-5.8 4.1 9.4 4.2-1.8-4-9.2H21z" fill="#111" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></div></div></div>
+    <div class="say" id="sPayroll"><span class="step"><b>06</b>Hours</span>Approved hours go to payroll: a CSV, or timesheets in Xero Payroll.<span class="tag">Pro</span></div>
   </section>
 
-  <!-- A problem reported from the portal -->
+  <!-- 07 Customers: a problem reported from the portal, fixed with rework -->
   <section class="scene" id="portal">
-    <div class="iphone" id="pPortal" style="left:770px"><div class="glass"><div class="screen" style="background:#eff2f4"><div class="sb" style="background:#eff2f4"></div><div class="pcam" id="cPortal"><video id="vPortal" src="a/rec-portal.mp4" muted preload="auto"></video><div class="tap"></div></div></div></div></div>
-    <div class="say" id="sPortal" style="text-align:center">From their portal link, the customer reports a problem with a visit.</div>
+    <figure class="phone" data-kind="iphone" id="pPortal" style="left:750px;top:52px;width:420px;--web-bg:#e4e7e9"><div class="web"><div class="sb"></div><div class="pcam"><video id="vPortal" src="a/rec-portal.mp4" data-track="portal" muted preload="auto"></video><div class="tap"></div></div></div></figure>
+    <div class="say" id="sPortal"><span class="step"><b>07</b>Customers</span>Customers get their own page, and can report a problem from it.<span class="tag biz">Business</span></div>
   </section>
-
-  <!-- A complaint, and rework -->
   <section class="scene" id="rework">
     <div class="win"><div class="bar"><i></i><i></i><i></i><b>app.cleanops.nz/issues</b></div>
-      <div class="vp"><div class="cam" id="cRework"><video id="vRework" src="a/rec-rework.mp4" muted preload="auto"></video><div class="tap"></div><svg class="ptr" viewBox="0 0 26 32"><path d="M2 2v24l6.2-5.8 4.1 9.4 4.2-1.8-4-9.2H21z" fill="#111" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></div></div></div>
-    <div class="say" id="sRework">The office takes it on and books a rework job, not billed.</div>
+      <div class="vp"><div class="cam" id="cRework"><video id="vRework" src="a/rec-rework.mp4" data-track="rework" muted preload="auto"></video><div class="tap"></div><svg class="ptr" viewBox="0 0 26 32"><path d="M2 2v24l6.2-5.8 4.1 9.4 4.2-1.8-4-9.2H21z" fill="#111" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></div></div></div>
+    <div class="say" id="sRework"><span class="step"><b>07</b>Customers</span>The office books rework as its own job, not billed.<span class="tag">Pro</span></div>
   </section>
 
   <!-- The closing run: one feature each -->
   <section class="scene" id="billing">
     <div class="win"><div class="bar"><i></i><i></i><i></i><b>app.cleanops.nz/billing-periods</b></div>
-      <div class="vp"><div class="cam" id="cBilling"><video id="vBilling" src="a/rec-billing.mp4" muted preload="auto"></video><div class="tap"></div><svg class="ptr" viewBox="0 0 26 32"><path d="M2 2v24l6.2-5.8 4.1 9.4 4.2-1.8-4-9.2H21z" fill="#111" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></div></div></div>
-    <div class="say" id="sBilling"><span class="tag">Pro</span>Customers billed weekly, fortnightly or monthly get one invoice per period.</div>
+      <div class="vp"><div class="cam" id="cBilling"><video id="vBilling" src="a/rec-billing.mp4" data-track="billing" muted preload="auto"></video><div class="tap"></div><svg class="ptr" viewBox="0 0 26 32"><path d="M2 2v24l6.2-5.8 4.1 9.4 4.2-1.8-4-9.2H21z" fill="#111" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></div></div></div>
+    <div class="say" id="sBilling"><span class="tag">Pro</span>One invoice per week, fortnight or month for customers billed by period.</div>
   </section>
   <section class="scene" id="profit">
     <div class="win"><div class="bar"><i></i><i></i><i></i><b>app.cleanops.nz/reports</b></div>
-      <div class="vp"><div class="cam" id="cProfit"><video id="vProfit" src="a/rec-profit.mp4" muted preload="auto"></video><div class="tap"></div><svg class="ptr" viewBox="0 0 26 32"><path d="M2 2v24l6.2-5.8 4.1 9.4 4.2-1.8-4-9.2H21z" fill="#111" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></div></div></div>
-    <div class="say" id="sProfit"><span class="tag">Pro</span>Reports show what each job made after labour.</div>
+      <div class="vp"><div class="cam" id="cProfit"><video id="vProfit" src="a/rec-profit.mp4" data-track="profit" muted preload="auto"></video><div class="tap"></div><svg class="ptr" viewBox="0 0 26 32"><path d="M2 2v24l6.2-5.8 4.1 9.4 4.2-1.8-4-9.2H21z" fill="#111" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></div></div></div>
+    <div class="say" id="sProfit"><span class="tag">Pro</span>See what each job made after labour.</div>
   </section>
   <section class="scene" id="assets">
     <div class="win"><div class="bar"><i></i><i></i><i></i><b>app.cleanops.nz/assets</b></div>
-      <div class="vp"><div class="cam" id="cAssets"><video id="vAssets" src="a/rec-assets.mp4" muted preload="auto"></video><div class="tap"></div><svg class="ptr" viewBox="0 0 26 32"><path d="M2 2v24l6.2-5.8 4.1 9.4 4.2-1.8-4-9.2H21z" fill="#111" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></div></div></div>
-    <div class="say" id="sAssets"><span class="tag">Pro</span>Vans and equipment, with what is due on each and reminders before it.</div>
+      <div class="vp"><div class="cam" id="cAssets"><video id="vAssets" src="a/rec-assets.mp4" data-track="assets" muted preload="auto"></video><div class="tap"></div><svg class="ptr" viewBox="0 0 26 32"><path d="M2 2v24l6.2-5.8 4.1 9.4 4.2-1.8-4-9.2H21z" fill="#111" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></div></div></div>
+    <div class="say" id="sAssets"><span class="tag">Pro</span>Vans and equipment, with reminders before anything is due.</div>
   </section>
   <section class="scene" id="map">
     <div class="win"><div class="bar"><i></i><i></i><i></i><b>app.cleanops.nz/map</b></div>
-      <div class="vp"><div class="cam" id="cMap"><video id="vMap" src="a/rec-map.mp4" muted preload="auto"></video><div class="tap"></div><svg class="ptr" viewBox="0 0 26 32"><path d="M2 2v24l6.2-5.8 4.1 9.4 4.2-1.8-4-9.2H21z" fill="#111" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></div></div></div>
-    <div class="say" id="sMap"><span class="tag">Business</span>A live map shows who is on duty and where they were last seen.</div>
-  </section>
-  <section class="scene" id="holidays">
-    <div class="win"><div class="bar"><i></i><i></i><i></i><b>app.cleanops.nz/schedule</b></div>
-      <div class="vp"><div class="cam" id="cHolidays"><video id="vHolidays" src="a/rec-holidays.mp4" muted preload="auto"></video><div class="tap"></div><svg class="ptr" viewBox="0 0 26 32"><path d="M2 2v24l6.2-5.8 4.1 9.4 4.2-1.8-4-9.2H21z" fill="#111" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></div></div></div>
-    <div class="say" id="sHolidays"><span class="tag">Every plan</span>New Zealand public holidays are marked on the schedule.</div>
+      <div class="vp"><div class="cam" id="cMap"><video id="vMap" src="a/rec-map.mp4" data-track="map" muted preload="auto"></video><div class="tap"></div><svg class="ptr" viewBox="0 0 26 32"><path d="M2 2v24l6.2-5.8 4.1 9.4 4.2-1.8-4-9.2H21z" fill="#111" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></div></div></div>
+    <div class="say" id="sMap"><span class="tag biz">Business</span>A live map of who is on duty and whether they have reached the job.</div>
   </section>
 
   <!-- End card -->
@@ -201,8 +206,8 @@
       <svg class="logo" id="endLogo" viewBox="0 0 26 26"><path fill="currentColor" fill-rule="evenodd" d="M13 0h11.4Q26 0 26 1.6V13A13 13 0 1 1 13 0Zm0 5.4a7.6 7.6 0 1 0 0 15.2 7.6 7.6 0 1 0 0-15.2Z"/></svg>
       <div class="title" id="endTitle">CleanOps</div>
       <div class="note" id="endNote">Job management for New Zealand cleaning companies</div>
-      <div class="cta" id="endCta">Start a 14-day trial</div>
-      <div class="note" id="endUrl" style="font-size:26px">cleanops.nz</div>
+      <div class="cta" id="endCta">Start a 14-day free trial</div>
+      <div class="note" id="endUrl" style="font-size:28px">cleanops.nz · the app is on the App Store and Google Play</div>
     </div>
   </section>
 </div>
@@ -210,37 +215,49 @@
 <script src="a/rec-quote-track.js"></script>
 <script src="a/rec-accept-track.js"></script>
 <script src="a/rec-booked-track.js"></script>
+<script src="a/rec-schedule-track.js"></script>
 <script src="a/rec-review-track.js"></script>
-<script src="a/rec-invoice-track.js"></script>
-<script src="a/rec-inxero-track.js"></script>
+<script src="a/rec-email-track.js"></script>
 <script src="a/rec-online-track.js"></script>
 <script src="a/rec-paid-track.js"></script>
 <script src="a/rec-payroll-track.js"></script>
-<script src="a/rec-rework-track.js"></script>
-<script src="a/rec-schedule-track.js"></script>
-<script src="a/rec-email-track.js"></script>
 <script src="a/rec-portal-track.js"></script>
+<script src="a/rec-rework-track.js"></script>
 <script src="a/rec-billing-track.js"></script>
 <script src="a/rec-profit-track.js"></script>
 <script src="a/rec-assets-track.js"></script>
 <script src="a/rec-map-track.js"></script>
-<script src="a/rec-holidays-track.js"></script>
 <script>
 
-  // Every phone gets its buttons and its Dynamic Island; a recording's status bar gets the time, signal, Wi-Fi and battery.
-  for (const phone of document.querySelectorAll(".iphone")) {
-    phone.insertAdjacentHTML("afterbegin", '<i class="b l act"></i><i class="b l vup"></i><i class="b l vdn"></i><i class="b r pwr"></i><i class="b r cam"></i>');
-    phone.querySelector(".screen").insertAdjacentHTML("beforeend", '<div class="island"></div>');
-    const bar = phone.querySelector(".sb");
-    if (bar) bar.innerHTML = '<span class="time">9:41</span><svg viewBox="0 0 78 13" fill="#111"><rect x="0" y="9" width="3.2" height="4" rx=".8"/><rect x="4.8" y="6.5" width="3.2" height="6.5" rx=".8"/><rect x="9.6" y="3.8" width="3.2" height="9.2" rx=".8"/><rect x="14.4" y="1" width="3.2" height="12" rx=".8"/><path d="M30.5 3.2a11 11 0 0 1 7.6 3l1.3-1.3a12.9 12.9 0 0 0-17.8 0l1.3 1.3a11 11 0 0 1 7.6-3zm0 3.7a7.3 7.3 0 0 1 5 2l1.3-1.3a9.2 9.2 0 0 0-12.6 0l1.3 1.3a7.3 7.3 0 0 1 5-2zm0 3.7a3.6 3.6 0 0 1 2.4 1l-2.4 2.4-2.4-2.4a3.6 3.6 0 0 1 2.4-1z"/><rect x="47.5" y=".8" width="25" height="11.4" rx="3.4" fill="none" stroke="#111" stroke-opacity=".4" stroke-width="1"/><rect x="49.5" y="2.8" width="17" height="7.4" rx="1.8"/><path d="M74 4.6v3.8a2 2 0 0 0 0-3.8z" fill-opacity=".45"/></svg>';
+  // Every phone gets its hardware (the markup components/screens.tsx gives a Device): the band, its buttons, the glass
+  // and the front camera over whatever the screen shows. A page recording is scaled to the screen and gets a status bar.
+  const STATUS = '<span class="time">9:41</span><svg viewBox="0 0 78 13" fill="#111"><rect x="0" y="9" width="3.2" height="4" rx=".8"/><rect x="4.8" y="6.5" width="3.2" height="6.5" rx=".8"/><rect x="9.6" y="3.8" width="3.2" height="9.2" rx=".8"/><rect x="14.4" y="1" width="3.2" height="12" rx=".8"/><path d="M30.5 3.2a11 11 0 0 1 7.6 3l1.3-1.3a12.9 12.9 0 0 0-17.8 0l1.3 1.3a11 11 0 0 1 7.6-3zm0 3.7a7.3 7.3 0 0 1 5 2l1.3-1.3a9.2 9.2 0 0 0-12.6 0l1.3 1.3a7.3 7.3 0 0 1 5-2zm0 3.7a3.6 3.6 0 0 1 2.4 1l-2.4 2.4-2.4-2.4a3.6 3.6 0 0 1 2.4-1z"/><rect x="47.5" y=".8" width="25" height="11.4" rx="3.4" fill="none" stroke="#111" stroke-opacity=".4" stroke-width="1"/><rect x="49.5" y="2.8" width="17" height="7.4" rx="1.8"/><path d="M74 4.6v3.8a2 2 0 0 0 0-3.8z" fill-opacity=".45"/></svg>';
+  const BUTTONS = {
+    iphone: '<span class="device-button is-left device-action"></span><span class="device-button is-left device-volume-up"></span><span class="device-button is-left device-volume-down"></span><span class="device-button is-right device-side"></span><span class="device-button device-camera-control"></span>',
+    android: '<span class="device-button device-power"></span><span class="device-button device-volume"></span>',
+  };
+  for (const phone of document.querySelectorAll(".phone")) {
+    const kind = phone.dataset.kind;
+    const inside = [...phone.childNodes];
+    phone.classList.add("device-host");
+    phone.innerHTML = `<div class="device device-${kind}">${BUTTONS[kind]}<div class="device-band"><div class="device-glass"><div class="device-screen"><span class="device-island"></span></div></div></div></div>${phone.dataset.label ? `<figcaption class="device-label">${phone.dataset.label}</figcaption>` : ""}`;
+    const screen = phone.querySelector(".device-screen");
+    screen.prepend(...inside);
+    const web = screen.querySelector(".web");
+    if (web) {
+      web.querySelector(".sb").innerHTML = STATUS;
+      web.style.transform = `scale(${screen.getBoundingClientRect().width / 402})`;
+    }
   }
+
   const $ = (id) => document.getElementById(id);
   const ease = { out: "cubic-bezier(.16,1,.3,1)", inOut: "cubic-bezier(.65,0,.35,1)", lin: "linear" };
   // Every animation fills forwards only; an element's starting state is its CSS.
   const at = (id, t, d, kf, e = ease.out) => $(id).animate(kf, { delay: t * 1000, duration: d * 1000, fill: "forwards", easing: e });
   const fade = (id, t0, t1, d = 0.35) => { at(id, t0, d, [{ opacity: 0 }, { opacity: 1 }], ease.lin); at(id, t1 - d, d, [{ opacity: 1 }, { opacity: 0 }], ease.lin); };
-  const rise = (id, t) => at(id, t, 0.7, [{ opacity: 0, transform: "translateY(28px)" }, { opacity: 1, transform: "none" }]);
-  const say = (id, t0, t1) => { at(id, t0, 0.45, [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }]); at(id, t1 - 0.35, 0.3, [{ opacity: 1 }, { opacity: 0 }], ease.lin); };
+  const rise = (id, t) => at(id, t, 0.7, [{ opacity: 0, translate: "0 28px" }, { opacity: 1, translate: "0 0" }]);
+  const sink = (id, t) => at(id, t - 0.3, 0.3, [{ opacity: 1 }, { opacity: 0 }], ease.lin);
+  const say = (id, t0, t1) => { at(id, t0, 0.45, [{ opacity: 0, translate: "0 10px" }, { opacity: 1, translate: "0 0" }]); at(id, t1 - 0.35, 0.3, [{ opacity: 1 }, { opacity: 0 }], ease.lin); };
   // A gentle push in on part of a recording (x, y in its 1440×900 pixels), and back out.
   const look = (id, t, d, from, to) => {
     const tf = ({ s, x, y }) => `translate(${x - x * s}px, ${y - y * s}px) scale(${s})`;
@@ -248,13 +265,14 @@
   };
 
   // Each recording plays at real speed. A take is one or more pieces: from film second t0 it shows the take from its
-  // second `skip`, for at most `dur` seconds (then it holds), until the next piece cuts in.
+  // second `skip`, for at most `dur` seconds (then it holds), until the next piece cuts in. A take recorded with a
+  // pointer log (data-track) gets its pointer and taps drawn; a simulator recording has its own touches in it.
   const clips = [];
   const play = (id, pieces) => {
     const v = $(id);
     const cam = v.parentElement;
-    const path = TRACKS[v.getAttribute("src").replace(/^a\/rec-|\.mp4$/g, "")];
-    const presses = path.filter((p, i) => p[3] && !(path[i - 1] ?? [0, 0, 0, 0])[3]).map((p) => p[0]);
+    const path = v.dataset.track ? TRACKS[v.dataset.track] : null;
+    const presses = path ? path.filter((p, i) => p[3] && !(path[i - 1] ?? [0, 0, 0, 0])[3]).map((p) => p[0]) : [];
     clips.push({ v, pieces, presses, path, ptr: cam.querySelector(".ptr"), tap: cam.querySelector(".tap") });
   };
   const localAt = (pieces, t) => {
@@ -272,6 +290,7 @@
     return { x: a[1] + (b[1] - a[1]) * k, y: a[2] + (b[2] - a[2]) * k, down: a[3] };
   };
   const drawPointer = (c, local) => {
+    if (!c.path) return;
     const p = pointerAt(c.path, local);
     if (c.ptr) c.ptr.style.transform = `translate(${p.x}px, ${p.y}px) scale(${p.down ? 0.88 : 1})`;
     // A soft ring where each press lands, gone within half a second.
@@ -281,119 +300,134 @@
     c.tap.style.opacity = String(0.9 * (1 - s));
   };
 
-  // Opening 0–2.4
-  fade("intro", -1, 2.4);
-  rise("introLogo", 0.05);
-  rise("introTitle", 0.2);
-  rise("introNote", 0.45);
+  // What it is 0–6.4: the line, then the board (the drag lands at 4.6) and both phones.
+  fade("intro", -1, 6.4);
+  rise("introKicker", 0.05);
+  rise("introTitle", 0.15);
+  rise("introSub", 0.4);
+  rise("introWin", 0.55);
+  rise("introIos", 0.75);
+  rise("introAndroid", 0.9);
+  play("vIntro", [{ t0: 0.4, skip: 1.7 }]);
+  play("vIntroIos", [{ t0: 0.4, skip: 0.2 }]);
+  play("vIntroAndroid", [{ t0: 0.4, skip: 1.4 }]);
 
-  // The quote 2.2–9.4 (take 9.8 s; Send at 2.9, Send quote at 5.9)
-  fade("quote", 2.2, 9.4);
-  play("vQuote", [{ t0: 2.4, skip: 2.0 }]);
-  say("sQuote", 2.6, 9.4);
+  // 01 Quote 6.2–15.4 (take 13.5 s: Send at 5.6, Send quote at 8.7), then the customer's phone (take 7.7 s: Accept at 4.7)
+  fade("quote", 6.2, 15.4);
+  play("vQuote", [{ t0: 6.4, skip: 4.5 }]);
+  say("sQuote", 6.6, 11.6);
+  rise("pAccept", 11.3);
+  play("vAccept", [{ t0: 11.5, skip: 2.5 }]);
+  say("sAccept", 11.6, 15.4);
 
-  // Accepted on the phone 9.2–15.4 (take 6.8 s; Accept at 4.7)
-  fade("accept", 9.2, 15.4);
-  rise("pAccept", 9.3);
-  play("vAccept", [{ t0: 9.5, skip: 0.4 }]);
-  say("sAccept", 9.5, 15.4);
+  // Booked ahead 15.2–21.4 (take 10.5 s: the recurring job opened at 6.6)
+  fade("booked", 15.2, 21.4);
+  play("vBooked", [{ t0: 15.3, skip: 5.7 }]);
+  say("sBooked", 15.6, 21.4);
+  look("cBooked", 17.6, 1.1, { s: 1, x: 420, y: 560 }, { s: 1.3, x: 420, y: 560 });
 
-  // Booked ahead 15.2–22.2 (take 8.6 s; Recurring jobs at 3.4, the job at 6.4)
-  fade("booked", 15.2, 22.2);
-  play("vBooked", [{ t0: 15.4, skip: 1.6 }]);
-  say("sBooked", 15.6, 22.2);
-  look("cBooked", 20.6, 1.0, { s: 1, x: 660, y: 620 }, { s: 1.32, x: 660, y: 620 });
+  // 02 Schedule 21.2–29.6 (take 9.4 s: the drag 3.8–5.9), then the cleaner's phone (Confirm about 8.6 s into its clip)
+  fade("schedule", 21.2, 29.6);
+  play("vSchedule", [{ t0: 21.4, skip: 1.7 }]);
+  say("sSchedule", 21.6, 26.2);
+  rise("pConfirm", 25.7);
+  play("vConfirm", [{ t0: 25.9, skip: 8.0 }]);
+  say("sConfirm", 26.2, 29.6);
 
-  // Onto Ana's schedule 22.0–30.6 (take 10.3 s from 1.2; Next week at 2.0 and 3.6, the drag 6.5–8.3)
-  fade("schedule", 22.0, 30.6);
-  play("vSchedule", [{ t0: 22.2, skip: 1.2 }]);
-  say("sSchedule", 22.4, 30.6);
+  // 03 Clean 29.4–47.4: four moments, each on both phones at once.
+  fade("site", 29.4, 47.4);
+  rise("siteStep", 29.5);
+  rise("siteTitle", 29.6);
+  rise("siteSub", 29.8);
+  rise("siteList", 30.0);
+  rise("siteIos", 29.7);
+  rise("siteAndroid", 29.9);
+  const moments = [
+    // [from, to, iPhone clip and where it starts, Android clip and where it starts]
+    [29.4, 33.9, "vIosToday", 0.5, "vAndroidToday", 2.6],
+    [33.9, 39.7, "vIosChecklist", 6.5, "vAndroidChecklist", 4.0],
+    [39.7, 43.5, "vIosPhotos", 0.9, "vAndroidPhotos", 2.4],
+    [43.5, 47.6, "vIosHours", 1.0, "vAndroidHours", 0.5],
+  ];
+  moments.forEach(([t0, t1, ios, iosSkip, android, androidSkip], i) => {
+    for (const [id, skip] of [[ios, iosSkip], [android, androidSkip]]) {
+      play(id, [{ t0, skip }]);
+      at(id, i ? t0 - 0.15 : -1, 0.3, [{ opacity: 0 }, { opacity: 1 }], ease.lin);
+      if (i < moments.length - 1) at(id, t1 + 0.15, 0.01, [{ opacity: 1 }, { opacity: 0 }], ease.lin);
+    }
+    at(`fact${i + 1}`, Math.max(t0, 30.3), 0.3, [{ opacity: 0 }, { opacity: 1 }], ease.lin);
+  });
 
-  // In the field app 30.4–37.0
-  fade("site", 30.4, 37.0);
-  rise("sitePhone1", 30.5);
-  rise("sitePhone2", 30.7);
-  rise("sitePhone3", 30.9);
-  rise("sitePhone4", 31.1);
-  say("sSite", 30.8, 37.0);
+  // 04 Check 47.2–56.8 (take 20 s: Review at 9.7, the page read down, Approve at 16.9)
+  fade("review", 47.2, 56.8);
+  play("vReview", [{ t0: 47.4, skip: 8.9, dur: 5.0 }, { t0: 52.4, skip: 15.7 }]);
+  say("sReview", 47.6, 56.8);
 
-  // Review 36.8–43.6 (take 13.4 s from 6.9; Review at 7.5, Approve at 11.3)
-  fade("review", 36.8, 43.6);
-  play("vReview", [{ t0: 37.0, skip: 6.9 }]);
-  say("sReview", 37.2, 43.6);
+  // 05 Get paid 56.6–65.8: the email (take 4.9 s: Pay now at 4.2), then Xero's page for it (take 11 s: View invoice
+  // details at 3.3, down to the totals and on to the card form; a still second is cut)
+  fade("pay", 56.6, 65.8);
+  rise("pEmail", 56.7);
+  play("vEmail", [{ t0: 56.9, skip: 0.25 }]);
+  say("sEmail", 56.9, 61.3);
+  rise("pOnline", 60.9);
+  play("vOnline", [{ t0: 61.1, skip: 2.6, dur: 2.2 }, { t0: 63.3, skip: 7.3 }]);
+  say("sOnline", 61.3, 65.8);
 
-  // The invoice 43.4–49.4 (take 8.5 s from 1.6; the draft at 2.8, Issue at 5.4)
-  fade("invoice", 43.4, 49.4);
-  play("vInvoice", [{ t0: 43.6, skip: 1.6 }]);
-  say("sInvoice", 43.8, 49.4);
+  // Paid 65.6–70.2 (take 6.6 s: the invoice opened at 2.8)
+  fade("paid", 65.6, 70.2);
+  play("vPaid", [{ t0: 65.8, skip: 2.2 }]);
+  look("cPaid", 67.0, 1.0, { s: 1, x: 1240, y: 560 }, { s: 1.32, x: 1240, y: 560 });
+  say("sPaid", 66.0, 70.2);
 
-  // In Xero 49.2–53.0 (the invoice a minute later)
-  fade("inxero", 49.2, 53.0);
-  play("vInXero", [{ t0: 49.2, skip: 3.4 }]);
-  say("sInXero", 49.4, 53.0);
-  look("cInXero", 49.7, 1.0, { s: 1, x: 1240, y: 640 }, { s: 1.35, x: 1240, y: 640 });
+  // 06 Hours 70.0–74.0 (the exports, the one sent to Xero under the pointer)
+  fade("payroll", 70.0, 74.0);
+  play("vPayroll", [{ t0: 70.1, skip: 0.6 }]);
+  look("cPayroll", 70.9, 1.0, { s: 1, x: 620, y: 470 }, { s: 1.3, x: 620, y: 470 });
+  say("sPayroll", 70.3, 74.0);
 
-  // The email 52.8–58.4 (take 5.5 s; Pay now at 4.9)
-  fade("email", 52.8, 58.4);
-  rise("pEmail", 52.9);
-  play("vEmail", [{ t0: 53.1, skip: 0.3 }]);
-  say("sEmail", 53.1, 58.4);
+  // 07 Customers 73.8–80.8: the portal (take 14.4 s: Issues at 3.1, Report a problem at 5.2, the note typed, Send at 11.5)
+  fade("portal", 73.8, 80.8);
+  rise("pPortal", 73.9);
+  play("vPortal", [{ t0: 74.0, skip: 2.3, dur: 3.7 }, { t0: 77.7, skip: 9.9 }]);
+  say("sPortal", 74.1, 80.8);
 
-  // Xero's page for it 58.2–64.6
-  fade("online", 58.2, 64.6);
-  rise("pOnline", 58.3);
-  // (take 11.9 s: View invoice details at 3.3, down to the totals, then on to the card form; a still second is cut)
-  play("vOnline", [{ t0: 58.5, skip: 2.6, dur: 3.4 }, { t0: 61.9, skip: 7.2 }]);
-  say("sOnline", 58.5, 64.6);
+  // Rework 80.6–86.4 (take 11.9 s: Schedule rework at 5.4, Create at 8.7)
+  fade("rework", 80.6, 86.4);
+  play("vRework", [{ t0: 80.8, skip: 4.7 }]);
+  say("sRework", 81.0, 86.4);
 
-  // Paid 64.4–68.8 (take 4.9 s; the invoice opened at 2.8, then the payment from Xero)
-  fade("paid", 64.4, 68.8);
-  play("vPaid", [{ t0: 64.6, skip: 2.2 }]);
-  look("cPaid", 65.8, 1.0, { s: 1, x: 1240, y: 580 }, { s: 1.35, x: 1240, y: 580 });
-  say("sPaid", 64.8, 68.8);
-
-  // Payroll 68.6–75.8 (take 17.8 s: from just before Check export, then a cut past the wait for Xero)
-  fade("payroll", 68.6, 75.8);
-  play("vPayroll", [{ t0: 68.8, skip: 5.6, dur: 5.0 }, { t0: 73.8, skip: 14.3 }]);
-  say("sPayroll", 69.0, 75.8);
-
-  // The portal 75.6–87.0 (take 15.4 s: Issues at 3.2, Report a problem at 5.2, the note typed, then a cut to Send at 12.5)
-  fade("portal", 75.6, 87.0);
-  rise("pPortal", 75.7);
-  play("vPortal", [{ t0: 75.9, skip: 2.4, dur: 8.4 }, { t0: 84.3, skip: 12.1 }]);
-  say("sPortal", 75.9, 87.0);
-
-  // Rework 86.8–92.8 (take 10.2 s from 4.6; Schedule rework at 5.4, Create at 8.0)
-  fade("rework", 86.8, 92.8);
-  play("vRework", [{ t0: 87.0, skip: 4.6 }]);
-  say("sRework", 87.2, 92.8);
-
-  // The closing run 92.6–106.8, three seconds each
-  const run = [["billing", 1.2], ["profit", 1.4], ["assets", 0.8], ["map", 0.8], ["holidays", 0.4]];
+  // The closing run 86.2–97.6, 2.8 s each
+  const run = [["billing", 1.6], ["profit", 1.9], ["assets", 0.8], ["map", 0.8]];
   run.forEach(([id, skip], i) => {
-    const t = 92.6 + i * 2.8;
+    const t = 86.2 + i * 2.8;
     const cap = id[0].toUpperCase() + id.slice(1);
     fade(id, t, t + 3.0, 0.25);
     play(`v${cap}`, [{ t0: t, skip }]);
     say(`s${cap}`, t + 0.1, t + 3.0);
   });
 
-  // End 106.6–110.6
-  fade("end", 106.6, 111.6);
-  rise("endLogo", 106.8);
-  rise("endTitle", 106.95);
-  rise("endNote", 107.15);
-  rise("endCta", 107.4);
-  rise("endUrl", 107.6);
+  // End 97.2–102.2
+  fade("end", 97.2, 103.2);
+  rise("endLogo", 97.4);
+  rise("endTitle", 97.55);
+  rise("endNote", 97.75);
+  rise("endCta", 98.0);
+  rise("endUrl", 98.2);
 
   window.START = 0;
-  window.DURATION = 110.6;
+  window.DURATION = 102.2;
   const loaded = (v) => (v.readyState >= 2 ? Promise.resolve() : new Promise((r) => v.addEventListener("loadeddata", r, { once: true })));
   window.ready = Promise.all([
     ...[...document.images].map((i) => i.decode().catch(() => {})),
     ...clips.map((c) => loaded(c.v)),
   ]).then(() => document.fonts.ready);
-  // Animations jump to t; each video shows the frame for t (its take is 30 fps, every frame a keyframe).
+  // Animations jump to t; each video on screen shows the frame for t (its take is 30 fps, every frame a keyframe). A
+  // video nobody can see yet is left alone: Chrome presents no frames for it, so waiting on one would only time out.
+  const stage = $("stage");
+  const shown = (el) => {
+    for (let e = el; e && e !== stage; e = e.parentElement) if (getComputedStyle(e).opacity === "0") return false;
+    return true;
+  };
   window.seek = (t) => {
     for (const a of document.getAnimations()) { a.pause(); a.currentTime = t * 1000; }
     return Promise.all(clips.map((c) => {
@@ -402,11 +436,19 @@
       // The clip ends at the take's last repaint; the pointer and its taps keep the take's own clock.
       drawPointer(c, raw);
       const local = Math.min(raw, v.duration - 1 / 30);
-      if (Math.abs(v.currentTime - local) < 0.0005) return null;
+      if (Math.abs(v.currentTime - local) < 0.0005 || !shown(v)) return null;
       // Done once the new frame is on screen, not merely decoded, or the screenshot can catch the old one.
       return new Promise((r) => {
-        const timer = setTimeout(r, 1000);
-        v.requestVideoFrameCallback(() => requestAnimationFrame(() => { clearTimeout(timer); r(); }));
+        let done = false;
+        const finish = () => { if (!done) { done = true; clearTimeout(timer); r(); } };
+        const timer = setTimeout(finish, 5000);
+        // The next frame presented can still be the old one (a video that has just come on screen presents the frame
+        // it had): wait for the one whose media time is the one asked for.
+        const check = (_now, frame) => {
+          if (Math.abs(frame.mediaTime - local) < 0.04) requestAnimationFrame(finish);
+          else v.requestVideoFrameCallback(check);
+        };
+        v.requestVideoFrameCallback(check);
         v.currentTime = local;
       });
     }));
