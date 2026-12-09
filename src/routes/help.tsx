@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Database, KeyRound, UserPlus } from "lucide-react";
-import { Faq, MoreLink } from "#/components/marketing";
-import { SiteLink } from "#/components/site-link";
+import { ButtonLink } from "#/components/button";
+import { Opening, SceneCopy } from "#/components/film";
+import { Closing, Faq } from "#/components/marketing";
 import { XeroLogo } from "#/components/xero-logo";
-import { homeFaq } from "#/content/faq";
+import { helpFaq } from "#/content/faq";
 import { faqJsonLd, pageHead } from "#/content/seo";
 import { site } from "#/site";
 
@@ -14,7 +15,7 @@ export const Route = createFileRoute("/help")({
 			"Help and contact — CleanOps",
 			"Contact the CleanOps team in Queenstown, New Zealand. Help with signing in, adding cleaners, Xero and your subscription.",
 			// The home page shows the same questions; they are marked up here only.
-			{ crumb: "Help and contact", jsonLd: [faqJsonLd(homeFaq)] },
+			{ crumb: "Help and contact", jsonLd: [faqJsonLd(helpFaq)] },
 		),
 	component: Help,
 });
@@ -45,58 +46,83 @@ const topics = [
 function Help() {
 	return (
 		<>
-			<section className="page-hero page-hero-split">
-				<div>
-					<h1>Help and contact.</h1>
-					<p className="page-lead">
+			<Opening plate="hero" titleId="help-title" brief>
+				<SceneCopy>
+					<h1 id="help-title">Help and contact.</h1>
+					<p>
 						Email the team who build CleanOps, in {site.company.city}, New
 						Zealand.
 					</p>
-				</div>
-				<div className="contact">
-					<p>Talk to the people who build it</p>
-					<a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
-					<span>{site.contact.hours}</span>
-					<span>
-						{site.company.name} · {site.company.city}
-					</span>
-				</div>
-			</section>
+					<div className="contact">
+						<a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
+						<span>{site.contact.hours}</span>
+						<span>
+							{site.company.name} · {site.company.city}
+						</span>
+					</div>
+				</SceneCopy>
+			</Opening>
 
-			<section className="sec sec-row">
-				<div>
-					<h2>Where to start.</h2>
-					<p className="sec-lead">What people ask first.</p>
-				</div>
-				<ul className="rows">
-					{topics.map(({ icon: Icon, lead, text }) => (
-						<li key={lead}>
-							<span className="glyph" aria-hidden="true">
-								{Icon === XeroLogo ? <XeroLogo /> : <Icon />}
-							</span>
-							<p>
-								<strong>{lead}</strong> {text}
-							</p>
-						</li>
-					))}
-				</ul>
-			</section>
+			<div className="rise">
+				<section className="sec sec-row">
+					<div>
+						<h2>Where to start.</h2>
+						<p className="sec-lead">What people ask first.</p>
+					</div>
+					<ul className="rows">
+						{topics.map(({ icon: Icon, lead, text }) => (
+							<li key={lead}>
+								<span className="glyph" aria-hidden="true">
+									{Icon === XeroLogo ? <XeroLogo /> : <Icon />}
+								</span>
+								<p>
+									<strong>{lead}</strong> {text}
+								</p>
+							</li>
+						))}
+					</ul>
+				</section>
 
-			<section className="sec sec-row">
-				<div>
-					<h2>Common questions.</h2>
-					<p className="sec-lead">Still stuck? Email us.</p>
-					<MoreLink href={`mailto:${site.contact.email}`}>
-						Email the CleanOps team
-					</MoreLink>
-				</div>
-				<Faq items={homeFaq} />
-			</section>
+				<section className="sec sec-row">
+					<div>
+						<h2>Common questions.</h2>
+						<p className="sec-lead">Two sentences each.</p>
+					</div>
+					<Faq items={helpFaq} />
+				</section>
 
-			<nav className="legal-links" aria-label="Legal">
-				<SiteLink href="/privacy">Privacy policy</SiteLink>
-				<SiteLink href="/terms">Terms of service</SiteLink>
-			</nav>
+				<Closing
+					title="Still stuck? Email the team."
+					ticks={[
+						"Answered by the people who build CleanOps",
+						site.contact.hours,
+					]}
+					action={
+						<ButtonLink
+							href={`mailto:${site.contact.email}`}
+							size="lg"
+							intent="inverse"
+							data-cta="help-email"
+						>
+							Email {site.contact.email}
+						</ButtonLink>
+					}
+					sides={[
+						{
+							lead: "Privacy.",
+							text: "What we collect, and why.",
+							href: "/privacy",
+							label: "Privacy policy",
+						},
+						{
+							lead: "Terms.",
+							text: "What you and we agree to.",
+							href: "/terms",
+							label: "Terms of service",
+						},
+					]}
+				/>
+			</div>
 		</>
 	);
 }

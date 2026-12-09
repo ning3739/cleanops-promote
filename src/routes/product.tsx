@@ -23,16 +23,17 @@ import {
 	WifiOff,
 	Wrench,
 } from "lucide-react";
-import { Fragment } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { ButtonLink } from "#/components/button";
-import { DemoVideo } from "#/components/demo-video";
+import { Opening, SceneCopy } from "#/components/film";
 import { Edges, useJobEdge } from "#/components/hero-board";
 import { Closing, MoreLink, Tick } from "#/components/marketing";
 import { PlanTag } from "#/components/plan-tag";
 import { DesktopShot, PhoneClip, PhoneShot } from "#/components/screens";
 import { SystemMap } from "#/components/system-map";
 import { XeroLogo } from "#/components/xero-logo";
-import type { FeatureKey } from "#/content/plans";
+import { job } from "#/content/film";
+import { type FeatureKey, hasFeature, plans } from "#/content/plans";
 import { fieldClips, screens } from "#/content/screens";
 import { pageHead, softwareJsonLd } from "#/content/seo";
 import { site } from "#/site";
@@ -58,8 +59,10 @@ type Stage = {
 	step: string;
 	title: string;
 	lead: string;
-	// What this step writes onto the job's line at the top of the page (the steps past one job have none).
+	// What this step writes onto the job's line at the top of the page. The steps past one job have none: they name
+	// the feature the plans sell them by (`plan`), and their station says which plans have it.
 	cell?: { k: string; v: string };
+	plan?: FeatureKey;
 	points: Point[];
 	visual: React.ReactNode;
 };
@@ -151,15 +154,15 @@ const stages: Stage[] = [
 		visual: (
 			<div className="flex items-start justify-center gap-5">
 				<PhoneClip
-					clip={fieldClips.job.ios}
+					clip={fieldClips.today.ios}
 					device="iphone"
-					label="iPhone"
+					label="Today · iPhone"
 					className="w-[44%] max-w-[250px]"
 				/>
 				<PhoneClip
-					clip={fieldClips.checklist.android}
+					clip={fieldClips.photos.android}
 					device="android"
-					label="Android"
+					label="Photos · Android"
 					className="mt-14 w-[44%] max-w-[250px]"
 				/>
 			</div>
@@ -262,6 +265,7 @@ const stages: Stage[] = [
 	{
 		id: "profit",
 		step: "Profit & reports",
+		plan: "reports",
 		title: "See which jobs make money.",
 		lead: "Revenue, labour and materials for every approved job, excluding GST.",
 		points: [
@@ -288,6 +292,7 @@ const stages: Stage[] = [
 	{
 		id: "fix",
 		step: "Complaints & rework",
+		plan: "service_issues",
 		title: "Complaints and rework, tracked.",
 		lead: "Log a complaint from the portal, the app or the office. The original job and invoice stay unchanged.",
 		points: [
@@ -313,6 +318,7 @@ const stages: Stage[] = [
 	{
 		id: "run",
 		step: "Vehicles & live map",
+		plan: "assets",
 		title: "Vans and equipment, tracked.",
 		lead: "WOF and service reminders, and an optional live map of who is on duty.",
 		points: [
@@ -364,11 +370,7 @@ const local = [
 		lead: "Public holidays.",
 		text: "National and regional, including anniversary days.",
 	},
-	{
-		icon: XeroLogo,
-		lead: "Xero.",
-		text: "Invoices, payments and pay calendars.",
-	},
+
 	{
 		icon: Users,
 		lead: "NZD pricing.",
@@ -383,172 +385,227 @@ const inXero = [
 	"GST returns",
 ];
 
-// One job of the demo company, written across one line: what the page's steps add up to. The same job the home page
-// follows on its roster, with the figures the screens below show for it.
-const jobLine: { k: string; v: React.ReactNode }[] = [
-	{ k: "Job", v: "JOB-0213" },
-	{ k: "Customer", v: "Kauri Dental" },
-	{ k: "When", v: "Tue 8 Dec, 11:00–13:00" },
-	{
-		k: "Who",
-		v: (
-			<>
-				<span
-					className="magnet magnet-sm"
-					style={{ background: "var(--avatar-7-surface)" }}
-					aria-hidden="true"
-				>
-					AF
-				</span>
-				Ana Field
-			</>
-		),
-	},
-	{ k: "Checklist", v: "15 of 15" },
-	{ k: "Photos", v: "6" },
-	{ k: "On site", v: "2h 00m" },
-	{ k: "Invoice", v: "NZ$172.50 incl. GST" },
-	{ k: "Status", v: <span className="tag tag-ok">Paid</span> },
+// One job of the demo company, written as one line of words: what the page's steps add up to. The same job the home
+// page follows (content/film.ts), with the figures the screens below show for it.
+const jobLine = [
+	job.number,
+	job.customer,
+	job.when,
+	job.who,
+	`Checklist ${job.checklist}`,
+	`${job.photos} photos`,
+	`${job.onSite} on site`,
+	job.invoice,
 ];
+
+// Which step the reader is in, for the steps bar: the last step whose section has reached the upper part of the
+// window. Without scripts the bar is a plain list of links.
+function useCurrentStep(ids: string[]) {
+	const [current, setCurrent] = useState<string | null>(null);
+	useEffect(() => {
+		const sections = ids
+			.map((id) => document.getElementById(id))
+			.filter((el): el is HTMLElement => el !== null);
+		let frame = 0;
+		const read = () => {
+			frame = 0;
+			const line = window.innerHeight * 0.4;
+			let found: string | null = null;
+			for (const section of sections) {
+				if (section.getBoundingClientRect().top <= line) found = section.id;
+			}
+			const last = sections[sections.length - 1];
+			if (last && last.getBoundingClientRect().bottom < line) found = null;
+			setCurrent(found);
+		};
+		const queue = () => {
+			if (!frame) frame = requestAnimationFrame(read);
+		};
+		read();
+		window.addEventListener("scroll", queue, { passive: true });
+		window.addEventListener("resize", queue);
+		return () => {
+			cancelAnimationFrame(frame);
+			window.removeEventListener("scroll", queue);
+			window.removeEventListener("resize", queue);
+		};
+	}, [ids]);
+	return current;
+}
+
+const stageIds = stages.map((stage) => stage.id);
+
+// Which plans a feature is on, as a station says it: "On Pro and Business".
+const plansWith = (key: FeatureKey) =>
+	`On ${plans
+		.filter((plan) => hasFeature(plan, key))
+		.map((plan) => plan.name)
+		.join(" and ")}`;
 
 function Product() {
 	// The strip under Scheduling plays one job's tile through its states.
 	const board = useJobEdge();
+	const current = useCurrentStep(stageIds);
+	// Where the steps bar is one row that scrolls sideways, the step being read is kept in view.
+	const stepsNav = useRef<HTMLElement>(null);
+	useEffect(() => {
+		const nav = stepsNav.current;
+		const link = nav?.querySelector<HTMLElement>(`a[href="#${current}"]`);
+		if (!nav || !link || nav.scrollWidth <= nav.clientWidth) return;
+		const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+		nav.scrollTo({
+			left: link.offsetLeft - 24,
+			behavior: calm ? "auto" : "smooth",
+		});
+	}, [current]);
 	return (
 		<>
-			<section className="page-hero">
-				<h1>Schedule, record and invoice your cleaning jobs.</h1>
-				<p className="page-lead">
-					Quotes, scheduling, the CleanOps app, job review, invoicing and
-					payroll hours.
+			<Opening plate="review" titleId="product-title" brief>
+				<SceneCopy>
+					<h1 id="product-title">
+						Schedule, record and invoice your cleaning jobs.
+					</h1>
+					<p>
+						Quotes, scheduling, the CleanOps app, job review, invoicing and
+						payroll hours.
+					</p>
+					<div className="actions">
+						<ButtonLink href={site.app.register} size="lg" data-cta="product">
+							Start a {site.trialDays}-day free trial
+						</ButtonLink>
+						<MoreLink href="#quote">See each step</MoreLink>
+					</div>
+				</SceneCopy>
+			</Opening>
+
+			<div className="rise">
+				<p className="jobline">
+					<strong>One job, on one line.</strong>
+					{jobLine.map((fact) => (
+						<span key={fact}>{fact}</span>
+					))}
+					<span className="jobline-state">Paid</span>
 				</p>
-				<div className="actions">
-					<ButtonLink href={site.app.register} size="lg" data-cta="product">
-						Start a {site.trialDays}-day free trial
-					</ButtonLink>
-					<MoreLink href="#quote">See each step</MoreLink>
-				</div>
-
-				<div className="jobline-wrap">
-					<p className="jobline-cap">
-						<strong>One job, on one line.</strong>
-						<span>Each step below adds to it.</span>
-					</p>
-					<dl className="ledger jobline">
-						{jobLine.map((cell) => (
-							<div key={cell.k}>
-								<dt>{cell.k}</dt>
-								<dd className="v">{cell.v}</dd>
-							</div>
-						))}
-					</dl>
-					<nav className="steps-nav" aria-label="Steps on this page">
-						{stages.map((stage, index) => (
-							<a key={stage.id} href={`#${stage.id}`}>
-								<span aria-hidden="true">
-									{String(index + 1).padStart(2, "0")}
-								</span>
-								{stage.step}
-							</a>
-						))}
-					</nav>
-				</div>
-
-				<div className="film-stage">
-					<DemoVideo />
-				</div>
-			</section>
-
-			{stages.map((stage, index) => (
-				<Fragment key={stage.id}>
-					<section
-						id={stage.id}
-						className="sec stage"
-						aria-labelledby={`${stage.id}-title`}
-					>
-						<div>
-							<p className="stage-step">
-								<span className="n">{String(index + 1).padStart(2, "0")}</span>
-								{stage.step}
-								{stage.cell && (
-									<span className="stage-cell">
-										<span className="k">{stage.cell.k}</span>
-										{stage.cell.v}
-									</span>
-								)}
-							</p>
-							<h2 id={`${stage.id}-title`}>{stage.title}</h2>
-							<p className="sec-lead">{stage.lead}</p>
-							<ul className="facts">
-								{stage.points.map((point) => {
-									const PointIcon = point.icon;
-									return (
-										<li key={point.text}>
-											<span className="glyph" aria-hidden="true">
-												{PointIcon === XeroLogo ? <XeroLogo /> : <PointIcon />}
-											</span>
-											<span>
-												{point.text}
-												{point.plan && <PlanTag feature={point.plan} />}
-											</span>
-										</li>
-									);
-								})}
-							</ul>
-						</div>
-						<div className="stage-art">{stage.visual}</div>
-					</section>
-					{stage.id === "plan" && <Edges board={board} />}
-				</Fragment>
-			))}
-
-			<section className="sec">
-				<div className="sec-head">
-					<h2>How it fits together.</h2>
-					<p className="sec-lead">
-						Office on the web, cleaners on the app, customers on a link.
-					</p>
-				</div>
-				<SystemMap />
-			</section>
-
-			<section className="sec sec-row">
-				<div>
-					<h2>Built for New Zealand.</h2>
-					<p className="sec-lead">The local details are already in.</p>
-				</div>
-				<ul className="rows">
-					{local.map(({ icon: Icon, lead, text }) => (
-						<li key={lead}>
-							<span className="glyph" aria-hidden="true">
-								{Icon === XeroLogo ? <XeroLogo /> : <Icon />}
+				<nav
+					ref={stepsNav}
+					className="steps-nav"
+					aria-label="Steps on this page"
+				>
+					{stages.map((stage, index) => (
+						<a
+							key={stage.id}
+							href={`#${stage.id}`}
+							aria-current={current === stage.id ? "step" : undefined}
+						>
+							<span aria-hidden="true">
+								{String(index + 1).padStart(2, "0")}
 							</span>
-							<p>
-								<strong>{lead}</strong> {text}
-							</p>
-						</li>
+							{stage.step}
+						</a>
 					))}
-				</ul>
-			</section>
+				</nav>
 
-			<section className="sec sec-row">
-				<div>
-					<h2>Keep your accounting in Xero.</h2>
-					<p className="sec-lead">
-						CleanOps runs the jobs. Accounting and payroll stay in Xero.
-					</p>
-				</div>
-				<ul className="checks">
-					{inXero.map((item) => (
-						<li key={item}>
-							<Tick />
-							{item}
-						</li>
-					))}
-				</ul>
-			</section>
+				{stages.map((stage, index) => (
+					<Fragment key={stage.id}>
+						<section
+							id={stage.id}
+							className="sec stage"
+							aria-labelledby={`${stage.id}-title`}
+						>
+							<div>
+								<h2 id={`${stage.id}-title`}>{stage.title}</h2>
+								<p className="sec-lead">{stage.lead}</p>
+								<ul className="facts">
+									{stage.points.map((point) => {
+										const PointIcon = point.icon;
+										return (
+											<li key={point.text}>
+												<span className="glyph" aria-hidden="true">
+													{PointIcon === XeroLogo ? (
+														<XeroLogo />
+													) : (
+														<PointIcon />
+													)}
+												</span>
+												<span>
+													{point.text}
+													{point.plan && <PlanTag feature={point.plan} />}
+												</span>
+											</li>
+										);
+									})}
+								</ul>
+								{/* Where this step sits on the line, and what it writes onto the job. */}
+								<p className="station">
+									<i className="station-node" aria-hidden="true" />
+									<b>
+										<span className="n">
+											{String(index + 1).padStart(2, "0")}
+										</span>{" "}
+										{stage.step}
+									</b>
+									{stage.cell && (
+										<span>
+											{stage.cell.k}: {stage.cell.v}
+										</span>
+									)}
+									{stage.plan && <span>{plansWith(stage.plan)}</span>}
+								</p>
+							</div>
+							<div className="stage-art">{stage.visual}</div>
+						</section>
+						{stage.id === "plan" && <Edges board={board} />}
+					</Fragment>
+				))}
 
-			<Closing />
+				<section className="sec">
+					<div className="sec-head">
+						<h2>How it fits together.</h2>
+						<p className="sec-lead">
+							Office on the web, cleaners on the app, customers on a link.
+						</p>
+					</div>
+					<SystemMap />
+				</section>
+
+				<section className="sec sec-row">
+					<div>
+						<h2>Built for New Zealand.</h2>
+						<p className="sec-lead">The local details are already in.</p>
+					</div>
+					<ul className="rows rows-1">
+						{local.map(({ icon: Icon, lead, text }) => (
+							<li key={lead}>
+								<span className="glyph" aria-hidden="true">
+									<Icon />
+								</span>
+								<p>
+									<strong>{lead}</strong> {text}
+								</p>
+							</li>
+						))}
+					</ul>
+				</section>
+
+				<section className="sec sec-row">
+					<div>
+						<h2>Keep your accounting in Xero.</h2>
+						<p className="sec-lead">
+							CleanOps runs the jobs. Accounting and payroll stay in Xero.
+						</p>
+					</div>
+					<ul className="checks">
+						{inXero.map((item) => (
+							<li key={item}>
+								<Tick />
+								{item}
+							</li>
+						))}
+					</ul>
+				</section>
+
+				<Closing />
+			</div>
 		</>
 	);
 }

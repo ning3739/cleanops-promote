@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import { Pause, Play } from "lucide-react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 // Real screens from the product, captured from the demo company (Sparkle Cleaning) and served from public/screens.
 
@@ -45,11 +46,14 @@ type DeviceKind = "iphone" | "android";
 function Device({
 	kind,
 	label,
+	control,
 	className = "",
 	children,
 }: {
 	kind: DeviceKind;
 	label?: string;
+	// A button that belongs to what is on the screen (a clip's pause), under the phone beside its name.
+	control?: ReactNode;
 	className?: string;
 	children: React.ReactNode;
 }) {
@@ -94,7 +98,12 @@ function Device({
 					</div>
 				</div>
 			</div>
-			{label ? <figcaption className="device-label">{label}</figcaption> : null}
+			{label || control ? (
+				<figcaption className="device-label">
+					{label}
+					{control}
+				</figcaption>
+			) : null}
 		</figure>
 	);
 }
@@ -148,13 +157,22 @@ export function PhoneClip({
 	priority?: boolean;
 }) {
 	const video = useRef<HTMLVideoElement>(null);
+	// The clip loops for as long as it is on screen, so it has its own pause (WCAG 2.2.2). Pausing one clip leaves
+	// the others alone.
+	const [paused, setPaused] = useState(false);
+	const pausedRef = useRef(paused);
+	pausedRef.current = paused;
+	const [moves, setMoves] = useState(false);
 	useEffect(() => {
 		const el = video.current;
 		if (!el || !("IntersectionObserver" in window)) return;
 		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+		setMoves(true);
 		const watch = new IntersectionObserver(
 			([entry]) => {
-				if (entry?.isIntersecting) void el.play().catch(() => {});
+				el.dataset.seen = entry?.isIntersecting ? "1" : "";
+				if (entry?.isIntersecting && !pausedRef.current)
+					void el.play().catch(() => {});
 				else el.pause();
 			},
 			{ threshold: 0.35 },
@@ -162,8 +180,38 @@ export function PhoneClip({
 		watch.observe(el);
 		return () => watch.disconnect();
 	}, []);
+	const toggle = () => {
+		const el = video.current;
+		const next = !paused;
+		setPaused(next);
+		if (!el) return;
+		if (next) el.pause();
+		else if (el.dataset.seen) void el.play().catch(() => {});
+	};
+	const name = label ?? "phone";
 	return (
-		<Device kind={device} label={label} className={className}>
+		<Device
+			kind={device}
+			label={label}
+			className={className}
+			control={
+				moves ? (
+					<button
+						type="button"
+						className="clip-pause"
+						aria-pressed={paused}
+						aria-label={`${paused ? "Play" : "Pause"} the ${name} recording`}
+						onClick={toggle}
+					>
+						{paused ? (
+							<Play aria-hidden="true" />
+						) : (
+							<Pause aria-hidden="true" />
+						)}
+					</button>
+				) : null
+			}
+		>
 			<video
 				ref={video}
 				src={clip.src}

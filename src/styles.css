@@ -2,11 +2,13 @@
 @import "@fontsource-variable/hanken-grotesk/wght.css";
 @import "./styles/tokens.css";
 @import "./styles/device.css";
+@import "./styles/film.css";
 
-/* The Board on the Wall (DESIGN.md). The site is drawn in the product's own language, Whiteboard Roster: an aluminium
-   wall, one framed white board per page, black tape for structure, hairlines for rows, square corners everywhere, and
-   job tiles whose edge says where the job is. Every colour is a token (scripts/tokens.json, the product's own file);
-   this stylesheet adds only the site's display sizes and its page skeleton. */
+/* One Take (DESIGN.md). Every page opens on film (real footage of the work, behind a film of scenes or a one-scene opening) and
+   continues on the sheet: one opaque surface that rises over the film and carries prices, questions and the legal
+   text. This file is the sheet and everything shared: the rail, the footer, rules, rows, tables and the product's own
+   pieces (job tiles, magnets, the roster). The film itself is styles/film.css. Every colour on the sheet is a token
+   (scripts/tokens.json, the product's own file); square corners everywhere. */
 @theme inline {
 	--color-bg: var(--bg);
 	--color-frame: var(--frame);
@@ -47,34 +49,34 @@
 
 :root {
 	/* The site's own sizes, above the product's 26px page title: a headline is read from across the room. */
-	--display: clamp(2.75rem, 1.55rem + 4.9vw, 4.5rem);
+	--display: clamp(2.75rem, 1.3rem + 5.4vw, 5.25rem);
 	--title-page: clamp(2.25rem, 1.6rem + 2.7vw, 3.5rem);
 	--title: clamp(1.625rem, 1.35rem + 1.1vw, 2.125rem);
-	/* The board: its margin on the wall, its aluminium frame, and the padding inside it. */
-	--wall: 24px;
-	--frame-w: 8px;
+	/* The page's side margin: at least --pad, and wider once the window is wider than the 1400px measure. The
+	   percentage is resolved where it is used, against the full-width block it sits in. */
 	--pad: 48px;
+	--gut: max(var(--pad), calc((100% - 1400px) / 2));
+	--rail-h: 68px;
 	--margin-col: 300px;
 	--ease: cubic-bezier(0.2, 0, 0, 1);
 }
 @media (max-width: 1023px) {
 	:root {
-		--wall: 16px;
 		--pad: 32px;
 		--margin-col: 240px;
 	}
 }
 @media (max-width: 767px) {
 	:root {
-		--wall: 8px;
-		--frame-w: 6px;
 		--pad: 20px;
+		--rail-h: 60px;
 	}
 }
 
 @layer base {
 	html {
-		background: var(--bg);
+		/* What shows above the rail and below the footer when the page is pulled past its ends: the film's black. */
+		background: var(--film-ground);
 		scroll-behavior: smooth;
 		/* Pages change in place, so a scrollbar that comes and goes must not move the page sideways. */
 		scrollbar-gutter: stable;
@@ -91,8 +93,8 @@
 		text-rendering: optimizeLegibility;
 		caret-color: var(--brand);
 	}
-	/* The parts of the page nobody draws still belong to the board: marker-blue selection, a square aluminium
-	   scrollbar, underlines clear of descenders. */
+	/* The parts of the page nobody draws still belong to it: marker-blue selection, a square scrollbar, underlines
+	   clear of descenders. */
 	::selection {
 		background: var(--brand-surface);
 		color: var(--ink);
@@ -152,10 +154,13 @@ svg.lucide rect {
 	}
 }
 
-/* ——— The wall: the header rail above the board, the footer below it ——— */
+/* ——— The rail and the footer ———
+   The rail is the film's top bar on every page and in both themes: black, with the page's dark opening running
+   under it. It carries the film's tokens (.on-film), so the links, the toggle and the button on it are the same
+   components as on the sheet. */
 
-.rail { position: sticky; top: 0; z-index: 40; background: var(--bg); box-shadow: 0 1px 0 var(--frame); }
-.rail-in { display: flex; align-items: center; gap: 28px; width: min(1640px, 100% - 2 * var(--wall)); height: 68px; margin-inline: auto; padding-inline: var(--frame-w); }
+.rail { position: sticky; top: 0; z-index: 40; height: var(--rail-h); background: color-mix(in oklch, var(--film-ground) 86%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 1px 0 var(--film-line); }
+.rail-in { display: flex; align-items: center; gap: 28px; height: 100%; padding-inline: var(--gut); }
 .rail-logo { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: none; }
 .rail-logo:hover { color: var(--ink); }
 .logo { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font-size: 20px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; }
@@ -182,8 +187,8 @@ svg.lucide rect {
 .menu[open] > summary { background: var(--sidebar-current); color: var(--ink-inverse); }
 .menu .menu-close, .menu[open] .menu-open { display: none; }
 .menu[open] .menu-close { display: block; }
-.menu-list { position: absolute; top: 100%; left: 0; right: 0; display: grid; padding: 8px var(--wall) 16px; border-bottom: 2px solid var(--tape); background: var(--bg); }
-.menu-list a { height: 48px; padding-inline: calc(var(--frame-w) + 12px); border-top: 1px solid var(--frame); font-size: 17px; }
+.menu-list { position: absolute; top: 100%; left: 0; right: 0; display: grid; padding: 8px calc(var(--pad) - 12px) 16px; border-bottom: 2px solid var(--tape); background: var(--bg); }
+.menu-list a { height: 48px; padding-inline: 12px; border-top: 1px solid var(--frame); font-size: 17px; }
 .menu-list a:first-child { border-top: 0; }
 @media (max-width: 959px) {
 	.rail-nav, .rail-end .rail-signin { display: none; }
@@ -191,7 +196,6 @@ svg.lucide rect {
 	.rail-in { gap: 12px; }
 }
 @media (max-width: 767px) {
-	.rail-in { height: 60px; }
 	.rail-end { gap: 4px; }
 	.rail-end .btn { padding-inline: 12px; }
 	.menu > summary span { display: none; }
@@ -207,7 +211,7 @@ svg.lucide rect {
 	.rail .logo-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 
-.footer { width: min(1640px, 100% - 2 * var(--wall)); margin-inline: auto; padding: 0 var(--frame-w); color: var(--ink); }
+.footer { padding-inline: var(--gut); background: var(--film-footer); color: var(--ink); }
 .footer-main { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr); gap: 48px; padding-block: 48px 40px; }
 .footer-about > p { max-width: 28ch; margin-block: 12px 4px; color: var(--ink-muted); font-size: 15px; line-height: 22px; }
 .footer-about a.footer-email { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-size: 15px; font-weight: 600; }
@@ -223,11 +227,11 @@ svg.lucide rect {
 	.footer nav a { min-height: 44px; }
 }
 
-/* ——— The board: one framed white surface per page ——— */
+/* ——— The sheet: the one opaque surface, full width, under the film ——— */
 
-.board { position: relative; width: min(1640px, 100% - 2 * var(--wall)); margin-inline: auto; border: var(--frame-w) solid var(--frame); background: var(--surface); }
-/* A section starts at a strip of black tape. Its heading sits under the tape, tight; the space is below. */
-.sec { margin-inline: var(--pad); padding-block: 24px 80px; border-top: 2px solid var(--tape); scroll-margin-top: 84px; }
+.sheet { position: relative; background: var(--surface); --line-ink: var(--ink); }
+/* A section starts at a 2px rule. Its heading sits under the rule, tight; the space is below. */
+.sec { position: relative; margin-inline: var(--gut); padding-block: 24px 80px; border-top: 2px solid var(--tape); scroll-margin-top: 84px; }
 .sec h2, .panel h2 { font-size: var(--title); line-height: 1.12; letter-spacing: -0.02em; }
 .sec-lead { max-width: 56ch; color: var(--ink-muted); font-size: 19px; line-height: 28px; }
 /* The heading across the top, with its sentence of detail beside it. */
@@ -255,10 +259,10 @@ svg.lucide rect {
 .btn-ghost { color: var(--ink); font-weight: 600; }
 .btn-ghost:hover { background: var(--sidebar-hover); color: var(--ink); }
 /* On the black panel: white in both themes, and its quiet partner outlined in white. */
-.btn-inverse { border-color: var(--brand-panel-ink); background: var(--brand-panel-ink); color: oklch(0.18 0.005 250); }
-.btn-inverse:hover { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
-.btn-inverse-quiet { border-color: color-mix(in oklch, var(--brand-panel-ink) 55%, transparent); color: var(--brand-panel-ink); }
-.btn-inverse-quiet:hover { border-color: var(--brand-panel-ink); background: color-mix(in oklch, var(--brand-panel-ink) 12%, transparent); color: var(--brand-panel-ink); }
+.btn-inverse { border-color: var(--film-ink); background: var(--film-ink); color: var(--film-ground); }
+.btn-inverse:hover { border-color: var(--film-blue); background: var(--film-blue); color: var(--film-ground); }
+.btn-inverse-quiet { border-color: var(--film-line-strong); color: var(--film-ink); }
+.btn-inverse-quiet:hover { border-color: var(--film-ink); background: var(--film-hover); color: var(--film-ink); }
 .btn:active { translate: 0 1px; }
 
 .more { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: var(--brand); font-size: 16px; font-weight: 600; line-height: 22px; text-decoration: none; }
@@ -290,12 +294,6 @@ img.xero-logo { display: block; width: 32px; height: 32px; flex-shrink: 0; objec
 .tag-neutral { background: var(--surface-sunken); color: var(--ink-muted); }
 .tag-tape { background: var(--ink); color: var(--ink-inverse); }
 
-/* A ledger line: labels over values between rules, the way a job reads across one row. */
-.ledger { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-top: 2px solid var(--tape); border-bottom: 1px solid var(--tape); }
-.ledger > div { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 12px 16px 14px; border-left: 1px solid var(--line); }
-.ledger > div:first-child { padding-left: 0; border-left: 0; }
-.ledger dt, .ledger .k { color: var(--ink-muted); font-size: 12px; font-weight: 700; line-height: 16px; }
-.ledger dd, .ledger .v { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 600; line-height: 24px; font-variant-numeric: tabular-nums; }
 
 /* Ruled rows: a lead in bold and one plain sentence, with a square glyph. Not cards. */
 .rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-self: start; align-content: start; column-gap: 48px; border-top: 1px solid var(--tape); }
@@ -327,7 +325,6 @@ img.xero-logo { display: block; width: 32px; height: 32px; flex-shrink: 0; objec
 /* ——— Tiles and magnets: the roster's own pieces ——— */
 
 .magnet { display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; color: var(--avatar-1-ink); font-size: 12px; font-weight: 700; line-height: 1; letter-spacing: 0.02em; box-shadow: var(--shadow-magnet); }
-.magnet-sm { width: 24px; height: 24px; font-size: 10px; }
 .magnet-none { border: 2px dashed var(--bad); background: var(--surface); color: var(--bad); box-shadow: none; }
 /* A job tile. Its edge is its state; the padding makes up for the edge's weight so no tile moves when it changes. */
 .tile { display: block; padding: 7px 9px; border: 1px solid var(--tape); background: var(--surface); color: var(--ink); font-size: 12px; line-height: 16px; text-align: left; transition: border-color .16s var(--ease), background-color .16s var(--ease), opacity .16s var(--ease); }
@@ -346,19 +343,13 @@ button.tile:hover { box-shadow: var(--shadow-magnet); }
 button.tile[data-picked] { outline: 2px solid var(--brand); outline-offset: 2px; }
 button.tile[data-dragging] { position: relative; z-index: 5; box-shadow: var(--shadow-magnet); cursor: grabbing; pointer-events: none; transition: none; }
 
-/* ——— Home: the hero is the week's roster, drawn ——— */
+/* ——— The roster, drawn: this week for the demo company, there to be tried ——— */
 
-.hero { display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 1fr); gap: 56px; padding: 56px 0 0 var(--pad); overflow: clip; }
-.hero h1 { font-size: var(--display); line-height: 1; letter-spacing: -0.03em; }
 .hero-lead, .page-lead { max-width: 30em; margin-top: 24px; color: var(--ink-muted); font-size: 19px; line-height: 28px; }
 .watch { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--brand); font-size: 16px; font-weight: 600; text-decoration: none; }
 .watch:hover { text-decoration: underline; }
 .watch i { display: grid; place-items: center; width: 20px; height: 20px; border: 1.75px solid currentColor; }
 .watch i svg { width: 10px; height: 10px; fill: currentColor; stroke: none; }
-.proof { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); }
-.proof li { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-muted); font-size: 14px; font-weight: 500; line-height: 20px; }
-.proof svg { width: 16px; height: 16px; color: var(--ink); }
-.proof img.xero-logo { width: 20px; height: 20px; }
 
 .roster { align-self: start; min-width: 760px; border-top: 2px solid var(--tape); }
 .roster-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 12px 0; font-size: 15px; font-weight: 700; line-height: 20px; }
@@ -409,7 +400,7 @@ button.tile[data-dragging] { position: relative; z-index: 5; box-shadow: var(--s
 
 /* One job, read by its edge: the six states of a tile, in the order a job goes through them. The strip and the roster
    above it are one control: the tile on the board changes as the strip moves. */
-.edges { display: grid; grid-template-columns: minmax(0, var(--margin-col)) repeat(6, minmax(0, 1fr)); margin: 56px var(--pad) 0; border-top: 2px solid var(--tape); }
+.edges { display: grid; grid-template-columns: minmax(0, var(--margin-col)) repeat(6, minmax(0, 1fr)); margin: 56px var(--gut) 0; border-top: 2px solid var(--tape); }
 /* Between two sections (the product page) the strip is a band of its own: the section above already leaves its space. */
 .sec + .edges { margin-top: 0; }
 .edges + .sec { margin-top: 80px; }
@@ -430,7 +421,7 @@ button.tile[data-dragging] { position: relative; z-index: 5; box-shadow: var(--s
 .edge:hover strong { color: var(--brand); }
 .edge:focus-visible { outline-offset: -3px; }
 
-.quote-row { display: grid; grid-template-columns: minmax(0, var(--margin-col)) minmax(0, 1fr); align-items: center; gap: 20px 48px; margin: 0 var(--pad); padding-block: 28px; border-top: 1px solid var(--tape); }
+.quote-row { display: grid; grid-template-columns: minmax(0, var(--margin-col)) minmax(0, 1fr); align-items: center; gap: 20px 48px; margin: 0 var(--gut); padding-block: 28px; border-top: 1px solid var(--tape); }
 .quote-row blockquote { max-width: 34em; font-size: clamp(20px, 1.1rem + 0.7vw, 26px); font-weight: 600; line-height: 1.32; letter-spacing: -0.01em; }
 .quote-by { display: flex; align-items: center; gap: 14px; color: var(--ink-muted); font-size: 14px; line-height: 20px; }
 .quote-by a { color: var(--ink); font-weight: 700; }
@@ -439,8 +430,6 @@ button.tile[data-dragging] { position: relative; z-index: 5; box-shadow: var(--s
 .quote-logo img { position: absolute; top: 50%; left: 50%; width: 188%; max-width: none; height: auto; transform: translate(-50%, -50%); }
 
 @media (max-width: 1179px) {
-	.hero { grid-template-columns: minmax(0, 1fr); gap: 40px; padding-right: 0; }
-	.hero-copy { max-width: 640px; padding-right: var(--pad); }
 	.edges { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 	.edges-head { grid-column: 1 / -1; padding-bottom: 20px; }
 	.edge:nth-of-type(3n + 1) { padding-left: 0; border-left: 0; }
@@ -448,13 +437,11 @@ button.tile[data-dragging] { position: relative; z-index: 5; box-shadow: var(--s
 	.edge:nth-of-type(3n + 1)::before { left: 0; }
 }
 @media (max-width: 767px) {
-	.hero { gap: 32px; padding-top: 28px; }
 	.hero-lead, .page-lead { margin-top: 18px; font-size: 17px; line-height: 26px; }
 	.actions { flex-direction: column; align-items: stretch; gap: 8px; margin-top: 24px; }
 	.actions .more, .actions .watch { align-self: flex-start; }
-	.proof { flex-direction: column; gap: 8px; }
 	.roster { min-width: 0; }
-	.roster-grid { grid-template-columns: 52px repeat(2, 150px); }
+	.roster-grid { grid-template-columns: 44px repeat(2, minmax(0, 1fr)); }
 	.roster-grid > [data-day="0"] { display: none; }
 	.person > span:last-child { display: none; }
 	.edges { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 40px; }
@@ -501,17 +488,10 @@ button.tile[data-dragging] { position: relative; z-index: 5; box-shadow: var(--s
 .facts li > .glyph { margin-block: -4px; }
 .facts .plan-tag { margin-left: 8px; }
 
-.also { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 48px; margin-top: 40px; }
-.also li { padding: 16px 0 20px; border-top: 1px solid var(--tape); }
-.also p { color: var(--ink-muted); font-size: 16px; line-height: 24px; }
-.also strong { color: var(--ink); font-weight: 700; }
-.also .plan-tag { margin-left: 8px; }
 .sec-more { margin-top: 20px; }
 
 @media (max-width: 899px) {
 	.facts { padding-top: 24px; }
-	.also { grid-template-columns: minmax(0, 1fr); }
-	.also li { padding-bottom: 16px; }
 	.part { padding-block: 32px; }
 }
 @media (max-width: 767px) {
@@ -618,35 +598,32 @@ button.tile[data-dragging] { position: relative; z-index: 5; box-shadow: var(--s
 	.map-side .node[data-live]::after, .map-wire[data-live] { animation: none; }
 }
 
-/* ——— The black panel: tape wide enough to write on. Only the film and the closing call stand on it. ——— */
+/* ——— The closing call: the page goes back to the film's black, and the line ends at the trial (film.css) ——— */
 
-.panel { padding: 56px var(--pad) 64px; background: var(--brand-panel); color: var(--brand-panel-ink); }
+.panel { padding: 72px var(--gut) 80px; background: var(--film-ground); color: var(--film-ink); }
 .panel + .sec { border-top: 0; }
-.panel ::selection { background: var(--accent); color: var(--accent-ink); }
-.panel :focus-visible { outline-color: var(--accent); }
-.panel p { color: color-mix(in oklch, var(--brand-panel-ink) 76%, var(--brand-panel)); }
-.panel .tick { background: var(--accent); color: var(--accent-ink); }
-.panel .more { color: var(--brand-panel-ink); text-decoration: underline; }
+.panel p { color: var(--ink-muted); }
+.panel .more { color: var(--ink); text-decoration: underline; }
 .ticks { display: grid; gap: 10px; margin-top: 24px; }
 .ticks li { display: flex; align-items: center; gap: 12px; font-size: 17px; font-weight: 500; line-height: 24px; }
-.film { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: center; gap: 48px; scroll-margin-top: 84px; }
-.film h2 + p { margin-top: 12px; font-size: 19px; line-height: 28px; }
-.closing { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 3fr) minmax(0, 3fr); gap: 48px; }
+.closing { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; }
 .closing h2 { font-size: var(--title-page); line-height: 1.02; letter-spacing: -0.03em; }
-.closing-side { align-self: end; padding-top: 16px; border-top: 2px solid var(--brand-panel-ink); }
+/* Where else to go: two columns of one height, so their rules start on one line and their links end on one line,
+   however the sentences wrap. */
+.closing-sides { align-self: end; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; }
+.closing-side { display: flex; flex-direction: column; align-items: flex-start; padding-top: 16px; border-top: 2px solid var(--ink); }
 .closing-side p { font-size: 16px; line-height: 24px; }
-.closing-side strong { color: var(--brand-panel-ink); font-weight: 700; }
-.closing-side .more { margin-top: 4px; }
+.closing-side strong { color: var(--ink); font-weight: 700; }
+.closing-side .more { margin-top: auto; padding-top: 4px; }
 @media (max-width: 1100px) {
-	.closing { grid-template-columns: 1fr 1fr; }
-	.closing > div:first-child { grid-column: 1 / -1; }
+	.closing { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 899px) {
-	.panel { padding-block: 40px 48px; }
-	.film { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+	.panel { padding-block: 48px 56px; }
 }
 @media (max-width: 767px) {
-	.closing { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+	.closing { gap: 28px; }
+	.closing-sides { grid-template-columns: minmax(0, 1fr); gap: 28px; }
 }
 
 /* The film player (demo-video.tsx): the picture, a start button, then the site's own square controls. It always
@@ -721,32 +698,8 @@ button.tile[data-dragging] { position: relative; z-index: 5; box-shadow: var(--s
 	.aws-badge-group { flex-direction: column; align-items: flex-start; gap: 8px; }
 }
 
-/* ——— Prices: a ruled table on the board, one row per plan. Not three cards. ——— */
-
-.price-table { width: 100%; border-collapse: collapse; text-align: left; }
-.price-table thead th { padding: 0 16px 10px 0; border-bottom: 1px solid var(--tape); color: var(--ink-muted); font-size: 12px; font-weight: 700; line-height: 16px; }
-.price-table tbody th, .price-table td { padding: 20px 16px 20px 0; border-bottom: 1px solid var(--line); vertical-align: middle; }
-.price-table tbody tr:last-child > * { border-bottom-color: var(--tape); }
-.price-table tbody th { font-size: 22px; font-weight: 800; line-height: 28px; letter-spacing: -0.015em; }
-.price-table tbody th small { display: block; color: var(--ink-muted); font-size: 14px; font-weight: 400; line-height: 20px; letter-spacing: 0; }
-.price-table .tag { margin-top: 6px; }
-.price-table .amount { font-size: 34px; font-weight: 800; line-height: 36px; letter-spacing: -0.025em; white-space: nowrap; }
-.price-table .amount + span { display: block; color: var(--ink-muted); font-size: 13px; line-height: 18px; }
-.price-table .incl { color: var(--ink-muted); font-size: 16px; line-height: 24px; }
-.price-table .incl b { color: var(--ink); font-weight: 700; }
-.price-table td:last-child { padding-right: 0; text-align: right; }
-@media (max-width: 767px) {
-	.price-table thead { display: none; }
-	.price-table, .price-table tbody, .price-table tr, .price-table th, .price-table td { display: block; }
-	.price-table tr { padding-block: 20px; border-bottom: 1px solid var(--line); }
-	.price-table tbody tr:first-child { border-top: 1px solid var(--tape); }
-	.price-table tbody tr:last-child { border-bottom-color: var(--tape); }
-	.price-table tbody th, .price-table td { padding: 0; border: 0; }
-	.price-table td { margin-top: 10px; }
-	.price-table td:last-child { margin-top: 16px; text-align: left; }
-}
-
-/* The pricing page: the billing switch, then the three plans as columns between rules. */
+/* ——— Prices, on /pricing only: the billing switch, then the three plans as columns between rules. Not three
+   cards. ——— */
 .billing-row { display: flex; align-items: center; gap: 20px; padding-bottom: 28px; }
 .billing-row > p { color: var(--ink-muted); font-size: 15px; line-height: 22px; }
 .billing-switch { display: inline-flex; margin: 0; padding: 0; border: 1px solid var(--tape); }
@@ -820,101 +773,58 @@ button.tile[data-dragging] { position: relative; z-index: 5; box-shadow: var(--s
 
 /* ——— The other pages ——— */
 
-.page-hero { padding: 56px var(--pad) 64px; }
-.page-hero h1 { max-width: 16ch; font-size: var(--title-page); line-height: 1.02; letter-spacing: -0.03em; }
-.page-hero-split { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; gap: 32px 48px; }
-.page-hero-split .contact { margin-top: 0; }
-@media (max-width: 899px) {
-	.page-hero { padding-block: 36px 44px; }
-	.page-hero-split { grid-template-columns: minmax(0, 1fr); }
-}
+/* Every page opens on a film of one scene: real footage, the page's title, the line beside it (film.css). */
 
 /* Product: one job, written across one line, is the thread the page hangs from. */
-.jobline-wrap { margin-top: 48px; }
-.jobline-cap { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 24px; margin-bottom: 10px; color: var(--ink-muted); font-size: 14px; line-height: 20px; }
-.jobline-cap strong { color: var(--ink); font-weight: 700; }
-.jobline { grid-auto-flow: row; grid-template-columns: 1fr 1.3fr 1.9fr 1.4fr 1fr 0.8fr 1fr 1.8fr 0.8fr; }
-.jobline .v { white-space: nowrap; }
-.steps-nav { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); border-bottom: 1px solid var(--tape); }
+.jobline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 0; margin-inline: var(--gut); padding-block: 22px 18px; color: var(--ink); font-size: 15px; line-height: 24px; font-variant-numeric: tabular-nums; }
+.jobline strong { margin-right: 28px; font-weight: 700; }
+.jobline span { white-space: nowrap; }
+.jobline span:not(:last-child)::after { content: "·"; margin-inline: 10px; color: var(--line-strong); }
+.jobline-state { color: var(--ok); font-weight: 700; }
+/* The steps bar stays under the rail while the steps go by, with the step being read marked. */
+.steps-nav { position: sticky; top: var(--rail-h); z-index: 5; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); margin-inline: var(--gut); border-top: 2px solid var(--tape); border-bottom: 1px solid var(--tape); background: var(--surface); }
+.steps-nav a[aria-current] { box-shadow: inset 0 -3px 0 var(--ink); }
+.steps-nav a[aria-current] span { color: var(--ink); }
 .steps-nav a { display: grid; align-content: start; gap: 2px; min-height: 60px; padding: 10px 10px 12px; border-left: 1px solid var(--line); color: var(--ink); font-size: 14px; font-weight: 600; line-height: 18px; text-decoration: none; transition: background-color .12s var(--ease); }
 .steps-nav a:first-child { padding-left: 0; border-left: 0; }
 .steps-nav a:hover { background: var(--surface-sunken); color: var(--brand); }
 .steps-nav span { color: var(--ink-muted); font-size: 12px; font-weight: 700; line-height: 16px; font-variant-numeric: tabular-nums; }
-.film-stage { margin-top: 48px; padding: 40px; background: var(--brand-panel); }
-.film-stage .demo-player { max-width: 960px; margin-inline: auto; }
 .stage { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px 56px; }
-.stage-step { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: var(--ink-muted); font-size: 14px; font-weight: 600; line-height: 20px; }
-.stage-step .n { color: var(--ink); font-weight: 800; font-variant-numeric: tabular-nums; }
-/* What this step writes onto the job's line. */
-.stage-cell { display: inline-flex; align-items: center; gap: 8px; height: 26px; padding: 0 8px; border: 1px solid var(--tape); color: var(--ink); font-size: 13px; font-weight: 600; line-height: 18px; font-variant-numeric: tabular-nums; }
-.stage-cell .k { color: var(--ink-muted); font-size: 12px; font-weight: 700; }
-.stage h2 { margin-top: 14px; }
+.stage { scroll-margin-top: calc(var(--rail-h) + 76px); }
 .stage h2 + p { margin-top: 10px; }
 .stage .facts { margin-top: 28px; padding-top: 0; }
 .stage .facts li:last-child { border-bottom: 1px solid var(--line); }
-.stage-art { align-self: start; min-width: 0; padding: 32px; background: var(--surface-sunken); }
+/* A well on the sheet is cut down to the ground the film stands on: one clear step from the sheet in both themes. */
+.stage-art { align-self: start; min-width: 0; padding: 32px; background: var(--film-ground); }
 /* A desktop capture with the phone that answers it standing in front: both sit on the well's floor, so the taller of
    the two sets the height and nothing hangs outside. */
 .pair { display: grid; grid-template-columns: minmax(0, 1fr) min(32%, 216px); align-items: end; }
 .pair > .desktop-shot { grid-area: 1 / 1 / 2 / 3; margin: 0 20% 32px 0; }
 .pair > .iphone-host { grid-area: 1 / 2; z-index: 1; }
-.split h2 + .sec-lead { margin-top: 12px; }
-.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 32px 56px; }
 .checks li { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); font-size: 17px; line-height: 26px; }
 .checks li:last-child { border-bottom: 1px solid var(--line); }
 @media (max-width: 1100px) {
-	.jobline { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-	.jobline > div { border-top: 1px solid var(--line); }
-	.jobline > div:nth-child(-n + 3) { border-top: 0; }
-	.jobline > div:nth-child(3n + 1) { padding-left: 0; border-left: 0; }
-	.steps-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-	.steps-nav a { border-top: 1px solid var(--line); }
-	.steps-nav a:nth-child(-n + 3) { border-top: 0; }
-	.steps-nav a:nth-child(3n + 1) { padding-left: 0; border-left: 0; }
+	/* Too narrow for nine columns: the steps are one row that scrolls sideways, still under the rail. */
+	.steps-nav { display: flex; margin-inline: 0; padding-inline: var(--gut); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+	.steps-nav::-webkit-scrollbar { display: none; }
+	.steps-nav a { flex: none; min-height: 56px; padding-inline: 14px; white-space: nowrap; }
 }
 @media (max-width: 899px) {
-	.stage, .split { grid-template-columns: minmax(0, 1fr); }
-	.film-stage { padding: 20px; }
+	.stage { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 767px) {
-	.jobline-wrap { margin-top: 36px; }
-	.jobline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-	.jobline > div:nth-child(n) { padding-left: 14px; border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
-	.jobline > div:nth-child(odd) { padding-left: 0; border-left: 0; }
-	.jobline > div:nth-child(-n + 2) { border-top: 0; }
-	.jobline > div:last-child { grid-column: 1 / -1; }
-	.jobline .v { font-size: 16px; white-space: normal; }
-	.steps-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-	.steps-nav a:nth-child(n) { padding-left: 12px; border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
-	.steps-nav a:nth-child(odd) { padding-left: 0; border-left: 0; }
-	.steps-nav a:nth-child(-n + 2) { border-top: 0; }
+	.jobline { padding-block: 18px 14px; }
+	.jobline strong { flex-basis: 100%; }
 	.stage-art { padding: 16px; }
-	.film-stage { margin-inline: calc(-1 * var(--pad)); padding: 12px; }
 }
 
-/* The app page: two phones on a well, the store badges, a photograph. */
-.app-hero { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 32px 48px; padding: 56px 0 0 var(--pad); overflow: clip; }
-.app-hero h1 { max-width: 12ch; font-size: var(--title-page); line-height: 1.02; letter-spacing: -0.03em; }
-.app-hero-copy { padding-bottom: 56px; }
+/* The app page: the store badges and the app's moments. */
 .badges { margin-top: 28px; }
-.phones { display: flex; align-items: flex-start; justify-content: center; gap: 28px; height: 100%; min-height: 480px; max-height: 560px; padding: 48px 32px 0; overflow: hidden; background: var(--surface-sunken); }
-.phones > figure { width: min(250px, 42%); }
-.phones > figure:last-child { margin-top: 48px; }
 /* The app's moments side by side, each whole phone with what it shows under it: four across, two on a phone. */
-.phone-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); justify-items: center; align-items: end; gap: 40px 32px; padding: 48px 32px 40px; background: var(--surface-sunken); }
+.phone-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); justify-items: center; align-items: end; gap: 40px 32px; padding: 48px 32px 40px; background: var(--film-ground); }
 .phone-row > figure { width: min(230px, 100%); }
-.photo { position: relative; min-height: 320px; overflow: hidden; }
-.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; }
-@media (max-width: 899px) {
-	.app-hero { grid-template-columns: minmax(0, 1fr); padding: 36px 0 0; }
-	.app-hero-copy { padding: 0 var(--pad) 8px; }
-	.phones { height: 420px; min-height: 0; }
-	.photo { min-height: 0; aspect-ratio: 4 / 3; }
-}
 @media (max-width: 767px) {
-	.phones { height: 360px; gap: 16px; padding: 28px 16px 0; }
 	.phone-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 16px; padding: 28px 16px; }
-	.phones > figure:last-child { margin-top: 28px; }
 }
 
 /* The privacy policy and the terms (components/legal.tsx): one readable column. */
@@ -925,5 +835,3 @@ button.tile[data-dragging] { position: relative; z-index: 5; box-shadow: var(--s
 .legal-text h2:first-child { margin-top: 0; }
 .legal-text ul { display: grid; gap: 8px; padding-left: 20px; list-style: square; }
 .legal-text a { font-weight: 600; }
-.legal-links { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-inline: var(--pad); padding-block: 12px; border-top: 1px solid var(--tape); }
-.legal-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-size: 15px; font-weight: 600; line-height: 20px; }

@@ -51,61 +51,86 @@ export function Faq({
 	);
 }
 
-// The last thing on a page: the trial, on the black panel, with three ticks in magnet yellow, and where else to go.
+type ClosingSide = { lead: string; text: string; href: string; label: string };
+
+// The last thing on every page: the black panel where the line stops, at the one thing this page asks for. Left
+// alone it asks for the trial; a page for someone else (the cleaners' app page, help, the legal text) passes its own
+// title, ticks, action and the two places to go next.
 export function Closing({
 	title = "Try it with next week’s jobs.",
 	cta = "closing",
+	ticks = [
+		`${site.trialDays} days on ${trialPlan.name}`,
+		"No credit card",
+		"Unlimited office logins",
+	],
+	action,
+	sides = [
+		{
+			lead: "See what you’ll pay.",
+			text: "Three plans by team size.",
+			href: "/pricing",
+			label: "Pricing",
+		},
+		{
+			lead: "Get set up.",
+			text: "Invite cleaners, connect Xero.",
+			href: "/help",
+			label: "Getting started",
+		},
+	],
 }: {
 	title?: string;
 	cta?: string;
+	ticks?: string[];
+	action?: React.ReactNode;
+	sides?: ClosingSide[];
 }) {
 	return (
 		<section className="panel closing">
 			<div>
 				<h2>{title}</h2>
-				<ul className="ticks">
-					<li>
-						<Tick />
-						{site.trialDays} days on {trialPlan.name}
-					</li>
-					<li>
-						<Tick />
-						No credit card
-					</li>
-					<li>
-						<Tick />
-						Unlimited office logins
-					</li>
-				</ul>
+				{ticks.length > 0 && (
+					<ul className="ticks">
+						{ticks.map((tick) => (
+							<li key={tick}>
+								<Tick />
+								{tick}
+							</li>
+						))}
+					</ul>
+				)}
 				<div className="actions">
-					<ButtonLink
-						href={site.app.register}
-						size="lg"
-						intent="inverse"
-						data-cta={cta}
-					>
-						Start a {site.trialDays}-day free trial
-					</ButtonLink>
-					<ButtonLink
-						href={`mailto:${site.contact.email}`}
-						size="lg"
-						intent="inverse-quiet"
-					>
-						Ask us a question
-					</ButtonLink>
+					{action ?? (
+						<>
+							<ButtonLink
+								href={site.app.register}
+								size="lg"
+								intent="inverse"
+								data-cta={cta}
+							>
+								Start a {site.trialDays}-day free trial
+							</ButtonLink>
+							<ButtonLink
+								href={`mailto:${site.contact.email}`}
+								size="lg"
+								intent="inverse-quiet"
+							>
+								Ask us a question
+							</ButtonLink>
+						</>
+					)}
 				</div>
 			</div>
-			<div className="closing-side">
-				<p>
-					<strong>See what you’ll pay.</strong> Three plans by team size.
-				</p>
-				<MoreLink href="/pricing">Pricing</MoreLink>
-			</div>
-			<div className="closing-side">
-				<p>
-					<strong>Get set up.</strong> Invite cleaners, connect Xero.
-				</p>
-				<MoreLink href="/help">Getting started</MoreLink>
+			<div className="closing-sides">
+				{sides.map((side) => (
+					<div key={side.href} className="closing-side">
+						<p>
+							<strong>{side.lead}</strong> {side.text}
+						</p>
+						<MoreLink href={side.href}>{side.label}</MoreLink>
+					</div>
+				))}
 			</div>
 		</section>
 	);
