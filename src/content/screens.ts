@@ -124,7 +124,7 @@ export const fieldClips = {
 	),
 	checklist: clip(
 		"checklist",
-		"The job’s checklist in the CleanOps app: two items ticked, the count going from 7 to 9 of 15.",
+		"The job’s checklist in the CleanOps app: items ticked off, and the count of the fifteen done going up.",
 	),
 	photos: clip(
 		"photos",
@@ -152,7 +152,7 @@ export const recording = {
 	poster: "/media/how-it-works-poster.webp",
 	seconds: 102,
 	// When this cut went up, for search engines' video results (content/seo.ts). Change it when the film is re-rendered.
-	published: "2026-12-08",
+	published: "2026-12-09",
 	sources: [
 		{
 			src: "/media/how-it-works-720.webm",

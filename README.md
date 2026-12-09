@@ -169,8 +169,8 @@ the takes, the field app's clips and the opening and end cards on one timeline (
 seeked to the same moment) and `scripts/film/render.mjs` screenshots it frame by frame and encodes it with ffmpeg in
 four versions. Open the storyboard in a browser and call `seek(seconds)` in the console to check a moment. Every clip
 has to start at time zero and have every frame a keyframe, or a seek before its first frame never draws and the render
-waits five seconds a frame; both commands above see to that. The poster is the opening card at 2.6 s, 1600×900: after the
-iPhone has finished its push into the job and before it scrolls, captured only once every clip has landed on its frame
+waits five seconds a frame; both commands above see to that. The poster is the opening card at 2.6 s, 1600×900: the
+iPhone on the job page just before it scrolls, captured only once every clip has landed on its frame
 (an earlier poster caught the screen mid-slide); after a
 new cut, set `seconds` and `published` in `src/content/screens.ts` and the end time in
 `public/media/how-it-works.en.vtt`.
@@ -185,18 +185,24 @@ instrumental soundtrack; there is no spoken dialogue.
 ## The field app's recordings
 
 The field app is shown moving, on both systems: six moments (today's jobs, a job, the checklist, photos, the week,
-hours) recorded on the iOS Simulator and on an Android emulator from the same demo company, each a clip of eight to
-eighteen seconds that loops. The site plays them inside the drawn phones (`PhoneClip` in `src/components/screens.tsx`,
+hours) recorded on the iOS Simulator and on an Android emulator from the same demo company, each a clip of six to
+sixteen seconds that loops. The site plays them inside the drawn phones (`PhoneClip` in `src/components/screens.tsx`,
 registered as `fieldClips` in `src/content/screens.ts`); the film uses the same footage.
 
 To record again: build the development app from `cleanops-mobile` for each system, point it at a local API on a copy
 of the demo database (never production), sign in as a seeded cleaner and walk through the six moments in one take per
-system (`xcrun simctl io booted recordVideo take.mov`; `adb shell screenrecord` on the emulator, which stops at three
-minutes). Record one system at a time; the simulator and the emulator together need more memory than a small Mac has.
-Put the takes in `scripts/film/a/phone-raw/` and run `scripts/film/phone-clips.sh`, whose table says where each moment
-starts and ends in each take. It writes the film's masters (`scripts/film/a/phone-<system>-<moment>.mp4`, every frame
-a keyframe) and the site's clips and posters (`public/media/app/<system>-<moment>.mp4` and `.webp`, 600×1304 for the
-iPhone and 540×1212 for Android, a few hundred kilobytes each). The status bar is the system's own.
+system (`xcrun simctl io booted recordVideo --codec h264 take.mov`; `adb shell screenrecord` on the emulator, which
+stops at three minutes; a moment can be taken again on its own, as a further take). Record one system at a time; the
+simulator and the emulator together need more memory than a small Mac has. Record in the app's light appearance, with
+the emulator's status bar in SystemUI demo mode. Put the takes in `scripts/film/a/phone-raw/` and run
+`scripts/film/phone-clips.sh`, whose table says where each moment starts and ends in each take: a moment is its
+gestures joined, with the waits between them left out, so a slow simulator does not show. The script first writes each
+take out at a steady frame rate (a simulator writes a frame only when the screen changes) and cuts from that. If a
+moment's cut changes, check where the film enters that clip (`play(...)` and the `moments` table in
+`scripts/film/story.html`) and render the film again. The script writes the film's masters
+(`scripts/film/a/phone-<system>-<moment>.mp4`, every frame a keyframe) and the site's clips and posters
+(`public/media/app/<system>-<moment>.mp4` and `.webp`, 600×1304 for the iPhone and 540×1212 for Android, a few hundred
+kilobytes each). The status bar is the system's own.
 
 ## Screenshots and the recording
 
@@ -222,4 +228,6 @@ The screens were last captured in December 2026, in the Whiteboard Roster look, 
 the same week. The field app's five still screens are the store screenshots from `cleanops-mobile/docs/store/raw/`,
 resized; where a page shows the field app in a phone it plays a recording instead (see "The field app's recordings").
 The invoice email was taken again on 9 December 2026, when the backend's emails moved to the same look; Xero's
-payment page is Xero's own and was kept.
+payment page is Xero's own and was kept. The field app's stills and recordings were taken again the same day from
+version 2.0.4 of the app (rounded tiles, the system's own tab bar and controls), and the film was rendered again with
+them.

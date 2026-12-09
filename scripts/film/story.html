@@ -310,7 +310,7 @@
   rise("introAndroid", 0.9);
   play("vIntro", [{ t0: 0.4, skip: 1.7 }]);
   play("vIntroIos", [{ t0: 0.4, skip: 0.2 }]);
-  play("vIntroAndroid", [{ t0: 0.4, skip: 1.4 }]);
+  play("vIntroAndroid", [{ t0: 0.4, skip: 1.0 }]);
 
   // 01 Quote 6.2–15.4 (take 13.5 s: Send at 5.6, Send quote at 8.7), then the customer's phone (take 7.7 s: Accept at 4.7)
   fade("quote", 6.2, 15.4);
@@ -326,12 +326,12 @@
   say("sBooked", 15.6, 21.4);
   look("cBooked", 17.6, 1.1, { s: 1, x: 420, y: 560 }, { s: 1.3, x: 420, y: 560 });
 
-  // 02 Schedule 21.2–29.6 (take 9.4 s: the drag 3.8–5.9), then the cleaner's phone (Confirm about 8.6 s into its clip)
+  // 02 Schedule 21.2–29.6 (take 9.4 s: the drag 3.8–5.9), then the cleaner's phone (the job opens 7.2 s into its clip, Confirm lands at 9.8)
   fade("schedule", 21.2, 29.6);
   play("vSchedule", [{ t0: 21.4, skip: 1.7 }]);
   say("sSchedule", 21.6, 26.2);
   rise("pConfirm", 25.7);
-  play("vConfirm", [{ t0: 25.9, skip: 8.0 }]);
+  play("vConfirm", [{ t0: 25.9, skip: 7.1 }]);
   say("sConfirm", 26.2, 29.6);
 
   // 03 Clean 29.4–47.4: four moments, each on both phones at once.
@@ -344,10 +344,10 @@
   rise("siteAndroid", 29.9);
   const moments = [
     // [from, to, iPhone clip and where it starts, Android clip and where it starts]
-    [29.4, 33.9, "vIosToday", 0.5, "vAndroidToday", 2.6],
-    [33.9, 39.7, "vIosChecklist", 6.5, "vAndroidChecklist", 4.0],
-    [39.7, 43.5, "vIosPhotos", 0.9, "vAndroidPhotos", 2.4],
-    [43.5, 47.6, "vIosHours", 1.0, "vAndroidHours", 0.5],
+    [29.4, 33.9, "vIosToday", 2.6, "vAndroidToday", 1.0],
+    [33.9, 39.7, "vIosChecklist", 5.5, "vAndroidChecklist", 4.4],
+    [39.7, 43.5, "vIosPhotos", 2.0, "vAndroidPhotos", 2.0],
+    [43.5, 47.6, "vIosHours", 0.8, "vAndroidHours", 2.0],
   ];
   moments.forEach(([t0, t1, ios, iosSkip, android, androidSkip], i) => {
     for (const [id, skip] of [[ios, iosSkip], [android, androidSkip]]) {
