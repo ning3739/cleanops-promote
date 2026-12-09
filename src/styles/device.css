@@ -301,12 +301,35 @@
 
 /* What the phone is, under it, where two stand side by side. */
 .device-label {
-	display: block;
-	margin-top: 12px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	min-height: 28px;
+	margin-top: 8px;
 	text-align: center;
 	font-size: 12px;
 	line-height: 16px;
 	font-weight: 650;
 	letter-spacing: 0.02em;
 	color: var(--ink-muted, #5b6773);
+}
+
+/* A looping clip's own pause, beside the phone's name. */
+.clip-pause {
+	display: grid;
+	place-items: center;
+	width: 28px;
+	height: 28px;
+	border: 1px solid currentColor;
+	background: none;
+	color: inherit;
+	cursor: pointer;
+}
+.clip-pause:hover {
+	color: var(--ink, #111);
+}
+.clip-pause svg {
+	width: 12px;
+	height: 12px;
 }

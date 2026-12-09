@@ -17,15 +17,15 @@ export const Route = createRootRoute({
 		meta: [
 			{ charSet: "utf-8" },
 			{ name: "viewport", content: "width=device-width, initial-scale=1" },
-			// The wall behind the board (the bg token), light and dark.
+			// The film's ground under the rail (--film-ground), by day and by night.
 			{
 				name: "theme-color",
-				content: "#e6e8eb",
+				content: "#e7e9ec",
 				media: "(prefers-color-scheme: light)",
 			},
 			{
 				name: "theme-color",
-				content: "#090a0c",
+				content: "#08090b",
 				media: "(prefers-color-scheme: dark)",
 			},
 			{ property: "og:site_name", content: site.name },
@@ -86,8 +86,8 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 				</a>
 				<SiteHeader />
 				<main id="main" tabIndex={-1} className="outline-none">
-					{/* One framed board per page (DESIGN.md): every route draws inside it. */}
-					<div className="board">{children}</div>
+					{/* The sheet (DESIGN.md): every route opens on film and continues on this surface. */}
+					<div className="sheet">{children}</div>
 				</main>
 				<SiteFooter />
 				<RouteFocus />

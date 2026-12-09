@@ -2,7 +2,8 @@ import { site } from "#/site";
 
 // Two sentences at most per answer. Every claim here is checked against the product (产品报告, plans.py); change the
 // product first, then this.
-export const homeFaq = [
+// Every general question, in full on /help.
+export const helpFaq = [
 	{
 		question: "What if there is no signal?",
 		answer:
@@ -41,6 +42,15 @@ export const homeFaq = [
 		answer: `${site.company.name}, a software company in ${site.company.city}, New Zealand.`,
 	},
 ];
+
+// The home page asks only the three an owner raises before trying it: the cost of switching, what the cleaners will
+// make of it, and the way out. The rest are /help's.
+const first = [
+	"Can I move across from spreadsheets?",
+	"Is this monitoring my staff?",
+	"What happens if I stop paying?",
+];
+export const homeFaq = helpFaq.filter((item) => first.includes(item.question));
 
 export const pricingFaq = [
 	{
