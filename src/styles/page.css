@@ -268,35 +268,6 @@
 	padding: 0 16px;
 	font-size: 15px;
 }
-.run-card[data-waiting] {
-	box-shadow: none;
-	outline: 2px dashed var(--run-light);
-	outline-offset: -2px;
-	background: none;
-	color: var(--run-light);
-}
-.run-card[data-waiting] > span,
-.run-card[data-waiting] .tag {
-	background: none;
-	color: inherit;
-}
-.run-card[data-waiting] .tag {
-	padding: 0;
-}
-/* The answer to Approve: the invoice comes up from the column's foot, once. */
-.run-card:not([data-waiting]):is(output) {
-	animation: paid 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-@keyframes paid {
-	from {
-		clip-path: inset(100% 0 0 0);
-		translate: 0 16px;
-	}
-	to {
-		clip-path: inset(-60px 0 0 0);
-		translate: 0 0;
-	}
-}
 @media (max-width: 1279px) {
 	/* Five bands of one height: each is as tall as the tallest, with its piece standing on the band's foot. */
 	.run {
@@ -782,11 +753,6 @@ figure.quote-row blockquote {
 .run-lines > div[data-total] dd {
 	font-size: 18px;
 	letter-spacing: -0.02em;
-}
-.run-card[data-waiting] .run-lines > div,
-.run-card[data-waiting] .run-lines dt {
-	border-color: currentColor;
-	color: inherit;
 }
 .run-who {
 	display: inline-flex;

@@ -343,7 +343,6 @@ button.tile[data-dragging] { position: relative; z-index: 5; box-shadow: var(--s
 
 /* ——— The roster, drawn: this week for the demo company, there to be tried ——— */
 
-.hero-lead, .page-lead { max-width: 30em; margin-top: 24px; color: var(--ink-muted); font-size: 19px; line-height: 28px; }
 .watch { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--ink); font-size: 16px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .watch:hover { text-decoration-thickness: 2px; }
 .watch i { display: grid; place-items: center; width: 20px; height: 20px; border: 1.75px solid currentColor; }
@@ -433,7 +432,6 @@ button.tile[data-dragging] { position: relative; z-index: 5; box-shadow: var(--s
 	.edge:nth-of-type(3n + 1)::before { left: 0; }
 }
 @media (max-width: 767px) {
-	.hero-lead, .page-lead { margin-top: 18px; font-size: 17px; line-height: 26px; }
 	.actions { flex-direction: column; align-items: stretch; gap: 8px; margin-top: 24px; }
 	.actions .more, .actions .watch { align-self: flex-start; }
 	.roster { min-width: 0; }
@@ -484,7 +482,6 @@ button.tile[data-dragging] { position: relative; z-index: 5; box-shadow: var(--s
 .facts li > .glyph { margin-block: -4px; }
 .facts .plan-tag { margin-left: 8px; }
 
-.sec-more { margin-top: 20px; }
 
 @media (max-width: 899px) {
 	.facts { padding-top: 24px; }

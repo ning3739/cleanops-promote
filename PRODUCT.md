@@ -84,8 +84,8 @@ and starts the 14-day trial (`site.app.register`); and when an invited cleaner g
 
 ## Evidence on Hand
 
-- A real customer, with permission: Megan, owner of Five Stars Cleaning (fivestarscleaning.co.nz), one quoted sentence
-  and their logo (`public/brands/five-stars-cleaning.webp`).
+- A real customer, with permission: Megan, owner of Five Stars Cleaning (fivestarscleaning.co.nz), one quoted sentence.
+  Their logo is not shown on the site.
 - The founder's note and portrait, signed "Barry, Founder of CleanOps" (`public/brands/cleanops-founder-avatar.webp`).
   No handwritten signature is published: a signature on a public page can be copied.
 - Product screens in `public/screens/` and the film in `public/media/` (README, "The film" and "Screenshots and the
