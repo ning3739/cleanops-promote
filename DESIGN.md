@@ -162,7 +162,9 @@ phone body, the film player and third-party marks. The frontmatter gives the lig
 - One line on every page, from the top of the page to the trial button: one stroke, one weight, never doubling
   back. Its colour is a job state; what it passes behind is in front of it.
 - Every page opens the same way: on film. The home page is a film of five scenes; every other page opens on a film
-  of one scene (`Opening`), a still of the footage behind its title. Footage moves on the home page only. Every page ends on night, at the closing call. Between them is the
+  of one scene (`Opening`), a still of the footage behind its title. Footage moves on the home page only, and only where the window is wide
+  enough to have it behind the words (900px and up): on one column each scene opens on its own picture instead, a
+  still frame above the words, and the words stand on plain ground. Every page ends on night, at the closing call. Between them is the
   sheet.
 - Each page has one job and says a thing once. Home tells the story of one job. `/product` is the reference: nine
   steps. `/pricing` is the only place with the plans, their prices and what each adds. `/app` is for the cleaner:
@@ -270,7 +272,7 @@ words they belong to, on the line.
 | Rail | `.rail` | Sticky, 68px (60px on phones), film ground at 86% over a blur: grey by day, black by night. The page's opening runs under it. Below 960px the links fold into a `<details>` menu that works before any script loads. |
 | Film | `.film` | Full width. A pinned backdrop, the line, the scenes, then the job strip and the pause button pinned to the foot of the window. |
 | Scene | `.scene` | Two columns: words (5) and one screen (7); one column below 900px, words first. At least 92svh with 12svh above and 14svh below: a scene is about one window, and the next one's heading is already in view. The scene under the opening has 17svh above, where the line crosses. The opening scene (`.scene-hero`) is exactly one window. |
-| Opening | `Opening` → `.film-opening .scene-lead` | How every page but the home page starts: a film of one scene in one frame (`.scene-brief`). 64svh (56svh below 900px); the title starts at the same height on every page (the rail plus 13svh), with one sentence and at most one row of actions under it, and at most one thing to its right (the two phones on `/app`), which stands whole inside the frame. `/help`'s contact is its row of actions, under the words. The 404, with nothing under it, is the whole window. The job's square sits on the line beside the title. |
+| Opening | `Opening` → `.film-opening .scene-lead` | How every page but the home page starts: a film of one scene in one frame (`.scene-brief`). 64svh; the title starts at the same height on every page (the rail plus 13svh; below 900px, under the opening's picture), with one sentence and at most one row of actions under it, and at most one thing to its right (the two phones on `/app`), which stands whole inside the frame. `/help`'s contact is its row of actions, under the words. The 404, with nothing under it, is the whole window. The job's square sits on the line beside the title. |
 | Sheet | `.sheet`, `.rise` | The opaque surface. `.rise` is the sheet under a film: it is pulled up one window so it covers the pinned footage as it arrives. |
 | Section | `.sec` | Inset by `--gut`, opened by a 2px rule that reaches the line, title tight under the rule (24px), space below (80px). |
 | Closing | `.panel.closing` | Film ground again, on every page. The line comes down the margin and stops at the one thing the page asks for: the trial on `/`, `/product` and `/pricing`, the store badges on `/app`, the email on `/help` and the legal pages. A title, up to three ticks, the action, and two places to go next (`.closing-sides`: two columns of one height, so their rules start on one line and their links end on one line). |
@@ -285,7 +287,7 @@ screenshot in a well). Lists are ruled rows, tables, or columns between hairline
 border on all four sides unless it is a job tile, a diagram node, a button or a screenshot.
 
 **Breakpoints:** 1179 (the job strip keeps three cells), 1100, 959 (menu), 899 (scenes and stages become one
-column; the footage falls back further), 767 (phone), 639, 374 and 359. Every page works at 320px with no
+column; the footage leaves the background and each scene gets its picture above its words), 767 (phone), 639, 374 and 359. Every page works at 320px with no
 sideways scroll.
 
 ## Elevation & Depth
@@ -294,7 +296,8 @@ Depth is the idea, and it has exactly three planes.
 
 - **Far: the footage.** Pinned (`.backdrop`, sticky), slightly desaturated, under the veil. When a scene's screen
   reaches the middle of the window the footage falls back (`data-focus="near"`: dimmed and desaturated, further on
-  phones and touch screens). Footage is never blurred.
+  touch screens). Footage is never blurred. Below 900px there is no far plane: the ground is plain and the picture
+  is in the flow (`.scene-plate`).
 - **Middle: the screen.** A real capture, the drawn roster on its white plane (`.plane`) or a phone. It casts
   `--shadow-film` onto the footage and has no border on the film: the shadow is its edge. Above 900px it drifts up
   to 36px against the words as the page scrolls.
@@ -350,7 +353,13 @@ typeface at 800.
   clip's sharpest frame with the cleaner in view, saved at the original's full width (2560px; the roster's 1920px)
   with a 1600px copy, served by `srcset`. On an opening the ground is even under the words (`--veil-open-1`, to
   43rem) and falls away beside them (`--veil-open-3`, `-4`), and the foot is not faded, so the photograph is clear
-  and meets the sheet on a clean edge; on a phone the words cover the picture, so the ground stays under all of it.
+  and meets the sheet on a clean edge; below 900px the picture is not behind the words at all (next item).
+- **One column** (below 900px): words would cover the footage from edge to edge, so nothing is behind them. Each
+  scene, and each page's opening, starts with its picture (`.scene-plate`: the still, whole, 16:9, edge to edge,
+  unveiled, the 1600px copy), then the words on plain film ground, then the screen. No clip is downloaded or played
+  and there is no pause button for footage. The opening's picture gives way on a short window so the title, its
+  sentence and the first action are in the first view. The job strip waits for the second scene. Do not put words
+  on a picture here.
   Every line of an opening keeps 4.5:1 against the lightest and darkest thing behind it, in both themes, at 390,
   768 and 1440px; measure again when a picture changes. Each
   picture has its own `object-position` (`.plate[data-plate-id]`) so a narrow window keeps the cleaner in frame.
@@ -405,7 +414,7 @@ hidden until a script runs, and no content fades or slides in.
 - **Dissolve:** footage crossfades over 900ms; the focus pull takes 800ms; the tip and the station change colour
   over 400ms. All on `cubic-bezier(0.2, 0, 0, 1)`.
 - **Feedback:** 120ms on colour, 160ms on edges and disclosure icons.
-- **Things that play:** the home page's footage and the phone clips (each with a pause button, playing only while on screen),
+- **Things that play:** the home page's footage (900px and up) and the phone clips (each with a pause button, playing only while on screen),
   and on `/product` the six edges and the system map (each with a pause button). The overview film starts only when
   asked.
 - **Reduced motion or Save-Data:** no footage plays (posters only) and no clip plays; the line is fully drawn and

@@ -144,6 +144,7 @@ function Home() {
 					plate="hero"
 					state="quote"
 					focusFrom={2}
+					opens
 					className="scene-hero"
 					labelledBy="top-title"
 				>

@@ -12,6 +12,10 @@ import { type FootageId, footage, type JobState, job } from "#/content/film";
 // drawn follows the scroll with a short ease, so a wheel's steps arrive as one movement. Visitors who ask for reduced
 // motion (or to save data) get the posters, the whole line drawn, and the same states; the footage also has a pause
 // button.
+//
+// Where the window is one column wide (under 900px) the words would stand on the footage from edge to edge, so the
+// footage is not behind them at all: the ground is plain, each scene opens on its own picture (a still frame, whole,
+// above its words), and nothing plays or is downloaded to play.
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 // Where in the window the line's tip sits: 60% of the way down.
@@ -21,6 +25,12 @@ const EASE_MS = 130;
 // How far a screen moves against the words over its pass through the window, in px.
 const DRIFT = 72;
 const SVG_NS = "http://www.w3.org/2000/svg";
+// The window that has footage behind the words; under it, each scene has its picture above them.
+const WIDE = "(min-width: 900px)";
+const NARROW = "(max-width: 899px)";
+// What a picture's source is where the picture is not shown: one transparent pixel, so nothing is downloaded.
+const NOTHING =
+	"data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
 
 const inks: Record<string, string> = {
 	run: "var(--film-blue)",
@@ -30,7 +40,7 @@ const inks: Record<string, string> = {
 const inkOf = (state: string | undefined) =>
 	inks[state ?? ""] ?? "var(--film-ink)";
 
-function useFilm(paused: boolean) {
+function useFilm(paused: boolean, moves: boolean) {
 	const root = useRef<HTMLDivElement>(null);
 	const pausedRef = useRef(paused);
 	pausedRef.current = paused;
@@ -40,12 +50,9 @@ function useFilm(paused: boolean) {
 		const film = root.current;
 		if (!film) return;
 		const still = window.matchMedia("(prefers-reduced-motion: reduce)");
-		const wide = window.matchMedia("(min-width: 900px)");
-		const saveData =
-			(navigator as Navigator & { connection?: { saveData?: boolean } })
-				.connection?.saveData === true;
+		const wide = window.matchMedia(WIDE);
 		const scenes = [...film.querySelectorAll<HTMLElement>("[data-scene]")];
-		const plates = [...film.querySelectorAll<HTMLElement>("[data-plate-id]")];
+		const plates = [...film.querySelectorAll<HTMLElement>(".plate")];
 		const gated = [...film.querySelectorAll<HTMLElement>("[data-from]")];
 		const backdrop = film.querySelector<HTMLElement>(".backdrop");
 		const track = film.querySelector<HTMLElement>(".film-track");
@@ -238,8 +245,8 @@ function useFilm(paused: boolean) {
 		};
 
 		const play = () => {
-			const canPlay =
-				inView && !pausedRef.current && !still.matches && !saveData;
+			// The clips are only in the page where they may play (see Film).
+			const canPlay = inView && !pausedRef.current;
 			plates.forEach((plate) => {
 				const video = plate.querySelector("video");
 				if (!video) return;
@@ -359,8 +366,9 @@ function useFilm(paused: boolean) {
 
 	useEffect(() => {
 		void paused;
+		void moves;
 		sync.current();
-	}, [paused]);
+	}, [paused, moves]);
 
 	return root;
 }
@@ -375,13 +383,33 @@ export function Film({
 }: {
 	plates: FootageId[];
 	// A frame of the footage instead of the footage: nothing moves, so no video is downloaded and there is no pause
-	// button. The frame is the clip's sharpest, at the original's full size. Every page's opening is still; only the home page's film plays.
+	// button. The frame is the clip's sharpest, at the original's full size. Every page's opening is still; only the
+	// home page's film plays, and only on a window wide enough to have it behind the words.
 	still?: boolean;
 	children: React.ReactNode;
 	className?: string;
 }) {
 	const [paused, setPaused] = useState(false);
-	const root = useFilm(paused);
+	// Whether the footage plays here: on a window wide enough to have it behind the words, for a visitor who has not
+	// asked for less motion or less data. Only then are the clips in the page at all, and the button that pauses them.
+	const [moves, setMoves] = useState(false);
+	useEffect(() => {
+		if (still) return;
+		const wide = window.matchMedia(WIDE);
+		const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+		const saveData =
+			(navigator as Navigator & { connection?: { saveData?: boolean } })
+				.connection?.saveData === true;
+		const decide = () => setMoves(wide.matches && !calm.matches && !saveData);
+		decide();
+		wide.addEventListener("change", decide);
+		calm.addEventListener("change", decide);
+		return () => {
+			wide.removeEventListener("change", decide);
+			calm.removeEventListener("change", decide);
+		};
+	}, [still]);
+	const root = useFilm(paused, moves);
 	const ramp = `thread-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
 	return (
 		<div ref={root} className={`film ${className}`} data-status="quote">
@@ -393,19 +421,22 @@ export function Film({
 						data-plate-id={id}
 						data-on={index === 0 ? "" : undefined}
 					>
-						<img
-							src={still ? footage[id].still : footage[id].poster}
-							srcSet={still ? footage[id].stillSet : undefined}
-							// The picture covers the window, so on a tall window it is as wide as the window is high.
-							sizes={still ? "max(100vw, 178vh)" : undefined}
-							alt=""
-							width={1920}
-							height={1080}
-							loading={index === 0 ? "eager" : "lazy"}
-							fetchPriority={index === 0 ? "high" : undefined}
-							decoding="async"
-						/>
-						{!still && (
+						<picture>
+							<source media={NARROW} srcSet={NOTHING} />
+							<img
+								src={still ? footage[id].still : footage[id].poster}
+								srcSet={still ? footage[id].stillSet : undefined}
+								// The picture covers the window, so on a tall window it is as wide as the window is high.
+								sizes={still ? "max(100vw, 178vh)" : undefined}
+								alt=""
+								width={1920}
+								height={1080}
+								loading={index === 0 ? "eager" : "lazy"}
+								fetchPriority={index === 0 ? "high" : undefined}
+								decoding="async"
+							/>
+						</picture>
+						{moves && (
 							<video
 								muted
 								loop
@@ -443,7 +474,7 @@ export function Film({
 				<rect className="thread-tip" width="9" height="9" data-off="" />
 			</svg>
 			{children}
-			{!still && (
+			{moves && (
 				<button
 					type="button"
 					className="film-pause"
@@ -459,12 +490,14 @@ export function Film({
 }
 
 // One scene of the film: its footage, the job's state while it plays, the words, and the screen the line goes
-// behind. `focusFrom` is how far into the scene the footage falls out of focus (1 or more: never).
+// behind. `focusFrom` is how far into the scene the footage falls out of focus (1 or more: never). `opens` marks the
+// film's first scene, whose picture is in the first view and is not waited for.
 export function Scene({
 	id,
 	plate,
 	state,
 	focusFrom,
+	opens = false,
 	className = "",
 	labelledBy,
 	children,
@@ -473,6 +506,7 @@ export function Scene({
 	plate: FootageId;
 	state: JobState;
 	focusFrom?: number;
+	opens?: boolean;
 	className?: string;
 	labelledBy?: string;
 	children: React.ReactNode;
@@ -487,6 +521,22 @@ export function Scene({
 			data-focus-from={focusFrom}
 			aria-labelledby={labelledBy}
 		>
+			{/* The scene's picture on one column: the still frame, whole, above the words. A wide window has the footage
+			    behind the words instead, and downloads nothing here. */}
+			<picture className="scene-plate" data-picture={plate}>
+				<source media={WIDE} srcSet={NOTHING} />
+				<img
+					src={footage[plate].still}
+					srcSet={footage[plate].stillSet}
+					sizes="100vw"
+					alt=""
+					width={1920}
+					height={1080}
+					loading={opens ? "eager" : "lazy"}
+					fetchPriority={opens ? "high" : undefined}
+					decoding="async"
+				/>
+			</picture>
 			{children}
 		</section>
 	);
@@ -523,6 +573,7 @@ export function Opening({
 				plate={plate}
 				state={state}
 				focusFrom={2}
+				opens
 				className={`scene-hero scene-lead ${brief ? "scene-brief" : ""} ${className}`}
 				labelledBy={titleId}
 			>
