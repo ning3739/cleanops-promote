@@ -25,9 +25,9 @@ import {
 } from "lucide-react";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { ButtonLink } from "#/components/button";
-import { Opening, SceneCopy } from "#/components/film";
 import { Edges, useJobEdge } from "#/components/hero-board";
 import { Closing, MoreLink, Tick } from "#/components/marketing";
+import { OpenCopy, Opening } from "#/components/opening";
 import { PlanTag } from "#/components/plan-tag";
 import { DesktopShot, PhoneClip, PhoneShot } from "#/components/screens";
 import { SystemMap } from "#/components/system-map";
@@ -442,6 +442,20 @@ const plansWith = (key: FeatureKey) =>
 		.map((plan) => plan.name)
 		.join(" and ")}`;
 
+// Each step's ink: the first five are the job's own (quote, roster, on site, review, paid); what the plans add after
+// that alternates tape black with the white sheet.
+const tones = [
+	"quote",
+	"roster",
+	"site",
+	"review",
+	"paid",
+	"quote",
+	null,
+	"quote",
+	null,
+] as const;
+
 function Product() {
 	// The strip under Scheduling plays one job's tile through its states.
 	const board = useJobEdge();
@@ -460,8 +474,8 @@ function Product() {
 	}, [current]);
 	return (
 		<>
-			<Opening plate="review" titleId="product-title" brief>
-				<SceneCopy>
+			<Opening tone="quote" titleId="product-title">
+				<OpenCopy>
 					<h1 id="product-title">
 						Schedule, record and invoice your cleaning jobs.
 					</h1>
@@ -471,11 +485,11 @@ function Product() {
 					</p>
 					<div className="actions">
 						<ButtonLink href={site.app.register} size="lg" data-cta="product">
-							Start a {site.trialDays}-day free trial
+							Start free trial
 						</ButtonLink>
 						<MoreLink href="#quote">See each step</MoreLink>
 					</div>
-				</SceneCopy>
+				</OpenCopy>
 			</Opening>
 
 			<div className="rise">
@@ -509,7 +523,15 @@ function Product() {
 					<Fragment key={stage.id}>
 						<section
 							id={stage.id}
-							className="sec stage"
+							className={
+								tones[index]
+									? `band stage ${tones[index] === "roster" ? "band-ink" : ""}`
+									: "sec stage"
+							}
+							data-tone={tones[index] ?? undefined}
+							data-theme={
+								tones[index] && tones[index] !== "roster" ? "dark" : undefined
+							}
 							aria-labelledby={`${stage.id}-title`}
 						>
 							<div>
@@ -568,7 +590,7 @@ function Product() {
 					<SystemMap />
 				</section>
 
-				<section className="sec sec-row">
+				<section className="band band-rows band-ink" data-tone="roster">
 					<div>
 						<h2>Built for New Zealand.</h2>
 						<p className="sec-lead">The local details are already in.</p>
@@ -587,7 +609,7 @@ function Product() {
 					</ul>
 				</section>
 
-				<section className="sec sec-row">
+				<section className="band band-rows" data-tone="paid" data-theme="dark">
 					<div>
 						<h2>Keep your accounting in Xero.</h2>
 						<p className="sec-lead">

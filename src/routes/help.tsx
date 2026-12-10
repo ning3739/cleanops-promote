@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Database, KeyRound, UserPlus } from "lucide-react";
 import { ButtonLink } from "#/components/button";
-import { Opening, SceneCopy } from "#/components/film";
 import { Closing, Faq } from "#/components/marketing";
+import { OpenCopy, Opening } from "#/components/opening";
 import { XeroLogo } from "#/components/xero-logo";
 import { helpFaq } from "#/content/faq";
 import { faqJsonLd, pageHead } from "#/content/seo";
@@ -46,8 +46,8 @@ const topics = [
 function Help() {
 	return (
 		<>
-			<Opening plate="hero" titleId="help-title" brief>
-				<SceneCopy>
+			<Opening tone="roster" titleId="help-title">
+				<OpenCopy>
 					<h1 id="help-title">Help and contact.</h1>
 					<p>
 						Email the team who build CleanOps, in {site.company.city}, New
@@ -60,11 +60,11 @@ function Help() {
 							{site.company.name} · {site.company.city}
 						</span>
 					</div>
-				</SceneCopy>
+				</OpenCopy>
 			</Opening>
 
 			<div className="rise">
-				<section className="sec sec-row">
+				<section className="band band-rows" data-tone="quote" data-theme="dark">
 					<div>
 						<h2>Where to start.</h2>
 						<p className="sec-lead">What people ask first.</p>
@@ -86,7 +86,7 @@ function Help() {
 				<section className="sec sec-row">
 					<div>
 						<h2>Common questions.</h2>
-						<p className="sec-lead">Two sentences each.</p>
+						<p className="sec-lead">Owners and cleaners.</p>
 					</div>
 					<Faq items={helpFaq} />
 				</section>

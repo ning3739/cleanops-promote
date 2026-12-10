@@ -17,7 +17,7 @@ export const Route = createRootRoute({
 		meta: [
 			{ charSet: "utf-8" },
 			{ name: "viewport", content: "width=device-width, initial-scale=1" },
-			// The film's ground under the rail (--film-ground), by day and by night.
+			// The aluminium under the rail (--bg), by day and by night.
 			{
 				name: "theme-color",
 				content: "#e7e9ec",
@@ -86,7 +86,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 				</a>
 				<SiteHeader />
 				<main id="main" tabIndex={-1} className="outline-none">
-					{/* The sheet (DESIGN.md): every route opens on film and continues on this surface. */}
+					{/* The sheet (DESIGN.md): every route opens on the aluminium and continues on this board. */}
 					<div className="sheet">{children}</div>
 				</main>
 				<SiteFooter />

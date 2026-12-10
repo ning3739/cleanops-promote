@@ -1,12 +1,17 @@
 import { site } from "#/site";
-import { Logo } from "./logo";
+import { Logo, LogoEngraving } from "./logo";
 import { SiteLink } from "./site-link";
 import { StoreBadges } from "./store-badges";
+import { ThemeToggle } from "./theme-toggle";
 
-// Below the board, on the wall: who makes it, where everything is, and the stores.
+// Below the board, on the wall: who makes it, where everything is, the stores, and the light switch, over the
+// logo mark drawn large at the right foot: a 2px outline filled with fine 45-degree hatching, like an engraving.
 export function SiteFooter() {
 	return (
 		<footer className="footer">
+			<div className="footer-mark" aria-hidden="true">
+				<LogoEngraving hatch={0.275} />
+			</div>
 			<div className="footer-main">
 				<div className="footer-about">
 					<SiteLink href="/" aria-label="CleanOps home" className="rail-logo">
@@ -39,6 +44,7 @@ export function SiteFooter() {
 					{site.company.city}, New Zealand.
 					{/^\d{13}$/.test(site.company.nzbn) && ` NZBN ${site.company.nzbn}.`}
 				</p>
+				<ThemeToggle />
 			</div>
 		</footer>
 	);

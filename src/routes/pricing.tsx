@@ -8,9 +8,9 @@ import {
 } from "motion/react";
 import { useEffect, useState } from "react";
 import { ButtonLink } from "#/components/button";
-import { Opening, SceneCopy } from "#/components/film";
 import { Closing, Faq, MoreLink, Tick } from "#/components/marketing";
 import { MotionProvider } from "#/components/motion-provider";
+import { OpenCopy, Opening } from "#/components/opening";
 import { pricingFaq } from "#/content/faq";
 import {
 	everyPlan,
@@ -48,8 +48,8 @@ function Price({ amount }: { amount: string }) {
 			return;
 		}
 		const controls = animate(value, Number(amount), {
-			duration: 0.2,
-			ease: [0.2, 0, 0, 1],
+			duration: 0.45,
+			ease: [0.22, 1, 0.36, 1],
 		});
 		return () => controls.stop();
 	}, [amount, reduceMotion, value]);
@@ -72,15 +72,15 @@ function Pricing() {
 	const [billing, setBilling] = useState<"monthly" | "annual">("monthly");
 	return (
 		<MotionProvider>
-			<Opening plate="paid" titleId="pricing-title" brief>
-				<SceneCopy>
+			<Opening tone="paid" titleId="pricing-title">
+				<OpenCopy>
 					<h1 id="pricing-title">Compare plans for your team.</h1>
 					<p>Cleaners included in every plan. Unlimited free office logins.</p>
 					<p className="note">
 						{site.trialDays}-day free {trialPlan.name} trial. Pick a paid plan
 						later. No card needed. NZD excl. GST.
 					</p>
-				</SceneCopy>
+				</OpenCopy>
 			</Opening>
 			<div className="rise">
 				<section className="sec">
@@ -98,7 +98,7 @@ function Pricing() {
 											layoutId="billing-pill"
 											className="billing-pill"
 											aria-hidden="true"
-											transition={{ duration: 0.16, ease: [0.2, 0, 0, 1] }}
+											transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
 										/>
 									)}
 									<span>{option.label}</span>
@@ -124,7 +124,7 @@ function Pricing() {
 											</span>
 										)}
 										{plan.features.includes("customer_portal") && (
-											<span className="tag tag-brand">
+											<span className="tag tag-neutral">
 												Adds the customer page
 											</span>
 										)}
@@ -237,7 +237,12 @@ function Pricing() {
 						</a>
 					</div>
 				</section>
-				<section id="compare" className="sec sec-row">
+				<section
+					id="compare"
+					className="band band-rows"
+					data-tone="quote"
+					data-theme="dark"
+				>
 					<div>
 						<h2>Compare plans.</h2>
 						<p className="sec-lead">Only what differs is listed.</p>

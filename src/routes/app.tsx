@@ -9,8 +9,8 @@ import {
 	Sun,
 	WifiOff,
 } from "lucide-react";
-import { Opening, SceneCopy, SceneObject } from "#/components/film";
 import { Closing } from "#/components/marketing";
+import { OpenArt, OpenCopy, Opening } from "#/components/opening";
 import { PhoneClip } from "#/components/screens";
 import { StoreBadges } from "#/components/store-badges";
 import { fieldClips } from "#/content/screens";
@@ -96,8 +96,8 @@ const setup = [
 function FieldAppPage() {
 	return (
 		<>
-			<Opening plate="site" titleId="app-title" brief>
-				<SceneCopy>
+			<Opening tone="site" titleId="app-title">
+				<OpenCopy>
 					<h1 id="app-title">The CleanOps app.</h1>
 					<p>
 						Jobs, checklists, photos and hours on your phone. Free for invited
@@ -111,8 +111,8 @@ function FieldAppPage() {
 							Coming soon to the App Store and Google Play.
 						</p>
 					)}
-				</SceneCopy>
-				<SceneObject>
+				</OpenCopy>
+				<OpenArt>
 					<div className="part-phones">
 						<PhoneClip
 							clip={fieldClips.today.ios}
@@ -127,7 +127,7 @@ function FieldAppPage() {
 							priority
 						/>
 					</div>
-				</SceneObject>
+				</OpenArt>
 			</Opening>
 
 			<div className="rise">
@@ -150,7 +150,7 @@ function FieldAppPage() {
 					</ol>
 				</section>
 
-				<section className="sec sec-row">
+				<section className="band band-rows" data-tone="quote" data-theme="dark">
 					<div>
 						<h2>What’s in the app.</h2>
 						<p className="sec-lead">Your own jobs and nothing else.</p>
@@ -169,8 +169,8 @@ function FieldAppPage() {
 					</ul>
 				</section>
 
-				<section className="sec">
-					<div className="sec-head">
+				<section className="band" data-tone="site" data-theme="dark">
+					<div className="band-head">
 						<h2>The same app on iPhone and Android.</h2>
 						<p className="sec-lead">
 							Recorded on both phones, with the demo company’s jobs.
@@ -200,7 +200,7 @@ function FieldAppPage() {
 					</div>
 				</section>
 
-				<section className="sec sec-row">
+				<section className="band band-rows band-ink" data-tone="roster">
 					<div>
 						<h2>Works without signal.</h2>
 						<p className="sec-lead">Syncs when you reconnect.</p>

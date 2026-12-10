@@ -1,0 +1,1148 @@
+/* Five Inks (DESIGN.md). A page opens with its title, one sentence and its action on the ink of the step of the job
+   it belongs to; the home page opens on white, over one job run in five colours. The board (the white sheet,
+   styles.css) follows. The five inks are the same in both themes, like the closing panel. */
+
+:root {
+	--run-quote: oklch(0.18 0.005 250);
+	--run-roster: oklch(0.86 0.15 92);
+	--run-site: oklch(0.49 0.2 262);
+	--run-review: oklch(0.55 0.21 27);
+	--run-paid: oklch(0.48 0.13 150);
+	--run-dark: oklch(0.18 0.005 250);
+	--run-light: oklch(0.99 0 0);
+}
+
+.open {
+	padding: 64px var(--gut) 72px;
+	background: var(--surface);
+	color: var(--ink);
+}
+.open[data-tone] {
+	color: var(--run-light);
+}
+.open[data-tone="quote"] {
+	background: var(--run-quote);
+}
+.open[data-tone="roster"] {
+	background: var(--run-roster);
+	color: var(--run-dark);
+}
+.open[data-tone="site"] {
+	background: var(--run-site);
+}
+.open[data-tone="review"] {
+	background: var(--run-review);
+}
+.open[data-tone="paid"] {
+	background: var(--run-paid);
+}
+.open[data-tone] :is(p, span, a, .note, .more) {
+	color: inherit;
+}
+.open[data-tone] .btn-primary {
+	border-color: var(--run-light);
+	background: var(--run-light);
+	color: var(--run-dark);
+}
+.open[data-tone] .btn-primary:hover {
+	border-color: var(--run-roster);
+	background: var(--run-roster);
+	color: var(--run-dark);
+}
+.open[data-tone="roster"] .btn-primary {
+	border-color: var(--run-dark);
+	background: var(--run-dark);
+	color: var(--run-light);
+}
+.band :focus-visible {
+	outline-color: var(--on);
+}
+.open[data-tone] :focus-visible {
+	outline-color: currentColor;
+}
+.open-in {
+	display: grid;
+	gap: 40px 56px;
+}
+.open-copy h1 {
+	max-width: 12em;
+	font-size: clamp(2.75rem, 1.2rem + 5.6vw, 6rem);
+	font-weight: 900;
+	line-height: 0.94;
+	letter-spacing: -0.04em;
+}
+.open-copy > p:not(.note, .legal-draft) {
+	max-width: 30em;
+	margin-top: 22px;
+	font-size: 20px;
+	line-height: 29px;
+}
+.open:not([data-tone]) .open-copy > p:not(.note, .legal-draft) {
+	color: var(--ink-muted);
+}
+.open-copy .contact {
+	max-width: 420px;
+	border-top: 2px solid currentColor;
+}
+@media (min-width: 900px) {
+	.open-in:has(.open-art) {
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+		align-items: center;
+	}
+}
+@media (max-width: 767px) {
+	.open {
+		padding-block: 36px 44px;
+	}
+	.open-copy > p:not(.note, .legal-draft) {
+		margin-top: 14px;
+		font-size: 17px;
+		line-height: 26px;
+	}
+}
+
+/* The home page: the line as large as the window allows, what CleanOps is and the way in beside it. */
+.open-home {
+	padding-block: 56px 44px;
+}
+.open-home .open-copy {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
+	align-items: end;
+	gap: 28px 48px;
+}
+.open-home h1 {
+	max-width: none;
+	font-size: clamp(2.75rem, 10.4vw, 9.5rem);
+	line-height: 0.88;
+	letter-spacing: -0.05em;
+}
+.open-side > p:first-child {
+	font-size: 20px;
+	line-height: 28px;
+}
+.open-side .actions {
+	margin-top: 22px;
+}
+@media (max-width: 1099px) {
+	.open-home .open-copy {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.open-side {
+		max-width: 34em;
+	}
+}
+@media (max-width: 767px) {
+	.open-home {
+		padding-block: 32px 36px;
+	}
+	.open-side > p:first-child {
+		font-size: 17px;
+		line-height: 26px;
+	}
+}
+
+/* The run (job-run.tsx): one job in five inks. Each column carries its name, one sentence, and one piece of the
+   product standing on the column's foot. */
+.run {
+	display: grid;
+	grid-template-columns: repeat(5, minmax(0, 1fr));
+	min-height: 440px;
+}
+.run-col {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	padding: 24px 22px 0;
+	color: var(--run-light);
+}
+.run-col[data-step="quote"] {
+	background: var(--run-quote);
+}
+.run-col[data-step="roster"] {
+	background: var(--run-roster);
+	color: var(--run-dark);
+}
+.run-col[data-step="site"] {
+	background: var(--run-site);
+}
+.run-col[data-step="review"] {
+	background: var(--run-review);
+}
+.run-col[data-step="paid"] {
+	background: var(--run-paid);
+}
+.run-col > h2 {
+	font-size: clamp(1.5rem, 1rem + 1.4vw, 2.125rem);
+	font-weight: 800;
+	line-height: 1.05;
+	letter-spacing: -0.03em;
+}
+.run-col > p {
+	margin: 8px 0 28px;
+	font-size: 16px;
+	line-height: 22px;
+}
+.run-card {
+	display: grid;
+	gap: 8px;
+	margin-top: auto;
+	padding: 16px;
+	background: var(--surface);
+	color: var(--ink);
+	box-shadow: 0 -12px 40px -12px oklch(0.18 0.005 250 / 0.5);
+	font-size: 14px;
+	line-height: 20px;
+	font-variant-numeric: tabular-nums;
+}
+.run-card b {
+	display: block;
+	font-weight: 700;
+}
+.run-card > span {
+	color: var(--ink-muted);
+}
+.run-card > .tag {
+	justify-self: start;
+}
+.run-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 10px;
+}
+.run-row strong {
+	font-size: 22px;
+	font-weight: 800;
+	line-height: 26px;
+	letter-spacing: -0.02em;
+}
+.run-figure {
+	font-size: clamp(1.75rem, 1rem + 1.6vw, 2.5rem);
+	font-weight: 800;
+	line-height: 1;
+	letter-spacing: -0.03em;
+}
+.run-list li {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding-block: 3px;
+}
+.run-list li[data-todo] {
+	color: var(--ink-muted);
+}
+.check {
+	display: inline-grid;
+	place-items: center;
+	flex: none;
+	width: 18px;
+	height: 18px;
+	border: 1.75px solid var(--ok);
+	background: var(--ok);
+	color: var(--surface);
+}
+.check:empty {
+	border-color: var(--line-strong);
+	background: none;
+}
+.check svg {
+	width: 12px;
+	height: 12px;
+	stroke-width: 3;
+}
+.run-photos {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 6px;
+}
+.run-photos img {
+	display: block;
+	width: 100%;
+	aspect-ratio: 1;
+	object-fit: cover;
+}
+.run-card .btn {
+	height: 40px;
+	padding: 0 16px;
+	font-size: 15px;
+}
+.run-card[data-waiting] {
+	box-shadow: none;
+	outline: 2px dashed var(--run-light);
+	outline-offset: -2px;
+	background: none;
+	color: var(--run-light);
+}
+.run-card[data-waiting] > span,
+.run-card[data-waiting] .tag {
+	background: none;
+	color: inherit;
+}
+.run-card[data-waiting] .tag {
+	padding: 0;
+}
+/* The answer to Approve: the invoice comes up from the column's foot, once. */
+.run-card:not([data-waiting]):is(output) {
+	animation: paid 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes paid {
+	from {
+		clip-path: inset(100% 0 0 0);
+		translate: 0 16px;
+	}
+	to {
+		clip-path: inset(-60px 0 0 0);
+		translate: 0 0;
+	}
+}
+@media (max-width: 1279px) {
+	/* Five bands of one height: each is as tall as the tallest, with its piece standing on the band's foot. */
+	.run {
+		grid-template-columns: minmax(0, 1fr);
+		grid-auto-rows: 1fr;
+		min-height: 0;
+	}
+	.run-col {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+		grid-template-rows: auto 1fr;
+		align-items: end;
+		gap: 0 32px;
+		padding: 28px var(--gut) 0;
+	}
+	.run-col > h2 {
+		align-self: start;
+	}
+	.run-col > p {
+		grid-column: 1;
+		align-self: start;
+	}
+	.run-col > .run-card {
+		grid-area: 1 / 2 / 3 / 3;
+		margin-top: 0;
+	}
+}
+@media (max-width: 599px) {
+	.run-col {
+		display: flex;
+	}
+	.run-col > p {
+		margin-bottom: 20px;
+	}
+}
+
+/* The customer's sentence, straight under the run. */
+.quote-row {
+	border-top: 0;
+}
+
+/* The closing call: one line, what the trial is, one button. */
+.panel {
+	border-top: 1px solid var(--frame);
+}
+.closing {
+	display: block;
+	text-align: center;
+}
+.closing h2 {
+	max-width: 14em;
+	margin-inline: auto;
+}
+.closing .actions {
+	margin-top: 32px;
+}
+.closing-sides .more {
+	margin-top: 0;
+}
+.closing .ticks {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 8px 28px;
+}
+.closing .actions {
+	justify-content: center;
+}
+.closing-sides {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 0 32px;
+	margin-top: 28px;
+}
+@media (max-width: 767px) {
+	.closing .actions {
+		align-items: center;
+	}
+	.closing .ticks {
+		flex-direction: column;
+		align-items: center;
+	}
+}
+
+/* The footer's last line carries the theme switch. */
+.footer-bottom {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+}
+
+/* The home page's parts: a heading, one sentence, three facts and one real piece of the product. */
+.sec .sec-lead {
+	margin-top: 10px;
+}
+.sec-head .sec-lead {
+	margin-top: 0;
+}
+.facts-row {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 0 48px;
+	margin-top: 0;
+	padding-top: 20px;
+}
+.facts-row li {
+	border-top: 0;
+	border-bottom: 1px solid var(--line);
+}
+.stage > div > .more {
+	margin-top: 12px;
+}
+.roster {
+	min-width: 0;
+}
+@media (max-width: 899px) {
+	.facts-row {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+/* Bands: under the run, each part of the job is a full-width band in its step's ink, with the heading at page
+   size and one real piece of the product. */
+.band {
+	--band: var(--run-quote);
+	--on: var(--run-light);
+	padding: 88px var(--gut) 96px;
+	background: var(--band);
+	color: var(--on);
+	scroll-margin-top: var(--rail-h);
+}
+.band[data-tone="roster"] {
+	--band: var(--run-roster);
+	--on: var(--run-dark);
+}
+.band[data-tone="site"] {
+	--band: var(--run-site);
+}
+.band[data-tone="review"] {
+	--band: var(--run-review);
+}
+.band[data-tone="paid"] {
+	--band: var(--run-paid);
+}
+.band h2 {
+	max-width: 11em;
+	font-size: clamp(2.5rem, 1.2rem + 4.6vw, 5.5rem);
+	font-weight: 900;
+	line-height: 0.94;
+	letter-spacing: -0.04em;
+}
+.band .sec-lead {
+	margin-top: 20px;
+	color: inherit;
+	font-size: clamp(18px, 1rem + 0.5vw, 22px);
+	line-height: 1.4;
+}
+.band-head {
+	display: grid;
+	grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+	align-items: end;
+	gap: 20px 56px;
+	margin-bottom: 48px;
+}
+.band-head .sec-lead {
+	margin-top: 0;
+}
+.band.stage {
+	align-items: center;
+}
+.band .stage-art {
+	align-self: center;
+	padding: 0;
+	background: none;
+}
+.band .facts li,
+.band.stage .facts li:last-child {
+	border-color: color-mix(in oklch, var(--on) 30%, transparent);
+	font-size: 18px;
+	line-height: 26px;
+}
+.band .facts li {
+	padding-block: 14px;
+}
+.band .tick {
+	background: var(--on);
+	color: var(--band);
+}
+.band .more {
+	color: inherit;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+.band .more:hover {
+	color: inherit;
+	text-decoration-thickness: 2px;
+}
+.band .plan-tag {
+	background: var(--on);
+	color: var(--band);
+}
+.band .device-label {
+	color: inherit;
+}
+.band .desktop-shot {
+	box-shadow: 0 32px 64px -24px oklch(0.18 0.005 250 / 0.6);
+}
+/* The roster stands on the yellow as the white board it is. */
+.band-board {
+	min-width: 0;
+	padding: 8px 24px 24px;
+	overflow-x: auto;
+	background: var(--surface);
+	color: var(--ink);
+	box-shadow: 0 32px 64px -28px oklch(0.18 0.005 250 / 0.55);
+}
+.band-board .roster {
+	border-top: 0;
+}
+.band .facts-row {
+	padding-top: 36px;
+}
+.band .facts-row li {
+	border-top: 0;
+	border-bottom: 2px solid var(--on);
+}
+.band-film .demo-player {
+	max-width: 1100px;
+	margin-inline: auto;
+}
+.band-film .more {
+	min-height: 0;
+}
+@media (max-width: 899px) {
+	.band {
+		padding-block: 56px 64px;
+	}
+	.band-head {
+		grid-template-columns: minmax(0, 1fr);
+		margin-bottom: 32px;
+	}
+	.band-board {
+		margin-inline: calc(var(--gut) * -1);
+		padding-inline: var(--gut);
+	}
+}
+
+/* The sheet under the bands: headings a size up, the customer's sentence at display size. */
+.sheet .sec h2 {
+	font-size: clamp(1.875rem, 1.3rem + 2vw, 3rem);
+	font-weight: 900;
+	line-height: 1;
+	letter-spacing: -0.035em;
+}
+figure.quote-row {
+	grid-template-columns: minmax(0, 1fr);
+	gap: 28px;
+	padding-block: 72px 80px;
+}
+figure.quote-row blockquote {
+	order: -1;
+	max-width: 22em;
+	font-size: clamp(1.75rem, 1rem + 3vw, 4rem);
+	font-weight: 800;
+	line-height: 1.05;
+	letter-spacing: -0.035em;
+}
+@media (max-width: 767px) {
+	figure.quote-row {
+		padding-block: 44px 48px;
+	}
+}
+
+/* Bands on the inner pages. A band that carries rows, a table or a list stacks its heading over them
+   (.band-rows). On a dark ink the band is in the dark theme; on yellow, .band-ink sets the inks by hand. */
+.band[data-theme="dark"],
+.band-ink {
+	--line: color-mix(in oklch, var(--on) 28%, transparent);
+	--line-strong: color-mix(in oklch, var(--on) 55%, transparent);
+	--tape: var(--on);
+}
+.band-ink {
+	--ink: var(--on);
+	--ink-muted: color-mix(in oklch, var(--on) 84%, var(--band));
+	--ink-inverse: var(--band);
+	--brand: var(--on);
+	--brand-hover: var(--on);
+	--surface-sunken: color-mix(in oklch, var(--on) 10%, transparent);
+}
+.band-rows > :first-child {
+	margin-bottom: 44px;
+}
+.band-rows .rows p,
+.band .rows p {
+	color: inherit;
+	font-size: 18px;
+	line-height: 26px;
+}
+.band .glyph {
+	background: var(--on);
+	color: var(--band);
+}
+.band .rows-steps .n,
+.band .rows strong {
+	color: inherit;
+}
+.band .checks li {
+	font-size: clamp(18px, 1rem + 0.6vw, 24px);
+	font-weight: 600;
+	line-height: 1.3;
+}
+.band .phone-row {
+	padding: 0;
+	background: none;
+}
+.band .comparison-table {
+	font-size: 17px;
+}
+.band .comparison-table .none {
+	background: var(--line-strong);
+}
+.band > .sec-lead,
+.band-rows > div > p.sec-lead + p {
+	max-width: 60ch;
+}
+.band + .edges {
+	margin-top: 0;
+	border-top: 0;
+}
+.steps-nav + .band {
+	margin-top: 0;
+}
+/* Where a step sits on the job, under its facts. */
+.station {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 12px;
+	margin-top: 22px;
+	font-size: 14px;
+	line-height: 20px;
+	font-variant-numeric: tabular-nums;
+}
+.station-node {
+	width: 10px;
+	height: 10px;
+	background: currentColor;
+}
+.station b {
+	font-weight: 700;
+}
+
+/* Every inner page's opening is one height, with its words centred in it; the app's phones are sized to fit. */
+@media (min-width: 900px) {
+	.open:not(.open-home) {
+		display: grid;
+		align-items: center;
+		height: 560px;
+		padding-block: 32px;
+	}
+	.open .open-art .part-phones > figure {
+		max-width: 188px;
+	}
+}
+
+/* One grammar everywhere. On the sheet a section starts with a tape rule; straight after colour (an opening, the
+   run, a band) the colour's edge is the rule, so the section starts with space instead. The sheet's own headings,
+   the closing call and the legal text use the same black weight as the bands. */
+.sheet .sec {
+	padding-block: 28px 88px;
+}
+.band + .sec,
+.open + .sec,
+.run + .quote-row,
+.rise > .sec:first-child,
+.sheet > div > .sec:first-child {
+	padding-top: 72px;
+	border-top: 0;
+}
+.sheet .plan header h2 {
+	font-size: 34px;
+	line-height: 36px;
+}
+.footer {
+	border-top: 2px solid var(--tape);
+}
+.footer-bottom {
+	border-top-width: 1px;
+	border-top-color: var(--line);
+}
+.panel + .footer,
+.footer:first-child {
+	border-top: 0;
+}
+@media (max-width: 899px) {
+	.sheet .sec {
+		padding-block: 24px 56px;
+	}
+	.band + .sec,
+	.open + .sec,
+	.rise > .sec:first-child,
+	.sheet > div > .sec:first-child {
+		padding-top: 48px;
+	}
+}
+
+/* Below 900px too: one height, with the words centred. The app's phones leave the opening there (the page shows
+   them again in its own band), so nothing makes one opening taller than the rest. */
+@media (max-width: 899px) {
+	.open:not(.open-home) {
+		display: grid;
+		align-items: center;
+		height: 440px;
+		padding-block: 24px;
+	}
+	.open .open-art {
+		display: none;
+	}
+}
+
+/* The five pieces are one size. In columns the three rows (name, sentence, piece) are shared across the run, so
+   every piece is as tall as the tallest; in bands each piece fills its band, and the bands are one height. */
+.run .run-card {
+	display: flex;
+	flex-direction: column;
+}
+.run .run-card > :last-child {
+	margin-top: auto;
+}
+.run .run-card > .tag {
+	align-self: flex-start;
+}
+@media (min-width: 1280px) {
+	.run {
+		grid-template-rows: auto 1fr auto;
+	}
+	.run-col {
+		display: grid;
+		grid-template-rows: subgrid;
+		grid-row: span 3;
+	}
+	.run-col > .run-card {
+		margin-top: 0;
+	}
+}
+@media (max-width: 1279px) {
+	.run-col > .run-card {
+		align-self: stretch;
+		margin-top: 28px;
+	}
+}
+@media (max-width: 599px) {
+	.run-col > p {
+		min-height: 44px;
+	}
+	.run-col > .run-card {
+		flex: 1;
+		margin-top: 0;
+	}
+}
+
+/* What fills a run card: the lines of a quote or invoice, and a person's day on the roster. */
+.run-lines {
+	display: grid;
+	margin-top: auto;
+}
+.run-lines > div {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+	padding-block: 6px;
+	border-top: 1px solid var(--line);
+}
+.run-lines dt {
+	color: var(--ink-muted);
+}
+.run-lines > div[data-total] {
+	border-top: 2px solid var(--tape);
+	font-weight: 800;
+}
+.run-lines > div[data-total] dd {
+	font-size: 18px;
+	letter-spacing: -0.02em;
+}
+.run-card[data-waiting] .run-lines > div,
+.run-card[data-waiting] .run-lines dt {
+	border-color: currentColor;
+	color: inherit;
+}
+.run-who {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+}
+.run-slots {
+	display: grid;
+	gap: 6px;
+}
+.run-slots li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 2px 8px;
+	padding: 6px 8px;
+	border: 1px solid var(--line-strong);
+	color: var(--ink-muted);
+}
+.run-slots li > span:first-child {
+	flex-basis: 100%;
+	font-size: 12px;
+	line-height: 16px;
+}
+.run-slots li[data-this] {
+	border: 2px solid var(--tape);
+	color: var(--ink);
+	font-weight: 700;
+}
+.run-slots li[data-this] .tag {
+	margin-left: auto;
+}
+
+/* The steps bar spans the window at every width, so a band scrolling under it never shows at its sides. */
+.sheet .steps-nav {
+	margin-inline: 0;
+	padding-inline: var(--gut);
+}
+
+/* A phone's name on an ink is the ink's own text colour, a size up, with its pause button to match. */
+.open[data-tone] .device-label,
+.band .device-label {
+	color: inherit;
+	font-size: 14px;
+	font-weight: 700;
+	line-height: 20px;
+}
+.band .clip-pause:hover,
+.open[data-tone] .clip-pause:hover {
+	background: color-mix(in oklch, currentColor 22%, transparent);
+	color: inherit;
+}
+
+/* By night the sheet is already dark, so the layers are pulled apart: tape black goes a clear step deeper than the
+   sheet (the black bands, the closing call), and the footer comes a step up from both, under a rule. */
+section.panel {
+	background: var(--run-quote);
+}
+:root[data-theme="dark"] {
+	--run-quote: oklch(0.09 0.004 250);
+}
+:root[data-theme="dark"] .footer {
+	border-top: 2px solid var(--line-strong);
+	background: var(--surface-sunken);
+}
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme="light"]) {
+		--run-quote: oklch(0.09 0.004 250);
+	}
+	:root:not([data-theme="light"]) .footer {
+		border-top: 2px solid var(--line-strong);
+		background: var(--surface-sunken);
+	}
+}
+
+/* By night a tape-black opening would sit dark on dark, so the tape turns over, as the product's own tape does:
+   the opening is white with black words (the legal pages and the product page). */
+:root[data-theme="dark"] .open[data-tone="quote"] {
+	background: var(--run-light);
+	color: var(--run-dark);
+}
+:root[data-theme="dark"] .open[data-tone="quote"] .btn-primary {
+	border-color: var(--run-dark);
+	background: var(--run-dark);
+	color: var(--run-light);
+}
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme="light"]) .open[data-tone="quote"] {
+		background: var(--run-light);
+		color: var(--run-dark);
+	}
+	:root:not([data-theme="light"]) .open[data-tone="quote"] .btn-primary {
+		border-color: var(--run-dark);
+		background: var(--run-dark);
+		color: var(--run-light);
+	}
+}
+
+/* The run is played by hand. The piece whose move it is stands up off its column, tilted like a dealt card, and
+   carries the one button; the pieces still to come are quiet; the ones behind us are ticked. */
+.run-foot {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	min-height: 40px;
+	padding-top: 8px;
+	border-top: 1px solid var(--line);
+	color: var(--ink-muted);
+	font-size: 13px;
+	line-height: 18px;
+}
+.run-done {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	color: var(--ok);
+	font-weight: 700;
+}
+.run-done svg {
+	width: 16px;
+	height: 16px;
+	stroke-width: 2.5;
+}
+.run .run-card > .run-lines {
+	margin-top: auto;
+}
+.run .run-card > .run-foot:last-child {
+	margin-top: 0;
+}
+.run .run-card > :nth-last-child(2) {
+	margin-top: auto;
+}
+.run-card[data-phase="next"] .run-photos img {
+	filter: grayscale(1);
+	opacity: 0.22;
+}
+.run-card[data-phase="next"] > :not(.run-foot),
+.run-card[data-phase="next"] .run-foot > span {
+	opacity: 0.62;
+}
+.run-card {
+	transform-origin: 50% 100%;
+	transition:
+		transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+		box-shadow 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (min-width: 1280px) {
+	.run-col > .run-card[data-phase="now"] {
+		transform: translateY(-28px) rotate(-2deg);
+		box-shadow: 0 28px 48px -16px oklch(0.18 0.005 250 / 0.6);
+	}
+	.run-col:nth-child(even) > .run-card[data-phase="now"] {
+		transform: translateY(-28px) rotate(2deg);
+	}
+}
+
+/* A state on a run card is a solid chip in the run's own inks, so it reads against the card at a glance: waiting
+   is magnet yellow, live is blue, done is green, not yet is an outline. */
+.run .run-card .tag-warn {
+	background: var(--run-roster);
+	color: var(--run-dark);
+}
+.run .run-card .tag-brand {
+	background: var(--run-site);
+	color: var(--run-light);
+}
+.run .run-card .tag-ok {
+	background: var(--run-paid);
+	color: var(--run-light);
+}
+.run .run-card .tag-neutral {
+	box-shadow: inset 0 0 0 1px var(--line-strong);
+	background: none;
+	color: var(--ink-muted);
+}
+
+/* The footer stands on the logo: the mark drawn large at the right foot as an engraving, a hairline outline filled
+   with fine 45-degree hatching, its square corner whole, its foot cut off by the page. It fades toward the links so they
+   stay easy to read over it. */
+.footer {
+	position: relative;
+	overflow: hidden;
+	isolation: isolate;
+}
+.footer-mark {
+	position: absolute;
+	z-index: -1;
+	right: calc(var(--gut) - 8px);
+	bottom: clamp(-230px, -13.5vw, -110px);
+	width: clamp(300px, 34vw, 500px);
+	aspect-ratio: 1;
+	color: color-mix(in oklch, var(--ink) 34%, transparent);
+	mask-image: linear-gradient(to top right, transparent 22%, #000 78%);
+	pointer-events: none;
+}
+.footer-mark svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+/* An inner page's opening has the logo engraved large behind its words: always there, faint, and lit under the
+   pointer, which is a torch (`--mx`, `--my` from opening.tsx; `--lit` is how bright the torch is). */
+@property --lit {
+	syntax: "<number>";
+	inherits: true;
+	initial-value: 0;
+}
+.open {
+	position: relative;
+	overflow: hidden;
+	isolation: isolate;
+}
+.open-mark {
+	position: absolute;
+	z-index: -1;
+	inset: 0;
+	color: color-mix(in oklch, currentColor 60%, transparent);
+	mask-image:
+		radial-gradient(
+			circle 300px at var(--mx, 75%) var(--my, 50%),
+			rgb(0 0 0 / var(--lit)) 0%,
+			transparent 100%
+		),
+		linear-gradient(rgb(0 0 0 / 0.3), rgb(0 0 0 / 0.3));
+	transition: --lit 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+	pointer-events: none;
+}
+.open-mark svg {
+	position: absolute;
+	top: 50%;
+	right: var(--gut);
+	height: 125%;
+	aspect-ratio: 1;
+	transform: translateY(-50%);
+}
+@media (max-width: 899px) {
+	.open-mark svg {
+		top: auto;
+		right: -18%;
+		bottom: -22%;
+		height: 80%;
+		transform: none;
+	}
+}
+@media (hover: hover) {
+	.open:hover .open-mark {
+		--lit: 1;
+	}
+}
+
+/* A card that leads somewhere (the places to go next, on the closing panel): what it is, one line, and under
+   the pointer it lifts, the logo engraving shows in its top corner and its arrow comes in. */
+.closing .closing-sides {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(240px, 320px));
+	justify-content: center;
+	gap: 16px;
+	margin-top: 40px;
+}
+.next-card {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-height: 148px;
+	padding: 22px 96px 22px 22px;
+	overflow: hidden;
+	background: var(--run-light);
+	color: var(--run-dark);
+	text-align: left;
+	text-decoration: none;
+	transition:
+		transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+		background-color 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.next-card strong {
+	font-size: 24px;
+	font-weight: 800;
+	line-height: 28px;
+	letter-spacing: -0.02em;
+}
+.next-card > span:not(.next-mark) {
+	color: color-mix(in oklch, var(--run-dark) 72%, transparent);
+	font-size: 15px;
+	line-height: 21px;
+	overflow-wrap: anywhere;
+}
+.next-card > svg {
+	position: absolute;
+	right: 20px;
+	bottom: 20px;
+	width: 24px;
+	height: 24px;
+	stroke-width: 2.5;
+	transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.next-mark {
+	position: absolute;
+	top: -56px;
+	right: -56px;
+	width: 160px;
+	height: 160px;
+	opacity: 0;
+	color: color-mix(in oklch, var(--run-dark) 55%, transparent);
+	transform: scale(0.94);
+	transform-origin: 100% 0;
+	transition:
+		opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+		transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+	pointer-events: none;
+}
+.next-mark svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+.next-card:hover,
+.next-card:focus-visible {
+	background: var(--run-roster);
+	color: var(--run-dark);
+	transform: translateY(-4px);
+}
+.next-card:hover > svg,
+.next-card:focus-visible > svg {
+	transform: translateX(4px);
+}
+.next-card:hover .next-mark,
+.next-card:focus-visible .next-mark {
+	opacity: 1;
+	transform: none;
+}
+@media (max-width: 599px) {
+	.next-card {
+		min-height: 104px;
+	}
+}
+
+/* Nothing snaps. A change of state on a run card (a chip changing colour, the photographs coming into colour, a
+   piece waking up) and a hover anywhere on an ink eases over about half a second. */
+.run-card > *,
+.run-card .tag,
+.run-card .run-foot > span,
+.run-card .run-photos img,
+.run-card .check {
+	transition:
+		opacity 0.5s var(--ease),
+		filter 0.6s var(--ease),
+		background-color 0.5s var(--ease),
+		color 0.5s var(--ease),
+		box-shadow 0.5s var(--ease);
+}
+.clip-pause,
+.footer nav a {
+	transition:
+		background-color 0.3s var(--ease),
+		color 0.3s var(--ease);
+}

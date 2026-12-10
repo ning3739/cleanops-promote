@@ -1,11 +1,13 @@
-import { Check, ChevronRight, Plus } from "lucide-react";
+import { useRouterState } from "@tanstack/react-router";
+import { ArrowRight, Check, ChevronRight, Plus } from "lucide-react";
 import { trialPlan } from "#/content/plans";
 import { site } from "#/site";
 import { ButtonLink } from "./button";
+import { LogoEngraving } from "./logo";
 import { SiteLink } from "./site-link";
 
 // The pieces every page is built from (DESIGN.md, "Components"): a link with a chevron, a square tick, the questions,
-// and the black closing panel.
+// and the tape-black closing panel.
 
 export function MoreLink({
 	href,
@@ -18,6 +20,29 @@ export function MoreLink({
 		<SiteLink href={href} className="more">
 			{children}
 			<ChevronRight aria-hidden="true" />
+		</SiteLink>
+	);
+}
+
+// A place to go next, as a card: what it is and one line about it. Under the pointer it lifts, the logo engraving
+// shows in its top corner and its arrow comes in (DESIGN.md, "Motion").
+function NextCard({
+	href,
+	label,
+	text,
+}: {
+	href: string;
+	label: string;
+	text: string;
+}) {
+	return (
+		<SiteLink href={href} className="next-card">
+			<span className="next-mark" aria-hidden="true">
+				<LogoEngraving hatch={0.85} />
+			</span>
+			<strong>{label}</strong>
+			{text && <span>{text}</span>}
+			<ArrowRight aria-hidden="true" />
 		</SiteLink>
 	);
 }
@@ -53,9 +78,9 @@ export function Faq({
 
 type ClosingSide = { lead: string; text: string; href: string; label: string };
 
-// The last thing on every page: the black panel where the line stops, at the one thing this page asks for. Left
-// alone it asks for the trial; a page for someone else (the cleaners' app page, help, the legal text) passes its own
-// title, ticks, action and the two places to go next.
+// The last thing on every page: the tape-black panel, at the one thing this page asks for. Left alone it asks for
+// the trial; a page for someone else (the cleaners' app page, help, the legal text) passes its own title, ticks and
+// action. Under the action, the places to go next, never the page you are on.
 export function Closing({
 	title = "Try it with next week’s jobs.",
 	cta = "closing",
@@ -67,14 +92,14 @@ export function Closing({
 	action,
 	sides = [
 		{
-			lead: "See what you’ll pay.",
+			lead: "",
 			text: "Three plans by team size.",
 			href: "/pricing",
 			label: "Pricing",
 		},
 		{
-			lead: "Get set up.",
-			text: "Invite cleaners, connect Xero.",
+			lead: "",
+			text: "Setup, sign-in and Xero.",
 			href: "/help",
 			label: "Getting started",
 		},
@@ -86,52 +111,50 @@ export function Closing({
 	action?: React.ReactNode;
 	sides?: ClosingSide[];
 }) {
+	const path = useRouterState({ select: (state) => state.location.pathname });
+	const next = sides.filter((side) => side.href !== path);
 	return (
-		<section className="panel closing">
-			<div>
-				<h2>{title}</h2>
-				{ticks.length > 0 && (
-					<ul className="ticks">
-						{ticks.map((tick) => (
-							<li key={tick}>
-								<Tick />
-								{tick}
-							</li>
-						))}
-					</ul>
+		<section className="panel closing" data-theme="dark">
+			<h2>{title}</h2>
+			{ticks.length > 0 && (
+				<ul className="ticks">
+					{ticks.map((tick) => (
+						<li key={tick}>
+							<Tick />
+							{tick}
+						</li>
+					))}
+				</ul>
+			)}
+			<div className="actions">
+				{action ?? (
+					<ButtonLink
+						href={site.app.register}
+						size="lg"
+						intent="inverse"
+						data-cta={cta}
+					>
+						Start free trial
+					</ButtonLink>
 				)}
-				<div className="actions">
-					{action ?? (
-						<>
-							<ButtonLink
-								href={site.app.register}
-								size="lg"
-								intent="inverse"
-								data-cta={cta}
-							>
-								Start a {site.trialDays}-day free trial
-							</ButtonLink>
-							<ButtonLink
-								href={`mailto:${site.contact.email}`}
-								size="lg"
-								intent="inverse-quiet"
-							>
-								Ask us a question
-							</ButtonLink>
-						</>
-					)}
-				</div>
 			</div>
-			<div className="closing-sides">
-				{sides.map((side) => (
-					<div key={side.href} className="closing-side">
-						<p>
-							<strong>{side.lead}</strong> {side.text}
-						</p>
-						<MoreLink href={side.href}>{side.label}</MoreLink>
-					</div>
+			<nav className="closing-sides" aria-label="Where to go next">
+				{next.map((side) => (
+					<NextCard
+						key={side.href}
+						href={side.href}
+						label={side.label}
+						text={side.text}
+					/>
 				))}
-			</div>
+				{!action && (
+					<NextCard
+						href={`mailto:${site.contact.email}`}
+						label="Ask us a question"
+						text={site.contact.email}
+					/>
+				)}
+			</nav>
 		</section>
 	);
 }

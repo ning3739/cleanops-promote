@@ -5,7 +5,6 @@ import { site } from "#/site";
 import { ButtonLink } from "./button";
 import { Logo } from "./logo";
 import { SiteLink } from "./site-link";
-import { ThemeToggle } from "./theme-toggle";
 
 // Links between pages go through the router (site-link.tsx), which marks the current page; the header stays mounted.
 const nav = [
@@ -15,8 +14,8 @@ const nav = [
 	{ href: "/help", label: "Help" },
 ] as const;
 
-// The rail above the board: the mark, where you can go (the current page under a strip of tape), the theme, and the
-// two ways into the app. Below 960px the links fold into one menu, a <details> so it opens before any script loads;
+// The rail above the board: the mark, where you can go (the current page under a strip of tape) and the two ways
+// into the app. Below 768px the links fold into one menu, a <details> so it opens before any script loads;
 // it closes when the page changes, on Escape, and when focus or a press lands outside it.
 export function SiteHeader() {
 	const path = useRouterState({ select: (state) => state.location.pathname });
@@ -61,7 +60,6 @@ export function SiteHeader() {
 					))}
 				</nav>
 				<div className="rail-end">
-					<ThemeToggle />
 					<ButtonLink
 						href={site.app.signIn}
 						intent="ghost"

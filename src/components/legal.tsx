@@ -1,7 +1,7 @@
 import { site } from "#/site";
 import { ButtonLink } from "./button";
-import { Opening, SceneCopy } from "./film";
 import { Closing } from "./marketing";
+import { OpenCopy, Opening } from "./opening";
 
 // The privacy policy and the terms: the page's opening, then the text in one readable column on the sheet.
 export function LegalPage({
@@ -15,8 +15,8 @@ export function LegalPage({
 }) {
 	return (
 		<>
-			<Opening plate="hero" titleId="legal-title" brief>
-				<SceneCopy>
+			<Opening tone="quote" titleId="legal-title">
+				<OpenCopy>
 					<h1 id="legal-title">{title}</h1>
 					<p>{lead}</p>
 					<p className="note">Last updated {site.legalUpdated}</p>
@@ -26,7 +26,7 @@ export function LegalPage({
 							launches.
 						</p>
 					)}
-				</SceneCopy>
+				</OpenCopy>
 			</Opening>
 			<div className="rise">
 				<section className="sec">

@@ -10,20 +10,13 @@ import {
 } from "lucide-react";
 import { ButtonLink } from "#/components/button";
 import { DemoVideo } from "#/components/demo-video";
-import {
-	Film,
-	JobStrip,
-	Scene,
-	SceneCopy,
-	SceneObject,
-	Station,
-} from "#/components/film";
 import { Roster } from "#/components/hero-board";
+import { JobRun } from "#/components/job-run";
 import { Closing, Faq, MoreLink, Tick } from "#/components/marketing";
+import { OpenCopy, Opening } from "#/components/opening";
 import { PlanTag } from "#/components/plan-tag";
 import { DesktopShot, PhoneClip, PhoneShot } from "#/components/screens";
 import { homeFaq } from "#/content/faq";
-import { job } from "#/content/film";
 import { type FeatureKey, money, plans } from "#/content/plans";
 import { fieldClips, recording, screens } from "#/content/screens";
 import {
@@ -46,16 +39,13 @@ export const Route = createFileRoute("/")({
 	component: Home,
 });
 
-// The home page is one take (DESIGN.md): a film of one job, from the quote to the payment, and then the sheet. The
-// film is five scenes over real footage of the work, each with one real screen and the job's state at that point:
-// what CleanOps is beside this week's roster (there to be tried: its jobs can be dragged onto another person or day),
-// the office planning the week, the cleaner on site, the office checking the clean and invoicing it, and the film of
-// the whole thing once it is paid. One line, in the colour of the job's state, is drawn down the page as it scrolls
-// and goes behind each screen; the job's own line fills in at the foot of the window. Then the sheet rises over the
-// film: who is behind it and how the data is looked after, the three questions asked first, and the trial. The home
-// page tells the story and nothing else: every step is on /product, the plans and what each adds on /pricing, the
-// rest of the questions on /help. All screens are the demo company Sparkle Cleaning (content/screens.ts); every claim
-// matches /product, /app or the FAQ.
+// The home page (DESIGN.md, "Five Inks"): what CleanOps is in one line, over one job run in five colours, quote to
+// paid, with the review step to be tried. Then the one customer's sentence, and
+// the rest of the job in the order it happens, each part beside one real piece of the product: the week's roster
+// (its jobs can be dragged), the cleaners' app, the invoice in Xero, and the film of the whole thing. Then who is
+// behind it and how the data is looked after, the three questions asked first, and the trial. Every step is on
+// /product, the plans on /pricing, the rest of the questions on /help. All screens are the demo company Sparkle
+// Cleaning (content/screens.ts); every claim matches /product, /app or the FAQ.
 
 const cheapest = plans.reduce((low, plan) =>
 	Number(plan.monthly) < Number(low.monthly) ? plan : low,
@@ -108,18 +98,23 @@ const cleaners: Fact[] = [
 	{ text: "Works in basements and car parks with no signal" },
 	{ text: "Cleaners see only their own jobs, no prices" },
 ];
-const moneyFacts: Fact[] = [
+const reviewFacts: Fact[] = [
 	{ text: "Approve, or send back with a reason" },
-	{ text: "Sent to Xero with a Pay now link; payments sync back" },
+	{ text: "Hide photos from the customer" },
+	{ text: "Completion report emailed in your name" },
+];
+const moneyFacts: Fact[] = [
+	{ text: "A Pay now link on every invoice; payments sync back" },
+	{ text: "GST worked out for registered companies" },
 	{
 		text: "Approved hours as a CSV, or timesheets to Xero Payroll",
 		plan: "xero_payroll",
 	},
 ];
 
-function Facts({ items }: { items: Fact[] }) {
+function Facts({ items, row }: { items: Fact[]; row?: boolean }) {
 	return (
-		<ul className="facts">
+		<ul className={`facts ${row ? "facts-row" : ""}`}>
 			{items.map((fact) => (
 				<li key={fact.text}>
 					<Tick />
@@ -136,185 +131,162 @@ function Facts({ items }: { items: Fact[] }) {
 function Home() {
 	return (
 		<>
-			<Film
-				plates={["hero", "roster", "site", "review", "paid"]}
-				className="film-rises"
-			>
-				<Scene
-					plate="hero"
-					state="quote"
-					focusFrom={2}
-					opens
-					className="scene-hero"
-					labelledBy="top-title"
-				>
-					<SceneCopy>
-						<h1 id="top-title">Run your cleaning company from one board.</h1>
+			<Opening titleId="top-title" className="open-home">
+				<OpenCopy>
+					<h1 id="top-title">
+						See the clean.
+						<br />
+						Then invoice.
+					</h1>
+					<div className="open-side">
 						<p>
-							Quotes, the roster, the cleaners’ app, GST invoices through Xero
-							and payroll hours, in one place. Built for New Zealand cleaning
-							companies.
+							Job management for New Zealand cleaning companies. Works with
+							Xero.
 						</p>
 						<div className="actions">
 							<ButtonLink href={site.app.register} size="lg" data-cta="hero">
-								Start a {site.trialDays}-day free trial
+								Start free trial
 							</ButtonLink>
 							<a href="#film" className="watch">
 								<i aria-hidden="true">
 									<Play />
 								</i>
-								Watch the overview ({recording.seconds}s)
+								Watch ({recording.seconds}s)
 							</a>
 						</div>
 						<p className="note">
-							No credit card. Plans from {money(cheapest.monthly)} a month +
-							GST.
+							{site.trialDays} days free. No credit card. From{" "}
+							{money(cheapest.monthly)} a month + GST.
 						</p>
-						<Station state="Quote accepted">
-							Follow one job down the page: {job.number}, {job.customer}.
-						</Station>
-					</SceneCopy>
-					<SceneObject>
-						<div className="plane">
-							<Roster />
-						</div>
-					</SceneObject>
-				</Scene>
+					</div>
+				</OpenCopy>
+			</Opening>
+			<JobRun />
 
-				<Scene
-					id="product"
-					plate="roster"
-					state="confirmed"
-					labelledBy="office-title"
-				>
-					<SceneCopy>
-						<h2 id="office-title">Plan the week on one board.</h2>
-						<p>
-							A quote your customer accepts from a link becomes a job on the
-							roster.
-						</p>
-						<Facts items={office} />
-						<Station state="Confirmed">
-							{job.when}, {job.who}
-						</Station>
-					</SceneCopy>
-					<SceneObject threadTo=".desktop-shot" thread={0.36}>
-						<div className="pair">
-							<DesktopShot {...screens.cropSchedule} />
-							<PhoneShot {...screens.quotePhone} />
-						</div>
-					</SceneObject>
-				</Scene>
+			<figure className="quote-row">
+				<figcaption className="quote-by">
+					<span>
+						<b>Megan</b>, Owner
+						<br />
+						<a href="https://fivestarscleaning.co.nz/">Five Stars Cleaning</a>
+					</span>
+				</figcaption>
+				<blockquote>
+					<p>
+						“If I need to check a clean, I just open the job and look at the
+						photos. Saves me chasing them up.”
+					</p>
+				</blockquote>
+			</figure>
 
-				<Scene plate="site" state="run" labelledBy="cleaners-title">
-					<SceneCopy>
-						<h2 id="cleaners-title">The job goes with the cleaner.</h2>
-						<p>
-							One app for iPhone and Android, free for the cleaners you invite.
-						</p>
-						<Facts items={cleaners} />
-						<Station state="In progress">
-							On site from 11:00, checklist and photos as she goes
-						</Station>
-					</SceneCopy>
-					<SceneObject threadTo=".device-android" thread={0.84}>
-						<div className="part-phones">
-							<PhoneClip
-								clip={fieldClips.job.ios}
-								device="iphone"
-								label="iPhone"
-							/>
-							<PhoneClip
-								clip={fieldClips.checklist.android}
-								device="android"
-								label="Android"
-							/>
-						</div>
-					</SceneObject>
-				</Scene>
+			<section
+				id="product"
+				className="band"
+				data-tone="roster"
+				aria-labelledby="office-title"
+			>
+				<div className="band-head">
+					<h2 id="office-title">Plan the week on one board.</h2>
+					<p className="sec-lead">
+						An accepted quote becomes a job on the roster.
+					</p>
+				</div>
+				<div className="band-board">
+					<Roster />
+				</div>
+				<Facts items={office} row />
+			</section>
 
-				<Scene plate="review" state="review" labelledBy="money-title">
-					<SceneCopy>
-						<h2 id="money-title">
-							See every clean done before you send the invoice.
-						</h2>
-						<p>
-							Hours, photos and the checklist on one screen. Approve it, and the
-							GST invoice goes out through Xero.
-						</p>
-						<Facts items={moneyFacts} />
-						<Station state="To review" then="Approved">
-							Checklist {job.checklist}, {job.photos} photos, {job.onSite} on
-							site
-						</Station>
-						<figure className="scene-quote">
-							<blockquote>
-								<p>
-									“If I need to check a clean, I just open the job and look at
-									the photos. Saves me chasing them up.”
-								</p>
-							</blockquote>
-							<figcaption className="quote-by">
-								<span className="quote-logo">
-									<img
-										src="/brands/five-stars-cleaning.webp"
-										alt=""
-										width={1536}
-										height={1024}
-										loading="lazy"
-										decoding="async"
-									/>
-								</span>
-								<span>
-									<b>Megan</b>, Owner
-									<br />
-									<a href="https://fivestarscleaning.co.nz/">
-										Five Stars Cleaning
-									</a>
-								</span>
-							</figcaption>
-						</figure>
-					</SceneCopy>
-					<SceneObject threadTo=".device" thread={0.5}>
-						<div className="pair">
-							<DesktopShot {...screens.cropInvoice} />
-							<PhoneShot {...screens.invoiceEmail} />
-						</div>
-					</SceneObject>
-				</Scene>
+			<section
+				className="band stage"
+				data-tone="site"
+				data-theme="dark"
+				aria-labelledby="cleaners-title"
+			>
+				<div>
+					<h2 id="cleaners-title">The job goes with the cleaner.</h2>
+					<p className="sec-lead">
+						One app for iPhone and Android. Free for the cleaners you invite.
+					</p>
+					<Facts items={cleaners} />
+					<MoreLink href="/app">The CleanOps app</MoreLink>
+				</div>
+				<div className="stage-art">
+					<div className="part-phones">
+						<PhoneClip
+							clip={fieldClips.job.ios}
+							device="iphone"
+							label="iPhone"
+						/>
+						<PhoneClip
+							clip={fieldClips.checklist.android}
+							device="android"
+							label="Android"
+						/>
+					</div>
+				</div>
+			</section>
 
-				<Scene id="film" plate="paid" state="paid" labelledBy="film-title">
-					<SceneCopy>
-						<h2 id="film-title">Watch one job go from quote to paid.</h2>
-						<p>{recording.seconds} seconds, recorded in CleanOps.</p>
-						<ul className="ticks">
-							<li>
-								<Tick />A quote accepted on the customer’s phone
-							</li>
-							<li>
-								<Tick />
-								The clean checked from its photos and hours
-							</li>
-							<li>
-								<Tick />
-								The invoice paid through Xero
-							</li>
-						</ul>
-						<Station state="Paid">{job.invoice}, through Xero</Station>
+			<section
+				className="band stage"
+				data-tone="review"
+				data-theme="dark"
+				aria-labelledby="review-title"
+			>
+				<div>
+					<h2 id="review-title">See every clean before you bill.</h2>
+					<p className="sec-lead">
+						Hours, photos and the checklist on one screen.
+					</p>
+					<Facts items={reviewFacts} />
+				</div>
+				<div className="stage-art">
+					<DesktopShot {...screens.officeReview} />
+				</div>
+			</section>
+
+			<section
+				className="band stage"
+				data-tone="paid"
+				data-theme="dark"
+				aria-labelledby="money-title"
+			>
+				<div>
+					<h2 id="money-title">Approved work goes to Xero.</h2>
+					<p className="sec-lead">
+						CleanOps runs the work. Xero runs the money.
+					</p>
+					<Facts items={moneyFacts} />
+				</div>
+				<div className="stage-art">
+					<div className="pair">
+						<DesktopShot {...screens.cropInvoice} />
+						<PhoneShot {...screens.invoiceEmail} />
+					</div>
+				</div>
+			</section>
+
+			<section
+				id="film"
+				className="band band-film"
+				data-tone="quote"
+				data-theme="dark"
+				aria-labelledby="film-title"
+			>
+				<div className="band-head">
+					<h2 id="film-title">Watch one job, quote to paid.</h2>
+					<p className="sec-lead">
+						{recording.seconds} seconds, recorded in CleanOps.{" "}
 						<MoreLink href="/product">See every step</MoreLink>
-					</SceneCopy>
-					<SceneObject thread={0.3}>
-						<DemoVideo />
-					</SceneObject>
-				</Scene>
+					</p>
+				</div>
+				<DemoVideo />
+			</section>
 
-				<JobStrip />
-			</Film>
-
-			<div className="rise">
+			<div>
 				<section className="sec sec-row">
 					<div>
-						<h2>Your customers’ information, looked after.</h2>
+						<h2>Your data, looked after.</h2>
 						<p className="sec-lead">
 							Made and supported by {site.company.name} in {site.company.city},
 							New Zealand.
