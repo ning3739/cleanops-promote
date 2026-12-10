@@ -235,8 +235,8 @@
 .plate[data-on] {
 	opacity: 1;
 }
-.plate > img,
-.plate > video {
+.plate img,
+.plate video {
 	position: absolute;
 	inset: 0;
 	width: 100%;
@@ -246,18 +246,18 @@
 	transition: filter 0.8s var(--ease);
 }
 /* Where the cleaner stands in each picture, so a window narrower than the picture keeps her in view. */
-.plate[data-plate-id="review"] > * {
+.plate[data-plate-id="review"] :is(img, video) {
 	object-position: 58% 50%;
 }
-.plate[data-plate-id="paid"] > * {
+.plate[data-plate-id="paid"] :is(img, video) {
 	object-position: 86% 50%;
 }
-.plate[data-plate-id="site"] > * {
+.plate[data-plate-id="site"] :is(img, video) {
 	object-position: 28% 50%;
 }
 /* The focus pull: when a scene's screen reaches the middle of the window the footage falls back. It dims and loses
    colour; it is never blurred, so the picture stays sharp behind the screen. */
-.backdrop[data-focus="near"] .plate > * {
+.backdrop[data-focus="near"] .plate :is(img, video) {
 	filter: var(--film-grade-near);
 }
 /* What keeps the words readable over a moving picture: darker where they stand (the left), and at both ends. */
@@ -281,9 +281,10 @@
 			color-mix(in oklch, var(--film-ground) var(--veil-foot), transparent) 100%
 		);
 }
-@media (max-width: 899px), (hover: none) {
-	/* On a phone the screen covers most of the picture, so the footage falls back further. */
-	.backdrop[data-focus="near"] .plate > * {
+@media (hover: none) {
+	/* On a touch screen wide enough for footage (a tablet on its side) the veil is even from side to side, and the
+	   footage falls back further behind a screen. */
+	.backdrop[data-focus="near"] .plate :is(img, video) {
 		filter: var(--film-grade-dim);
 	}
 	.backdrop::after {
@@ -329,13 +330,13 @@
 			);
 	}
 }
-.film-opening .plate[data-plate-id="review"] > * {
+.film-opening .plate[data-plate-id="review"] :is(img, video) {
 	object-position: 66% 50%;
 }
 @media (min-width: 900px) {
 	/* Beside a title, the cleaner stands clear of its last word. */
-	.film-opening .plate[data-plate-id="hero"] > *,
-	.film-opening .plate[data-plate-id="review"] > * {
+	.film-opening .plate[data-plate-id="hero"] :is(img, video),
+	.film-opening .plate[data-plate-id="review"] :is(img, video) {
 		object-position: 0% 50%;
 	}
 }
@@ -428,6 +429,10 @@
 .scene[data-state="review"][data-late],
 .scene[data-state="paid"] {
 	--line-ink: var(--film-green);
+}
+/* The scene's own picture: only where the window is one column wide (see the foot of this file's scene rules). */
+.scene-plate {
+	display: none;
 }
 .scene-copy {
 	position: relative;
@@ -754,20 +759,68 @@
 	}
 }
 @media (max-width: 899px) {
-	/* One column: the words, then the screen under them. */
+	/* One column: the scene's picture, the words, then the screen under them. Here the words would cover the
+	   footage from edge to edge, so it is not behind them: the ground is plain, the picture is a still frame of its
+	   own above the words, whole and unveiled, and nothing plays. */
+	.plate,
+	.backdrop::after {
+		display: none;
+	}
 	.scene,
 	.scene-hero {
 		grid-template-columns: minmax(0, 1fr);
-		gap: 36px;
+		gap: 32px;
 		min-height: 0;
-		padding-block: 9svh 12svh;
+		padding-block: 0 12svh;
 	}
-	/* The footage shows above the words for as much of the window as the words leave: on a short phone it gives
-	   way, so the whole opening, down to where the job stands, is above the job strip. */
+	.scene-plate {
+		display: block;
+		margin-inline: calc(-1 * var(--gut));
+		aspect-ratio: 16 / 9;
+		max-height: 56svh;
+		overflow: hidden;
+		background: var(--film-sunken);
+	}
+	.scene-plate img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		filter: var(--film-grade);
+	}
+	/* The opening's picture gives way on a short window, so the title, its sentence and the first action are in the
+	   first view; it is never less than a strip of the frame. */
 	.scene-hero {
-		padding-top: calc(var(--rail-h) + clamp(8px, 100svh - 42rem, 30svh));
-		padding-bottom: 14svh;
+		padding-top: var(--rail-h);
+		padding-bottom: 12svh;
 	}
+	.scene-hero .scene-plate {
+		aspect-ratio: auto;
+		height: min(56.25vw, max(9rem, 100svh - 28rem));
+	}
+	/* Nothing plays, so the strip has its whole width. And the opening says where the job stands itself, so the strip
+	   waits for the second scene: across the foot of the first view it would only say it twice. */
+	.strip dl {
+		padding-right: 0;
+	}
+	.film:not([data-step]) .strip,
+	.film[data-step="0"] .strip {
+		translate: 0 100%;
+		visibility: hidden;
+	}
+}
+@media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
+	.strip {
+		transition:
+			translate 0.3s var(--ease),
+			visibility 0s;
+	}
+	.film[data-step="0"] .strip {
+		transition:
+			translate 0.3s var(--ease),
+			visibility 0s 0.3s;
+	}
+}
+@media (max-width: 899px) {
 	.scene-copy h1 + p,
 	.scene-copy h2 + p {
 		margin-top: 16px;
@@ -844,8 +897,8 @@
 }
 @media (max-width: 899px) {
 	.scene-brief {
-		min-height: 56svh;
-		padding-top: calc(var(--rail-h) + 9svh);
+		min-height: 0;
+		padding-top: var(--rail-h);
 		padding-bottom: 7svh;
 	}
 	.scene-brief .part-phones > figure {
